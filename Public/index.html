@@ -158,6 +158,151 @@ window.parseCountCell = function (v) {
 })();
 </script>
 <script>
+// ── Event Top Sellers: "New" / "No Sales Last Year" (2026-12-02 per Jaclyn) ──
+// A product with sales this year and 0 last year used to show a huge %
+// (+29900%, because pct() divides by 0.01). Now:
+//   • not launched/available at last year's event → "New" (styled like an increase)
+//   • available last year but sold 0 during the event → "No Sales Last Year"
+// "Available last year" = the ASIN has any row (zero-session rows included —
+// the report lists every active ASIN) in the Daily Business Report on or
+// before last year's event end date. The report starts Dec 2, 2024; for a
+// last-year event before that we can't tell, so it shows "No Sales Last Year".
+(function () {
+  const DBR_FILE = '1QLjUvYg-JR6jQmdFlykypkNarqsZvTCOgA3bFagDlVg';
+  const DBR_GID = { 'high-on-love': '1012999791', 'prohibition': '2084326500' };
+  let cache = null;
+  function splitCsvLine(line) {
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true; else if (c === ',') { out.push(cur); cur = ''; } else cur += c;
+    }
+    out.push(cur); return out;
+  }
+  function load() {
+    if (cache) return cache;
+    const gid = DBR_GID[(window.DASH_BRAND || {}).id] || DBR_GID['high-on-love'];
+    cache = fetch(`https://docs.google.com/spreadsheets/d/${DBR_FILE}/export?format=csv&gid=${gid}`)
+      .then(r => r.ok ? r.text() : '').catch(() => '')
+      .then(csv => {
+        const firstSeen = {}; let minDate = '';
+        if (!csv || csv.trim().startsWith('<')) return { firstSeen, minDate };
+        const lines = csv.replace(/\r/g, '').split('\n').filter(Boolean);
+        const h = splitCsvLine(lines[0]).map(x => x.trim().toUpperCase());
+        const iD = h.indexOf('DATE'), iA = h.indexOf('ASIN');
+        if (iD < 0 || iA < 0) return { firstSeen, minDate };
+        for (let k = 1; k < lines.length; k++) {
+          const c = splitCsvLine(lines[k]);
+          const d = (c[iD] || '').trim().slice(0, 10), a = (c[iA] || '').trim().toUpperCase();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !a) continue;
+          if (!firstSeen[a] || d < firstSeen[a]) firstSeen[a] = d;
+          if (!minDate || d < minDate) minDate = d;
+        }
+        return { firstSeen, minDate };
+      });
+    return cache;
+  }
+  // Resolves to fn(asin) → true when the product was NOT yet live by prevEnd.
+  window.eventIsNewProductFn = async function (prevEnd) {
+    const end = String(prevEnd || '').trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) return () => false;
+    const { firstSeen, minDate } = await load();
+    if (!minDate || end < minDate) return () => false; // report doesn't reach back that far
+    return asin => { const f = firstSeen[String(asin || '').trim().toUpperCase()]; return !f || f > end; };
+  };
+  // { label, kind } for one Top Sellers row. kind: 'up' | 'down' | 'new' | 'none'.
+  window.eventYoyBadge = function (curr, prev, isNew) {
+    if (!prev && curr > 0) return isNew ? { label: 'New', kind: 'new' } : { label: 'No Sales Last Year', kind: 'none' };
+    const p = Math.round(((curr - (prev || 0.01)) / (prev || 0.01)) * 100);
+    return { label: `${p > 0 ? '+' : ''}${p}%`, kind: p >= 0 ? 'up' : 'down' };
+  };
+  window.EVENT_YOY_STYLE = {
+    up:   { bg: 'rgba(36,233,163,.15)', fg: '#1a9b6f' },
+    new:  { bg: 'rgba(36,233,163,.15)', fg: '#1a9b6f' },
+    down: { bg: 'rgba(219,55,45,.12)',  fg: '#c0392b' },
+    none: { bg: 'rgba(107,123,162,.14)', fg: '#6B7BA2' },
+  };
+})();
+</script>
+<script>
+// ── Events tab: per-brand row picking (2026-12-01 per Jaclyn) ─────────────
+// Events tab (Master SKU workbook, gid 347530381) columns:
+//   Event Name, start_date, end_date, Brands
+// Brands blank = row applies to every brand. Brands filled (comma-separated
+// display names, e.g. "dearcloud, skinside SEOUL, PB & Jay") = row applies
+// only to those brands and, for them, REPLACES the blank row for the same
+// event in the same year.
+// Previously every reader sorted an event's rows newest-first and took
+// [0] as "this year" and [1] as "last year" — two 2026 BFCM rows made
+// "last year" the other 2026 row. Now: group by event + YEAR (of
+// start_date); within a year use the row listing THIS dashboard's brand,
+// else the blank-Brands row(s) (several blank rows → earliest start,
+// latest end); rows listing only other brands are ignored. One row per
+// year, so this year / last year can never be the same year.
+// Brand names match loosely: lowercase, letters/digits only.
+(function () {
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const get = (r, name) => { const k = Object.keys(r || {}).find(h => h.trim().toLowerCase() === name); return k ? String(r[k] == null ? '' : r[k]).trim() : ''; };
+  function brandKeys() {
+    const b = window.DASH_BRAND || {};
+    return new Set([b.id, b.name, b.norm, b.prefix].map(norm).filter(Boolean));
+  }
+  const listedBrands = r => get(r, 'brands').split(',').map(norm).filter(Boolean);
+  // 'mine' = lists this brand, 'all' = blank Brands, null = other brands only
+  function scopeOf(r, keys) {
+    const listed = listedBrands(r);
+    if (!listed.length) return 'all';
+    return listed.some(x => keys.has(x)) ? 'mine' : null;
+  }
+  window.eventRowAppliesToBrand = r => scopeOf(r, brandKeys()) !== null;
+  const yearOf = r => { const m = get(r, 'start_date').match(/^(\d{4})/); return m ? m[1] : ''; };
+  // rows: Events tab rows for ONE event. Returns one row per year, newest
+  // year first. A merged row (several rows in the same scope + year) is a
+  // copy of the first with start_date = earliest start, end_date = latest end.
+  function pickPerYear(rows) {
+    const keys = brandKeys(), byYear = {};
+    rows.forEach(r => {
+      const y = yearOf(r); if (!y) return;
+      const sc = scopeOf(r, keys); if (!sc) return;
+      const g = byYear[y] = byYear[y] || { mine: [], all: [] };
+      g[sc].push(r);
+    });
+    return Object.keys(byYear).sort().reverse().map(y => {
+      const pick = byYear[y].mine.length ? byYear[y].mine : byYear[y].all;
+      if (pick.length === 1) return pick[0];
+      const sKey = Object.keys(pick[0]).find(h => h.trim().toLowerCase() === 'start_date') || 'start_date';
+      const eKey = Object.keys(pick[0]).find(h => h.trim().toLowerCase() === 'end_date') || 'end_date';
+      const starts = pick.map(r => get(r, 'start_date')).filter(Boolean).sort();
+      const ends = pick.map(r => get(r, 'end_date') || get(r, 'start_date')).filter(Boolean).sort();
+      return Object.assign({}, pick[0], { [sKey]: starts[0], [eKey]: ends[ends.length - 1] });
+    });
+  }
+  window.pickEventYearsForBrand = pickPerYear;
+  // { current, previous } for one event: current = newest year with a row,
+  // previous = the row for the year immediately before it (null if none).
+  // matchName(rawEventName) → true for this event.
+  window.getBrandEventDates = function (allRows, matchName) {
+    const years = pickPerYear((allRows || []).filter(r => matchName(get(r, 'event name'))));
+    const current = years[0] || null;
+    let previous = null;
+    if (current) { const py = String(Number(yearOf(current)) - 1); previous = years.find(r => yearOf(r) === py) || null; }
+    return { current, previous };
+  };
+  // Every event, one row per event per year (for chart shading etc.), in
+  // the original sheet order of each picked row's first appearance.
+  window.resolveEventRowsForBrand = function (allRows) {
+    const groups = {}, order = [];
+    (allRows || []).forEach(r => { const k = norm(get(r, 'event name')); if (!k) return; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(r); });
+    const out = [];
+    order.forEach(k => { pickPerYear(groups[k]).reverse().forEach(r => out.push(r)); });
+    // rows with no start year (e.g. TBD) aren't year-picked; keep the ones that apply to this brand
+    (allRows || []).forEach(r => { if (!yearOf(r) && window.eventRowAppliesToBrand(r)) out.push(r); });
+    return out;
+  };
+})();
+</script>
+<script>
 // ── Amazon Fees (added 2026-10-30) ───────────────────────────────────
 // Sums the orders sheet's "Amazon Estimated fees" column (col P) for the
 // active brand, per month. Only the sync orders sheet (SHEET_ORDERS, a
@@ -14733,9 +14878,9 @@ async function initSnsExternal() {
     try {
       const csv = await fetch(`https://docs.google.com/spreadsheets/d/${EVENTS_SHEET_ID}/export?format=csv&gid=${EVENTS_GID}&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
       if (!isCsv(csv)) return null;
-      const rows = parseCsv(csv).filter(r => (r['Event Name'] || '').trim() === eventName);
-      rows.sort((a,b) => (b.start_date || '').localeCompare(a.start_date || ''));
-      return rows[0] ? rows[0].start_date.slice(0,4) : null;
+      // Per-brand pick (2026-12-01): newest year with a row for this brand.
+      const { current } = window.getBrandEventDates(parseCsv(csv), n => (n || '').trim() === eventName);
+      return current ? current.start_date.slice(0,4) : null;
     } catch (e) { console.warn('[InsightBlock] getLatestEventYear failed:', e.message); return null; }
   }
 
@@ -14985,9 +15130,8 @@ async function initSnsExternal() {
   async function getEventDates() {
     const csv = await fetch(sheetCsvUrl(EVENTS_SHEET_ID, EVENTS_GID)).then(r => r.ok ? r.text() : '').catch(() => '');
     if (!isCsv(csv)) return { current: null, previous: null };
-    const rows = parseCsv(csv).filter(r => (r['Event Name'] || '').trim() === 'Prime Day');
-    rows.sort((a,b) => (b.start_date || '').localeCompare(a.start_date || ''));
-    return { current: rows[0] || null, previous: rows[1] || null };
+    // Per-brand, one row per year (2026-12-01) — see pickEventYearsForBrand.
+    return window.getBrandEventDates(parseCsv(csv), n => (n || '').trim() === 'Prime Day');
   }
 
   // Total Units sums unit_count across all rows unconditionally — cancelled
@@ -15081,7 +15225,7 @@ async function initSnsExternal() {
     return lines;
   }
 
-  function buildTopSellersChart(currRows, prevRows, nameMap) {
+  function buildTopSellersChart(currRows, prevRows, nameMap, isNewFn) {
     const byAsin = {}; // asin -> { curr, prev }
     currRows.forEach(r => {
       const asin = (r.asin || '').trim().toUpperCase();
@@ -15097,7 +15241,7 @@ async function initSnsExternal() {
     });
     const entries = Object.entries(byAsin)
       .filter(([, v]) => v.curr > 0 || v.prev > 0)
-      .map(([asin, v]) => ({ asin, name: nameMap[asin] || asin, ...v }))
+      .map(([asin, v]) => ({ asin, name: nameMap[asin] || asin, ...v, badge: window.eventYoyBadge(v.curr, v.prev, !!(isNewFn && isNewFn(asin))) }))
       .sort((a, b) => b.curr - a.curr)
       .slice(0, TOP_SELLERS_COUNT); // top N by current-year units, matching the screenshot's 7-row layout
 
@@ -15176,9 +15320,7 @@ async function initSnsExternal() {
         ctx.font = `700 ${10 * s}px 'Montserrat', sans-serif`;
         ctx.textAlign = 'left';
         entries.forEach((e, i) => {
-          const p = pct(e.curr, e.prev);
-          const label = `${p > 0 ? '+' : ''}${p}%`;
-          const isGood = p >= 0;
+          const label = e.badge.label, st = window.EVENT_YOY_STYLE[e.badge.kind];
           const meta2025 = chart.getDatasetMeta(0).data[i];
           const meta2026 = chart.getDatasetMeta(1).data[i];
           if (!meta2025 || !meta2026) return;
@@ -15186,11 +15328,11 @@ async function initSnsExternal() {
           const textW = ctx.measureText(label).width;
           const padX = 6 * s, boxH = 16 * s;
           const boxX = chartArea.right + 10 * s;
-          ctx.fillStyle = isGood ? 'rgba(36,233,163,.15)' : 'rgba(219,55,45,.12)';
+          ctx.fillStyle = st.bg;
           ctx.beginPath();
           ctx.roundRect(boxX, y - boxH/2, textW + padX * 2, boxH, 3 * s);
           ctx.fill();
-          ctx.fillStyle = isGood ? '#1a9b6f' : '#c0392b';
+          ctx.fillStyle = st.fg;
           ctx.fillText(label, boxX + padX, y + 1);
         });
         ctx.restore();
@@ -15214,14 +15356,14 @@ async function initSnsExternal() {
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        layout: { padding: { right: 64 } }, // room for the fixed YOY% pill column
+        layout: { padding: { right: entries.some(e => e.badge.kind === 'none') ? 124 : 64 } }, // room for the fixed YOY% pill column
         plugins: {
           legend: { display: false },
           tooltip: {
             callbacks: {
               afterBody: (items) => {
                 const e = entries[items[0].dataIndex];
-                return [`YOY: ${pct(e.curr, e.prev) > 0 ? '+' : ''}${pct(e.curr, e.prev)}%`];
+                return [e.badge.kind === 'up' || e.badge.kind === 'down' ? `YOY: ${e.badge.label}` : e.badge.label];
               }
             }
           }
@@ -15296,7 +15438,9 @@ async function initSnsExternal() {
         setKpiValue('pd-kpi-units-organic', fmt(organicUnits));
         setBadge('pd-kpi-units-organic', prevOrganic != null ? pct(organicUnits, prevOrganic) : null);
 
-        buildTopSellersChart(curr.rows, prev ? prev.rows : [], nameMap);
+        // Last year's event end (or this year's shifted back a year) decides "New" vs "No Sales Last Year".
+        const pdPrevEnd = dates.previous ? dates.previous.end_date : String(Number(dates.current.end_date.slice(0, 4)) - 1) + dates.current.end_date.slice(4);
+        buildTopSellersChart(curr.rows, prev ? prev.rows : [], nameMap, await window.eventIsNewProductFn(pdPrevEnd));
 
       } catch (err) {
         console.error('[PrimeDayReport]', err.message);
@@ -15355,8 +15499,19 @@ window.initEventStrategyHeader = async function () {
       headers.forEach((h, i) => { obj[h] = cells[i] ?? ''; });
       return obj;
     });
-    const lastRow = rows[rows.length - 1];
+    // Per-brand (2026-12-01): the bottom row that applies to this brand
+    // (blank Brands or lists it), then that event + year's brand pick — so a
+    // row added for other brands only never becomes this brand's header,
+    // and a brand-specific row replaces the blank row for its year.
+    let lastRow = [...rows].reverse().find(r => window.eventRowAppliesToBrand(r));
     if (!lastRow) return;
+    {
+      const nm = (lastRow['Event Name'] || '').trim().toLowerCase(), yr = (lastRow['start_date'] || '').trim().slice(0, 4);
+      if (/^\d{4}$/.test(yr)) {
+        const pick = window.pickEventYearsForBrand(rows.filter(r => (r['Event Name'] || '').trim().toLowerCase() === nm)).find(r => (r['start_date'] || '').trim().slice(0, 4) === yr);
+        if (pick) lastRow = pick;
+      }
+    }
 
     const eventName = (lastRow['Event Name'] || '').trim();
     if (eventName) {
@@ -15539,9 +15694,9 @@ window.initEventStrategyHeader = async function () {
     const csv = await fetch(sheetCsvUrl(EVENTS_SHEET_ID, EVENTS_GID)).then(r => r.ok ? r.text() : '').catch(() => '');
     if (!isCsv(csv)) return { current: null, previous: null };
     const target = normEventName(eventName);
-    const rows = parseCsv(csv).filter(r => normEventName(r['Event Name']) === target);
-    rows.sort((a,b) => (b.start_date || '').localeCompare(a.start_date || ''));
-    return { current: rows[0] || null, previous: rows[1] || null };
+    // Per-brand, one row per year (2026-12-01) — two 2026 BFCM rows used to
+    // become "this year" and "last year".
+    return window.getBrandEventDates(parseCsv(csv), n => normEventName(n) === target);
   }
 
   function aggregateYear(rows, year) {
@@ -15619,7 +15774,7 @@ window.initEventStrategyHeader = async function () {
   // its actual years), PBDD and BFCM's most-recent pair is 2025-vs-2024, so
   // this needs to be dynamic per event rather than copying Prime Day's
   // hardcoded years.
-  function buildTopSellersChart(prefix, eventLabel, currYear, prevYear, currRows, prevRows, nameMap) {
+  function buildTopSellersChart(prefix, eventLabel, currYear, prevYear, currRows, prevRows, nameMap, isNewFn) {
     const byAsin = {};
     currRows.forEach(r => {
       const asin = (r.asin || '').trim().toUpperCase();
@@ -15635,7 +15790,7 @@ window.initEventStrategyHeader = async function () {
     });
     const entries = Object.entries(byAsin)
       .filter(([, v]) => v.curr > 0 || v.prev > 0)
-      .map(([asin, v]) => ({ asin, name: nameMap[asin] || asin, ...v }))
+      .map(([asin, v]) => ({ asin, name: nameMap[asin] || asin, ...v, badge: window.eventYoyBadge(v.curr, v.prev, !!(isNewFn && isNewFn(asin))) }))
       .sort((a, b) => b.curr - a.curr)
       .slice(0, TOP_SELLERS_COUNT);
 
@@ -15689,9 +15844,7 @@ window.initEventStrategyHeader = async function () {
         // Prime Big Deal Days: no YOY % boxes (2026-11-24 per Jaclyn) — the
         // unit counts on the bars stay, only the % change is hidden.
         if (!hideYoyPct) entries.forEach((e, i) => {
-          const p = pct(e.curr, e.prev);
-          const label = `${p > 0 ? '+' : ''}${p}%`;
-          const isGood = p >= 0;
+          const label = e.badge.label, st = window.EVENT_YOY_STYLE[e.badge.kind];
           const metaPrev = chart.getDatasetMeta(0).data[i];
           const metaCurr = chart.getDatasetMeta(1).data[i];
           if (!metaPrev || !metaCurr) return;
@@ -15699,11 +15852,11 @@ window.initEventStrategyHeader = async function () {
           const textW = ctx.measureText(label).width;
           const padX = 6 * s, boxH = 16 * s;
           const boxX = chartArea.right + 10 * s;
-          ctx.fillStyle = isGood ? 'rgba(36,233,163,.15)' : 'rgba(219,55,45,.12)';
+          ctx.fillStyle = st.bg;
           ctx.beginPath();
           ctx.roundRect(boxX, y - boxH/2, textW + padX * 2, boxH, 3 * s);
           ctx.fill();
-          ctx.fillStyle = isGood ? '#1a9b6f' : '#c0392b';
+          ctx.fillStyle = st.fg;
           ctx.fillText(label, boxX + padX, y + 1);
         });
         ctx.restore();
@@ -15728,7 +15881,7 @@ window.initEventStrategyHeader = async function () {
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        layout: { padding: { right: hideYoyPct ? 12 : 64 } },
+        layout: { padding: { right: hideYoyPct ? 12 : (entries.some(e => e.badge.kind === 'none') ? 124 : 64) } },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -15736,7 +15889,7 @@ window.initEventStrategyHeader = async function () {
               afterBody: (items) => {
                 if (hideYoyPct) return [];
                 const e = entries[items[0].dataIndex];
-                return [`YOY: ${pct(e.curr, e.prev) > 0 ? '+' : ''}${pct(e.curr, e.prev)}%`];
+                return [e.badge.kind === 'up' || e.badge.kind === 'down' ? `YOY: ${e.badge.label}` : e.badge.label];
               }
             }
           }
@@ -15808,7 +15961,8 @@ window.initEventStrategyHeader = async function () {
           setKpiValue(`${cfg.prefix}-kpi-units-organic`, fmt(organicUnits));
           setBadge(`${cfg.prefix}-kpi-units-organic`, prevOrganic != null ? pct(organicUnits, prevOrganic) : null);
 
-          buildTopSellersChart(cfg.prefix, cfg.eventName, currYear, prevYear, curr.rows, prev ? prev.rows : [], nameMap);
+          const evPrevEnd = dates.previous ? dates.previous.end_date : String(Number(dates.current.end_date.slice(0, 4)) - 1) + dates.current.end_date.slice(4);
+          buildTopSellersChart(cfg.prefix, cfg.eventName, currYear, prevYear, curr.rows, prev ? prev.rows : [], nameMap, await window.eventIsNewProductFn(evPrevEnd));
 
         } catch (err) {
           console.error(`[EventReport:${cfg.prefix}]`, err.message);
@@ -17709,7 +17863,8 @@ function trfLoad() {
 
     // ── Events ──
     const col = (r, ...names) => { const k = Object.keys(r).find(h => names.includes(h.trim().toLowerCase())); return k ? String(r[k] || '').trim() : ''; };
-    _trf.events = parseCsvToRows(evCsv).map(r => {
+    // Per-brand, one row per event per year (2026-12-01).
+    _trf.events = window.resolveEventRowsForBrand(parseCsvToRows(evCsv)).map(r => {
       const start = trfNormDate(col(r, 'start_date', 'start date')), end0 = trfNormDate(col(r, 'end_date', 'end date')) || start;
       const flag = col(r, 'amazon featured event', 'amazon event').toUpperCase();
       return { name: col(r, 'event name', 'event'), start, end: end0 < start ? start : end0, amazon: flag ? flag.startsWith('Y') : true };
