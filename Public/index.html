@@ -3641,14 +3641,14 @@ window.SVGCanvas=exports;})();
 
     </div><!-- /ov-main -->
 
-    <!-- Projections & Goals — added 2026-10-05 per Jaclyn. Rendered by
-         window.initProjections(). -->
+    <!-- Projections & Goals — ported 2026-12-10 from Skinuva's dashboard.
+         Rendered by window.initProjections(). -->
     <div class="channel-page" id="ov-projections">
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px;">
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
             <div class="card-title" id="proj-ads-title" style="margin-bottom:0;">Share of Sales</div>
-            <!-- View toggle — added 2026-11-02 per Jaclyn -->
+            <!-- View toggle — added 2026-11-16 per Jaclyn, same as MiGuard's -->
             <div class="period-pills" id="proj-ads-pills" style="display:flex;background:var(--white);border:1px solid var(--border);border-radius:999px;padding:4px;gap:2px;">
               <button class="period-pill active" data-view="share" onclick="window._projAdsView && window._projAdsView('share')">Share of Sales</button>
               <button class="period-pill" data-view="organic" onclick="window._projAdsView && window._projAdsView('organic')">Organic Sales</button>
@@ -3673,17 +3673,16 @@ window.SVGCanvas=exports;})();
             <tbody id="proj-quarter-tbody"><tr><td style="color:var(--muted);">Loading…</td></tr></tbody>
           </table>
         </div>
-        <div class="ppc-note">ℹ Amazon orders, excluding cancelled, pending and Vine — same rules as the Sales &gt; Amazon tab. Inventory Available is today's figure (FBA + inbound receiving + seller-fulfilled − reserved), same as the Inventory page. The quarter in progress appears once it ends.</div>
+        <div class="ppc-note">ℹ US Amazon orders, excluding cancelled, pending and Vine — same rules as the Sales &gt; Amazon tab. Products are the LIVE catalog SKUs on the Product Short Name sheet; bundles and retired ASINs are grouped into "Other" so the Total matches all Amazon sales. Inventory Available is today's Amazon figure (FBA + inbound receiving + seller-fulfilled − reserved); Consignment is today's available consignment units (same as the Inventory page). The quarter in progress appears once it ends.</div>
       </div>
     </div>
 
-    <!-- Brand Manager KPIs — added 2026-10-05 per Jaclyn, from her 5-category
-         framework (Organic Performance, Conversion, SEO / Discoverability,
-         Strategic Execution, Retail Readiness / Risk). Top row = the 5 scored
-         KPIs; below, every supporting metric with its calculation. Metrics
-         that depend on data that isn't in any sheet yet (initiatives, issue
-         log, promo plan, CVR target, SMART goals) are shown as "Needs input"
-         rather than guessed. Rendered by window.initBmKpis(). -->
+    <!-- Brand Manager KPIs — ported 2026-10-05 per Jaclyn from MiGuard's tab
+         (5-category framework: Organic Performance, Conversion, SEO /
+         Discoverability, Strategic Execution, Retail Readiness / Risk). Top
+         row = the 5 scored KPIs; below, every supporting metric with its
+         calculation. Anything that depends on data not in a sheet yet shows
+         "Needs input" rather than a guess. Rendered by window.initBmKpis(). -->
     <div class="channel-page" id="ov-bm-kpis">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
         <div class="card-title" style="margin-bottom:0;font-size:16px;">Brand Manager KPIs</div>
@@ -3692,12 +3691,8 @@ window.SVGCanvas=exports;})();
       <div class="section-label" style="margin-top:0;">Scored KPIs</div>
       <div class="kpi-row" id="bmk-scored" style="grid-template-columns:repeat(5,1fr);"><div style="color:var(--muted);font-size:12px;">Loading…</div></div>
       <div id="bmk-categories"></div>
-      <div class="card" id="bmk-smart">
-        <div class="card-title">Brand-Specific SMART KPIs <span style="font-weight:400;color:var(--muted);">(2–3 per quarter)</span></div>
-        <div class="bmk-needs">Needs input — the quarter's 2–3 SMART goals from the strategy sheet (goal, target, due date, status).</div>
-      </div>
+      <div class="card" id="bmk-smart"></div>
     </div>
-
   </div>
 
   <!-- ══ INVENTORY ══ -->
@@ -8084,8 +8079,13 @@ window.renderExternalLegend = function (chart, containerId) {
     const color = it.strokeStyle || it.fillStyle || '#6b7ba2';
     const label = String(it.text == null ? '' : it.text)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // Goal lines (dataset._goalLine) get a dashed swatch -- added 2026-12-10.
+    const ds = chart.data && chart.data.datasets ? chart.data.datasets[it.datasetIndex] : null;
+    const swatch = ds && ds._goalLine
+      ? '<span style="width:16px;height:0;border-top:2px dashed ' + color + ';display:inline-block;flex-shrink:0;"></span>'
+      : '<span style="width:16px;height:3px;border-radius:2px;background:' + color + ';display:inline-block;flex-shrink:0;"></span>';
     return '<span style="display:inline-flex;align-items:center;gap:6px;margin-left:16px;font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap;">' +
-      '<span style="width:16px;height:3px;border-radius:2px;background:' + color + ';display:inline-block;flex-shrink:0;"></span>' +
+      swatch +
       label +
       '</span>';
   }).join('');
@@ -17653,18 +17653,27 @@ function stripCategoryBrandPrefix(raw) {
 }
 let _productMasterPromise = null;
 // ═══════════════════════════════════════════════════════════════════
-// Shared Amazon monthly sales by SKU — added 2026-10-05, used by both
-// Overview > Projections & Goals and Overview > Brand Manager KPIs so the two
-// tabs can never disagree. Same rules as Sales > Amazon: excludes cancelled,
-// pending and Vine; Just Bjorn US Amazon catalog ASINs only. Per month, the sync
-// sheet (SHEET_ORDERS) is used if it fully covers that month, otherwise the
-// historical sheet — never both, so nothing is double-counted.
-// Returns { products, bySkuMonth:{ym:{sku:{units,sales}}}, monthTotal:{ym:$},
-// monthUnits:{ym:units}, syncStart }.
+// Shared Amazon monthly sales — ported 2026-10-05 from MiGuard's
+// getAmazonMonthlySales. Used by Overview > Projections & Goals and
+// Overview > Brand Manager KPIs so the two tabs can never disagree.
+// Same rules as Sales > Amazon: excludes cancelled, pending and Vine;
+// brand = High On Love (window.DASH_BRAND). Per month, the sync sheet
+// (SHEET_ORDERS) is used if it fully covers that month, otherwise the
+// historical sheet — never both.
+// products = High On Love · LIVE · CATALOG · Amazon roster from the Product
+// Short Name sheet, one per ASIN. Orders on any other ASIN (bundles,
+// retired SKUs) are kept in the totals and grouped under OTHER_KEY.
+// Ported 2026-12-10 from Skinuva's dashboard. One HOL addition: the
+// historical sheet lists multi-item orders as ONE row with comma-separated
+// ASINs — those are split evenly across the listed ASINs (as HOL's previous
+// version did) instead of all landing in "Other".
+// Returns { products, byAsinMonth:{ym:{asin|OTHER:{units,sales}}},
+//           monthTotal:{ym:$}, monthUnits:{ym:units}, syncStart, OTHER_KEY }.
 // ═══════════════════════════════════════════════════════════════════
 window.getAmazonMonthlySales = function () {
   if (window._amzMonthlySalesPromise) return window._amzMonthlySalesPromise;
   window._amzMonthlySalesPromise = (async function () {
+    const OTHER_KEY = '__OTHER__';
     const amt = v => parseFloat(String(v == null ? '' : v).replace(/[$,]/g, '')) || 0;
     const nd = v => {
       v = String(v || '').trim();
@@ -17674,49 +17683,57 @@ window.getAmazonMonthlySales = function () {
       return '';
     };
     const cfgOf = k => window.SHEET_CFG[k] || {};
-    const csvOf = k => fetch(ovCsvUrl(cfgOf(k).fileId || '', cfgOf(k).gid || '') + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
-    const [master, syncCsv, histCsv] = await Promise.all([getProductMaster(), csvOf('SHEET_ORDERS'), csvOf('SHEET_ORDERS_HISTORICAL')]);
-    const normBrand = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const products = Object.values(master.bySku)
-      .filter(e => normBrand(e.brand) === window.DASH_BRAND.norm && (e.channel || '').toLowerCase().includes('amazon') && (!e.skuType || e.skuType.toUpperCase() === 'CATALOG'))
-      .sort((a, b) => a.sku.localeCompare(b.sku));
-    const asinToSku = {};
-    products.forEach(p => { if (p.asin) asinToSku[p.asin] = p.sku; });
+    const csvOf = k => fetch(ovCsvUrl(cfgOf(k).fileId || '', cfgOf(k).gid || '')).then(r => r.ok ? r.text() : '').catch(() => '');
+    const [masterCsv, syncCsv, histCsv] = await Promise.all([csvOf('SHEET_MASTER_SKU_LIST'), csvOf('SHEET_ORDERS'), csvOf('SHEET_ORDERS_HISTORICAL')]);
+    const products = [];
+    const g = parseCsvFull(masterCsv);
+    if (g.length >= 2) {
+      const hdr = g[0].map(h => String(h || '').trim().toLowerCase());
+      const col = (names, fb) => { for (const n of names) { const i = hdr.indexOf(n); if (i >= 0) return i; } return fb; };
+      const cB = col(['brand'], 3), cS = col(['status'], 7), cT = col(['sku type', 'sku_type'], 9);
+      const cA = col(['asin'], -1), cK = col(['sku'], -1), cN = col(['product short name', 'name'], -1), cC = col(['channel'], -1);
+      const seen = new Set();
+      g.slice(1).forEach(r => {
+        const v = i => i >= 0 ? String(r[i] || '').trim() : '';
+        if (v(cB).toLowerCase().replace(/[^a-z0-9]/g, '') !== window.DASH_BRAND.norm || v(cS).toUpperCase() !== 'LIVE' || v(cT).toUpperCase() !== 'CATALOG') return;
+        if (cC >= 0 && v(cC) && !v(cC).toLowerCase().includes('amazon')) return;
+        const asin = v(cA).toUpperCase();
+        if (!asin || seen.has(asin)) return;
+        seen.add(asin);
+        products.push({ asin, sku: v(cK), name: v(cN) });
+      });
+    }
+    const rosterAsins = new Set(products.map(p => p.asin));
     const valid = r => {
-      const s = (r.status || '').trim().toLowerCase();
-      if (s === 'cancelled' || s === 'pending') return false;
+      const st = (r.status || '').trim().toLowerCase();
+      if (st === 'cancelled' || st === 'pending') return false;
       if ((r.promotion_ids || '').toLowerCase().includes('vine')) return false;
-      const b = normBrand(r.brand); // both order sheets say "high-on-love"; normalized anyway
+      const b = (r.brand || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       return !b || b === window.DASH_BRAND.norm;
     };
-    const prep = rows => rows.map(r => ({ r, d: nd(r.date) })).filter(x => x.d);
-    const sync = prep(parseCsvToRows(syncCsv)), hist = prep(parseCsvToRows(histCsv));
+    const prep = csv => parseCsvToRows(csv).map(r => ({ r, d: nd(r.date) })).filter(x => x.d);
+    const sync = prep(syncCsv), hist = prep(histCsv);
     const syncStart = sync.reduce((m, x) => (!m || x.d < m ? x.d : m), '');
-    const bySkuMonth = {}, monthTotal = {}, monthUnits = {};
+    const byAsinMonth = {}, monthTotal = {}, monthUnits = {};
     const add = (list, useMonth) => list.forEach(({ r, d }) => {
       const ym = d.substring(0, 7);
       if (!useMonth(ym) || !valid(r)) return;
-      // Just Bjorn: the historical sheet lists multi-item orders as ONE row
-      // with comma-separated ASINs and order-level units/price (~2% of rows).
-      // Split evenly across the listed ASINs rather than drop the order.
       const asins = String(r.asin || '').split(',').map(a => a.trim().toUpperCase()).filter(Boolean);
-      if (!asins.length) return;
       const units = parseInt(r.unit_count, 10) || 0, sales = amt(r.item_price);
-      asins.forEach(a => {
-        const sku = asinToSku[a];
-        if (!sku) return; // not a High On Love US Amazon catalog product (bundles, .ca)
-        const u = units / asins.length, sl = sales / asins.length;
-        const m = bySkuMonth[ym] = bySkuMonth[ym] || {};
-        const s = m[sku] = m[sku] || { units: 0, sales: 0 };
-        s.units += u; s.sales += sl;
-        monthTotal[ym] = (monthTotal[ym] || 0) + sl;
-        monthUnits[ym] = (monthUnits[ym] || 0) + u;
+      const parts = asins.length ? asins : [''];
+      const m = byAsinMonth[ym] = byAsinMonth[ym] || {};
+      parts.forEach(asin => {
+        const key = rosterAsins.has(asin) ? asin : OTHER_KEY;
+        const e = m[key] = m[key] || { units: 0, sales: 0 };
+        e.units += units / parts.length; e.sales += sales / parts.length;
       });
+      monthTotal[ym] = (monthTotal[ym] || 0) + sales;
+      monthUnits[ym] = (monthUnits[ym] || 0) + units;
     });
     const syncCovers = ym => !!syncStart && `${ym}-01` >= syncStart;
     add(sync, ym => syncCovers(ym));
     add(hist, ym => !syncCovers(ym));
-    return { products, bySkuMonth, monthTotal, monthUnits, syncStart };
+    return { products, byAsinMonth, monthTotal, monthUnits, syncStart, OTHER_KEY };
   })().catch(err => { window._amzMonthlySalesPromise = null; throw err; });
   return window._amzMonthlySalesPromise;
 };
@@ -18314,15 +18331,17 @@ const TRF_BANDS_PLUGIN = {
 
 
 // ═══════════════════════════════════════════════════════════════════
-// OVERVIEW > PROJECTIONS & GOALS — added 2026-10-05 per Jaclyn.
+// OVERVIEW > PROJECTIONS & GOALS — ported 2026-10-05 from MiGuard.
 //  1) Ad vs. Organic share of sales, last 12 full months (2-line chart).
-//     Ad sales = Stewardship Summary ad_sales (col O). Total sales = Amazon
-//     order item_price, same rules as Sales > Amazon. Organic = total − ad.
+//     Ad sales = Stewardship Summary ad_sales. Total sales = Amazon order
+//     item_price, same rules as Sales > Amazon. Organic = total − ad.
 //  2) Sales by Quarter table: SKU | Product | Inventory Available | per-month
-//     Units + Sales $ | quarter totals, for completed quarters only.
-// Order source per month: the sync sheet (SHEET_ORDERS) for any month it
-// fully covers, the historical sheet otherwise — never both for the same
-// month, so an order can't be double-counted (same rule as Sales > Amazon).
+//     Units + Sales $ | quarter totals, for completed quarters only. High On Love
+//     has bundles/retired ASINs outside the LIVE catalog roster, so those
+//     get one "Other" row — that keeps the Total row equal to the chart's
+//     total sales.
+// Ported 2026-12-10 from Skinuva's dashboard (incl. the dashed monthly goal
+// lines). HOL Goals tab: PPC Sales = col I, Organic goal = S, Ads goal = Y.
 // ═══════════════════════════════════════════════════════════════════
 window.initProjections = function () {
   if (window._projPromise) return window._projPromise;
@@ -18330,41 +18349,73 @@ window.initProjections = function () {
     const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const amt = v => parseFloat(String(v == null ? '' : v).replace(/[$,]/g, '')) || 0;
-    const nd = v => {
-      v = String(v || '').trim();
-      if (/^\d{4}-\d{2}/.test(v)) return v.substring(0, 10);
-      const p = v.split('/');
-      if (p.length === 3) return `${p[2].length === 2 ? '20' + p[2] : p[2]}-${p[0].padStart(2, '0')}-${p[1].padStart(2, '0')}`;
-      return '';
-    };
     const cfgOf = k => window.SHEET_CFG[k] || {};
-    const csvOf = k => fetch(ovCsvUrl(cfgOf(k).fileId || '', cfgOf(k).gid || '') + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
+    const csvOf = k => fetch(ovCsvUrl(cfgOf(k).fileId || '', cfgOf(k).gid || '')).then(r => r.ok ? r.text() : '').catch(() => '');
     const tbody = document.getElementById('proj-quarter-tbody');
     try {
-      const [sales, adCsv, invCsv] = await Promise.all([
-        window.getAmazonMonthlySales(), csvOf('SHEET_STEWARDSHIP_SUMMARY'), csvOf('SHEET_PRODUCT_INVENTORY'),
+      // Ad sales source: Goals sheet "PPC Sales" (column I,
+      // one row per month) and the Advertising Cache (high-on-love tab,
+      // SP+SB+SD) for any month the Goals sheet hasn't been filled in for yet.
+      // (HOL's Stewardship ad_sales is 0 before Sep 2026, so it isn't used.)
+      const GOALS_FILE = '1trsHDgVSLprsOOjOuFWGZRDqVOV-eII3', GOALS_GID = window.DASH_BRAND.goalsGid, GOALS_COL_PPC_SALES = 8;
+      // Goal columns -- same cells the Goal Tracker reads (S = Organic Sales
+      // goal, Y = Ad Sales goal on HOL's tab). Goal lines on the Organic
+      // Sales / Ad Sales views.
+      const GOALS_COL_ORGANIC_GOAL = 18, GOALS_COL_ADS_GOAL = 24;
+      const goalByMonth = { organic: {}, ad: {} };
+      const [sales, goalsCsvP, advCsvP, invCsv, consCsv] = await Promise.all([
+        window.getAmazonMonthlySales(),
+        fetch(ovCsvUrl(GOALS_FILE, GOALS_GID)).then(r => r.ok ? r.text() : '').catch(() => ''),
+        csvOf('SHEET_ADVERTISING'), csvOf('SHEET_PRODUCT_INVENTORY'), csvOf('SHEET_CONSIGNMENT_INVENTORY'),
       ]);
-      const { products, bySkuMonth, monthTotal, syncStart } = sales;
-
-
-      // Last full month (the month before today's).
+      const { products, byAsinMonth, monthTotal, syncStart, OTHER_KEY } = sales;
+      // Consignment — added 2026-10-05 per Jaclyn. Same sheet + rules as the
+      // Inventory page's Consignment column and the Home "Units On Hand" KPI:
+      // "available" column. HOL's consignment tab lists plain SKUs (no "C-"
+      // prefix, unlike Skinuva's), so every row counts and a "C-" prefix is
+      // stripped only if present — same as HOL's Inventory page. A
+      // product's SKU is matched on its base SKU (e.g. HOL0007-stickerless →
+      // HOL0007); listings with no own consignment row (e.g. a 2-pack)
+      // show "—" so the same units are never counted twice.
+      const consBySku = {};
+      parseCsvToRows(consCsv).forEach(r => {
+        const sku = String(r.sku || '').trim().toUpperCase().replace(/^C-/, '');
+        if (!sku) return;
+        consBySku[sku] = (consBySku[sku] || 0) + (parseFloat(String(r.available || '').replace(/,/g, '')) || 0);
+      });
+      const consFor = sku => {
+        const base = String(sku || '').trim().toUpperCase().replace(/-(STICKERLESS|STICKER|SF)$/, '');
+        return base in consBySku ? consBySku[base] : null;
+      };
       const now = new Date();
       const lastFull = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       const ymOf = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
 
       // ── 1) Ad vs. Organic share of sales ──
-      // CHANGED 2026-10-05 per Jaclyn: ad sales now come from the Stewardship
-      // Summary sheet's ad_sales column (col O), which has history back to
-      // 2025 — not the Amazon ad summary sheet (May 2026 on only). Total sales
-      // is unchanged (the order-based monthly totals the table uses).
-      // Organic share = (total − ad sales) ÷ total. A month with a blank
-      // ad_sales cell is left as a gap on both lines rather than shown as 0%.
-      const adByMonth = {};
-      parseCsvToRows(adCsv).forEach(r => {
+      // A month with a blank ad_sales cell is a gap on both lines, not 0%.
+      const adByMonth = {}, adSrc = {};
+      // Goals sheet: positional (its header rows aren't usable), column A =
+      // "Mon-YY", quote-aware split so " $ 15,903.99 " stays one cell.
+      const splitRow = line => { const out = []; let cur = '', q = false; for (let i = 0; i < line.length; i++) { const c = line[i]; if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; } else if (c === ',' && !q) { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out; };
+      String(goalsCsvP || '').replace(/\r/g, '').split('\n').forEach(line => {
+        const cols = splitRow(line);
+        const mm = String(cols[0] || '').trim().match(/^([A-Za-z]{3})-(\d{2})$/); if (!mm) return;
+        const mi = MONTHS.indexOf(mm[1].charAt(0).toUpperCase() + mm[1].slice(1).toLowerCase()); if (mi < 0) return;
+        const k = `20${mm[2]}-${String(mi + 1).padStart(2, '0')}`;
+        [['organic', GOALS_COL_ORGANIC_GOAL], ['ad', GOALS_COL_ADS_GOAL]].forEach(([view, col]) => {
+          const g = parseFloat(String(cols[col] || '').replace(/[$,]/g, '').trim());
+          if (!isNaN(g) && g > 0) goalByMonth[view][k] = g;
+        });
+        const raw = String(cols[GOALS_COL_PPC_SALES] || '').replace(/[^0-9.\-]/g, '');
+        if (raw === '' || !parseFloat(raw)) return;
+        adByMonth[k] = parseFloat(raw); adSrc[k] = 'goals';
+      });
+      parseCsvToRows(advCsvP).forEach(r => {
         const y = parseInt(r.year, 10), m = parseInt(r.month, 10);
-        const raw = String(r.ad_sales == null ? '' : r.ad_sales).trim();
+        const raw = String(r.sales == null ? '' : r.sales).trim();
         if (!y || !m || raw === '') return;
-        adByMonth[`${y}-${String(m).padStart(2, '0')}`] = amt(raw);
+        const k = `${y}-${String(m).padStart(2, '0')}`;
+        if (!(k in adByMonth)) { adByMonth[k] = amt(raw); adSrc[k] = 'cache'; }
       });
       const months12 = [];
       for (let i = 11; i >= 0; i--) months12.push(new Date(lastFull.getFullYear(), lastFull.getMonth() - i, 1));
@@ -18378,13 +18429,13 @@ window.initProjections = function () {
         }
         return { label: `${MONTHS[dt.getMonth()]} '${String(dt.getFullYear()).slice(2)}`, ym, pct, orgPct, adSales, total };
       });
-      // ── Share of Sales / Organic Sales / Ad Sales toggle (2026-11-02 per Jaclyn) ──
+      // ── Share of Sales / Organic Sales / Ad Sales toggle (ported from MiGuard 2026-11-16 per Jaclyn) ──
       // Share of Sales = the original 12-month Ad % vs Organic % chart.
       // Organic Sales / Ad Sales = monthly $, Jan–Dec on the x-axis, one line
       // per year for every year with data (same layout + colors as the Sales
       // page chart: current year green/filled, then navy, sand, grey).
-      // Same sources and rules as Share of Sales: ad $ = Stewardship Summary
-      // ad_sales, organic $ = Amazon order total − ad $. Full months only (the
+      // Same sources and rules as Share of Sales: ad $ = Goals sheet PPC Sales (Advertising Cache fallback)
+      // organic $ = Amazon order total − ad $. Full months only (the
       // month in progress is left off, like the Sales page); a month with no
       // ad_sales value is a gap on both views, never a 0.
       const PROJ_YEAR_COLORS = [
@@ -18433,7 +18484,7 @@ window.initProjections = function () {
           if (typeof window.renderExternalLegend === 'function') window.renderExternalLegend(window._projAdsPctChart, 'legend-proj-ads');
         }
         const gaps = pts.filter(p => p.pct == null).map(p => p.label);
-        if (noteEl) noteEl.textContent = 'ℹ Ad sales from the Stewardship Summary sheet (ad_sales, column O); total sales from Amazon orders, same as the table below.' + (gaps.length ? ' No ad_sales value yet for: ' + gaps.join(', ') + ' — those months are left blank.' : '');
+        if (noteEl) noteEl.textContent = 'ℹ Ad sales from the Goals sheet (PPC Sales column), or the Advertising Cache for months not filled in there yet; total sales from Amazon orders, same as the table below.' + (gaps.length ? ' No ad sales value yet for: ' + gaps.join(', ') + ' — those months are left blank.' : '');
           return;
         }
 
@@ -18448,12 +18499,25 @@ window.initProjections = function () {
           const y = parseInt(ym.substring(0, 4), 10), m = parseInt(ym.substring(5, 7), 10);
           (byYear[y] = byYear[y] || Array(12).fill(null))[m - 1] = v;
         });
+        // Goal lines (2026-12-10 per Jaclyn): each year that has goals in the
+        // Goals sheet gets a dashed line in that year's color, right after its
+        // actual line. Goals are drawn for every month they're set, including
+        // the month in progress and later months, so the actual markers can be
+        // read against them. The actual lines are unchanged.
+        const goalYear = {};
+        Object.keys(goalByMonth[view]).forEach(ym => {
+          const y = parseInt(ym.substring(0, 4), 10), m = parseInt(ym.substring(5, 7), 10);
+          (goalYear[y] = goalYear[y] || Array(12).fill(null))[m - 1] = goalByMonth[view][ym];
+        });
+        Object.keys(goalYear).forEach(y => { if (!byYear[y]) byYear[y] = Array(12).fill(null); });
         const years = Object.keys(byYear).map(Number).sort((x, y) => y - x); // newest first
         const fmtK = v => v == null ? '' : '$' + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v));
         const fmtFull = v => '$' + Math.round(v || 0).toLocaleString();
-        const datasets = years.map((yr, i) => {
+        const datasets = [];
+        years.forEach((yr, i) => {
           const c = PROJ_YEAR_COLORS[Math.min(i, PROJ_YEAR_COLORS.length - 1)];
-          return { label: String(yr), data: byYear[yr], borderColor: c.border, backgroundColor: c.bg, fill: c.fill, pointRadius: 2, tension: 0.3, borderWidth: 2.5, spanGaps: false };
+          datasets.push({ label: String(yr), data: byYear[yr], borderColor: c.border, backgroundColor: c.bg, fill: c.fill, pointRadius: 2, tension: 0.3, borderWidth: 2.5, spanGaps: false });
+          if (goalYear[yr]) datasets.push({ label: `${yr} Goal`, data: goalYear[yr], borderColor: c.border, backgroundColor: 'transparent', fill: false, borderDash: [6, 5], pointRadius: 0, pointHoverRadius: 3, tension: 0, borderWidth: 2, spanGaps: false, _goalLine: true });
         });
         window._projAdsPctChart = new Chart(canvas, {
           type: 'line',
@@ -18464,7 +18528,13 @@ window.initProjections = function () {
             plugins: {
               legend: { display: false },
               tooltip: { callbacks: {
-                label: ctx => ctx.parsed.y == null ? null : ` ${ctx.dataset.label}: ${fmtFull(ctx.parsed.y)}`,
+                label: ctx => {
+                  if (ctx.parsed.y == null) return null;
+                  if (ctx.dataset._goalLine) return ` ${ctx.dataset.label}: ${fmtFull(ctx.parsed.y)}`;
+                  // Actual vs that month's goal, when one is set.
+                  const g = goalYear[ctx.dataset.label] ? goalYear[ctx.dataset.label][ctx.dataIndex] : null;
+                  return ` ${ctx.dataset.label}: ${fmtFull(ctx.parsed.y)}` + (g ? ` (${Math.round(ctx.parsed.y / g * 100)}% of goal)` : '');
+                },
               } },
             },
             scales: {
@@ -18474,30 +18544,33 @@ window.initProjections = function () {
           },
         });
         if (typeof window.renderExternalLegend === 'function') window.renderExternalLegend(window._projAdsPctChart, 'legend-proj-ads');
-        if (noteEl) noteEl.textContent = view === 'ad'
-          ? 'ℹ Monthly ad sales from the Stewardship Summary sheet (ad_sales, column O), full months only. Months with no ad_sales value are left blank.'
-          : 'ℹ Monthly organic sales = Amazon order total (same as the table below) − ad sales from the Stewardship Summary sheet, full months only. Months with no ad_sales value are left blank.';
+        if (noteEl) noteEl.textContent = (view === 'ad'
+          ? 'ℹ Monthly ad sales from the Goals sheet (PPC Sales column), or the Advertising Cache for months not filled in there yet. Full months only.'
+          : 'ℹ Monthly organic sales = Amazon order total (same as the table below) − ad sales (Goals sheet PPC Sales, or the Advertising Cache where that\'s blank). Full months only; months without an order total are left blank.')
+          + ' Dashed lines = monthly ' + (view === 'ad' ? 'Ad Sales' : 'Organic Sales') + ' goals from the Goals sheet (column ' + (view === 'ad' ? 'Y' : 'S') + '), the same goals the Goal Tracker uses.';
       }
       window._projAdsView = renderProjAdsChart;
       renderProjAdsChart('share');
 
       // ── 2) Sales by Quarter ──
-      // Inventory Available = latest Products Cache snapshot, same formula as the Inventory page.
+      // Inventory Available = latest Products Cache snapshot (US rows, by
+      // ASIN): FBA fulfillable + inbound receiving + seller-fulfilled − reserved.
       const invRows = parseCsvToRows(invCsv);
       const latestInvDate = invRows.reduce((m, r) => ((r.date || '') > m ? r.date : m), '');
-      const availBySku = {};
+      const availByAsin = {};
       invRows.filter(r => r.date === latestInvDate).forEach(r => {
-        const sku = (r.sku || '').trim().toUpperCase().replace(/-SF$/i, '');
-        const a = (parseInt(r.fulfillable_quantity, 10) || 0) + (parseInt(r.inbound_receiving_quantity ?? r.inbound_receiving, 10) || 0)
+        const sku = (r.sku || '').trim().toUpperCase(), asin = (r.asin || '').trim().toUpperCase();
+        if (!asin || /-CA$/.test(sku) || /^C-/.test(sku)) return;
+        const a = (parseInt(r.fulfillable_quantity, 10) || 0) + (parseInt(r.inbound_receiving_quantity || r.inbound_receiving, 10) || 0)
                 + (parseInt(r.seller_fulfilled_quantity, 10) || 0) - (parseInt(r.reserved_quantity, 10) || 0);
-        availBySku[sku] = (availBySku[sku] || 0) + a;
+        availByAsin[asin] = (availByAsin[asin] || 0) + a;
       });
 
-      // Completed quarters that are fully covered by order data.
-      const dataMonths = Object.keys(bySkuMonth).sort();
+      // Completed quarters fully covered by order data.
+      const dataMonths = Object.keys(byAsinMonth).sort();
       const firstDataMonth = dataMonths[0];
       const quarters = [];
-      const lastQ = Math.floor(lastFull.getMonth() / 3); // quarter index of the last full month
+      const lastQ = Math.floor(lastFull.getMonth() / 3);
       let qy = lastFull.getFullYear(), qi = (lastFull.getMonth() % 3 === 2) ? lastQ : lastQ - 1;
       if (qi < 0) { qi = 3; qy--; }
       for (let n = 0; n < 8; n++) {
@@ -18508,31 +18581,32 @@ window.initProjections = function () {
       }
       const pills = document.getElementById('proj-quarter-pills');
       const fmtMoney = v => '$' + (v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const rowsDef = products.map(p => ({ key: p.asin, sku: p.sku, name: p.name, avail: availByAsin[p.asin], cons: consFor(p.sku) }))
+        .concat([{ key: OTHER_KEY, sku: '—', name: 'Other (bundles, retired & non-catalog ASINs)', avail: null, cons: null, other: true }]);
       function renderQuarter(idx) {
         const q = quarters[idx];
         if (pills) pills.innerHTML = quarters.map((qq, i) => `<button class="period-pill${i === idx ? ' active' : ''}" onclick="window._projSelectQuarter(${i})">${esc(qq.label)}</button>`).join('');
         const mLabel = ym => MONTHS[parseInt(ym.substring(5, 7), 10) - 1];
-        document.getElementById('proj-quarter-thead').innerHTML = '<tr><th>SKU</th><th>Product</th><th>Inventory Available</th>' +
+        document.getElementById('proj-quarter-thead').innerHTML = '<tr><th>SKU</th><th>Product</th><th>Inventory Available</th><th>Consignment</th>' +
           q.months.map(ym => `<th>${mLabel(ym)} Units</th><th>${mLabel(ym)} Sales $</th>`).join('') +
           `<th>Q${q.label.substring(1, 2)} Units</th><th>Q${q.label.substring(1, 2)} Sales $</th></tr>`;
-        const totals = { avail: 0, months: q.months.map(() => ({ units: 0, sales: 0 })), units: 0, sales: 0 };
-        const rowsHtml = products.map(p => {
-          const avail = availBySku[p.sku];
-          if (avail != null) totals.avail += avail;
+        const totals = { avail: 0, cons: 0, months: q.months.map(() => ({ units: 0, sales: 0 })), units: 0, sales: 0 };
+        const rowsHtml = rowsDef.map(p => {
+          if (p.avail != null) totals.avail += p.avail;
+          if (p.cons != null) totals.cons += p.cons;
           let qu = 0, qs = 0;
           const cells = q.months.map((ym, i) => {
-            const v = (bySkuMonth[ym] && bySkuMonth[ym][p.sku]) || { units: 0, sales: 0 };
+            const v = (byAsinMonth[ym] && byAsinMonth[ym][p.key]) || { units: 0, sales: 0 };
             qu += v.units; qs += v.sales;
             totals.months[i].units += v.units; totals.months[i].sales += v.sales;
             return `<td>${v.units.toLocaleString()}</td><td>${fmtMoney(v.sales)}</td>`;
           }).join('');
           totals.units += qu; totals.sales += qs;
-          return `<tr><td style="font-family:var(--mono);">${esc(p.sku)}</td><td>${esc((p.name || '').trim())}</td><td>${avail == null ? '—' : avail.toLocaleString()}</td>${cells}<td><strong>${qu.toLocaleString()}</strong></td><td><strong>${fmtMoney(qs)}</strong></td></tr>`;
+          if (p.other && !qu && !qs) return '';
+          return `<tr${p.other ? ' style="color:var(--muted);"' : ''}><td style="font-family:var(--mono);">${esc(p.sku)}</td><td>${esc((p.name || '').trim())}</td><td>${p.avail == null ? '—' : p.avail.toLocaleString()}</td><td>${p.cons == null ? '—' : p.cons.toLocaleString()}</td>${cells}<td><strong>${qu.toLocaleString()}</strong></td><td><strong>${fmtMoney(qs)}</strong></td></tr>`;
         }).join('');
-        const totalRow = products.length > 1
-          ? `<tr style="background:var(--bg2);font-weight:700;"><td colspan="2">Total</td><td>${totals.avail.toLocaleString()}</td>${totals.months.map(m => `<td>${m.units.toLocaleString()}</td><td>${fmtMoney(m.sales)}</td>`).join('')}<td>${totals.units.toLocaleString()}</td><td>${fmtMoney(totals.sales)}</td></tr>`
-          : '';
-        tbody.innerHTML = rowsHtml + totalRow || '<tr><td style="color:var(--muted);">No products found.</td></tr>';
+        const totalRow = `<tr style="background:var(--bg2);font-weight:700;"><td colspan="2">Total</td><td>${totals.avail.toLocaleString()}</td><td>${totals.cons.toLocaleString()}</td>${totals.months.map(m => `<td>${m.units.toLocaleString()}</td><td>${fmtMoney(m.sales)}</td>`).join('')}<td>${totals.units.toLocaleString()}</td><td>${fmtMoney(totals.sales)}</td></tr>`;
+        tbody.innerHTML = rowsHtml ? rowsHtml + totalRow : '<tr><td style="color:var(--muted);">No products found.</td></tr>';
       }
       window._projSelectQuarter = renderQuarter;
       if (!quarters.length) {
@@ -18540,7 +18614,7 @@ window.initProjections = function () {
       } else {
         renderQuarter(quarters.length - 1);
       }
-      console.log('[Projections][qa] sync covers from', syncStart, '| months w/ data:', dataMonths.join(', '), '| quarters:', quarters.map(q => q.label).join(', '), '| ad/organic % :', pts.map(p => p.label + '=' + p.pct + '/' + p.orgPct).join(', '));
+      console.log('[Projections][qa] sync covers from', syncStart, '| months w/ data:', dataMonths.join(', '), '| quarters:', quarters.map(q => q.label).join(', '), '| roster:', products.length, '| ad/organic % :', pts.map(p => p.label + '=' + p.pct + '/' + p.orgPct).join(', '));
     } catch (err) {
       console.error('[Projections]', err);
       window._projPromise = null; // allow retry
@@ -18551,74 +18625,97 @@ window.initProjections = function () {
 };
 
 // ═══════════════════════════════════════════════════════════════════
-// OVERVIEW > BRAND MANAGER KPIs — added 2026-10-05 per Jaclyn.
-// Sources (all already used elsewhere on this dashboard):
-//   Sales/units ......... window.getAmazonMonthlySales() (orders sheets)
-//   Ad sales / ad units . Stewardship Summary: ad_sales (col O), ad_units
-//   Organic goals ....... just björn Goals tab: col S organic $ goal, col T organic unit goal
-//   CVR ................. Business Report: UNITS_ORDERED ÷ SESSIONS (raw, not "clean")
-//   Priority keywords ... Competitor Research "Top 20 Keywords" (same list the Listing Audit uses)
-//   Keyword ranks ....... Keyword Tracker per-keyword tab (organic_rank)
-//   In-stock / listing .. Products Cache daily snapshots
-// Quarters offered: completed quarters with Keyword Tracker + Products Cache
-// data, plus the current quarter to date (goals prorated to today).
+// OVERVIEW > BRAND MANAGER KPIs — ported 2026-12-10 from Skinuva's
+// dashboard (itself from MiGuard's tab: same scoring rules, same layout).
+// High On Love sources:
+//   Sales/units ......... window.getAmazonMonthlySales() (orders sheets,
+//                         shared with Projections & Goals)
+//   Ad sales / ad units . Stewardship Summary: ad_sales, ad_units
+//                         (ad_units = 0 while ad_sales > 0 is treated as
+//                         "not tracked yet", not as zero ad units)
+//   Organic goals ....... HOL Goals tab (window.DASH_BRAND.goalsGid,
+//                         558825674): col S organic $ goal, col T organic
+//                         unit goal (T holds only a label so far)
+//   CVR ................. Business Report: UNITS_ORDERED ÷ SESSIONS, all ASINs
+//   Priority keywords ... Competitor Research "Top 20 Keywords" — first 20
+//                         from each category tab listed in SHEET_COMPETITOR
+//                         .categories (none for HOL yet), de-duplicated
+//   Keyword ranks ....... Keyword Tracker; a keyword tracked on several ASINs
+//                         takes its best organic rank that day
+//   In-stock / listing .. Products Cache daily snapshots, per ASIN, for the
+//                         LIVE / CATALOG High On Love roster
+//   Strategy ............ Q4' 2026 Strategies → High On Love tab
 // ═══════════════════════════════════════════════════════════════════
 window.initBmKpis = function () {
   if (window._bmkPromise) return window._bmkPromise;
   window._bmkPromise = (async function () {
     const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const amt = v => parseFloat(String(v == null ? '' : v).replace(/[$,()]/g, '')) || 0;
+    const amt = v => parseFloat(String(v == null ? '' : v).replace(/[$,()\s]/g, '')) || 0;
     const cfgOf = k => window.SHEET_CFG[k] || {};
-    const csvOf = (fid, gid) => fetch(ovCsvUrl(fid || '', gid || '') + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
+    const csvOf = (fid, gid) => fetch(ovCsvUrl(fid || '', gid || '')).then(r => r.ok ? r.text() : '').catch(() => '');
     const csvKey = k => csvOf(cfgOf(k).fileId, cfgOf(k).gid);
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const scoredEl = document.getElementById('bmk-scored');
     const catsEl = document.getElementById('bmk-categories');
+    const smartEl = document.getElementById('bmk-smart');
     try {
-      // Quarterly strategy sheets — one workbook per quarter, the "High On Love" tab.
+      // Quarterly strategy sheets — one workbook per quarter, High On Love's tab.
       // Add a line here when next quarter's workbook exists. Sections and
       // columns are found by their header text, so row positions can move.
       const STRATEGY_SHEETS = {
-        '2026-Q4': { fileId: '1jPHJv05jfck8yM8L_6-g8vO5Sz4vEaGD8SZBxQzlPFQ', gid: window.DASH_BRAND.strategyGid, label: "Q4' 2026 Strategies" }, // "High On Love" tab — has GOAL DATE + STATUS, no DUE DATE / COMPLETED DATE / SCORED? columns yet
+        '2026-Q4': { fileId: '1jPHJv05jfck8yM8L_6-g8vO5Sz4vEaGD8SZBxQzlPFQ', gid: window.DASH_BRAND.strategyGid, label: "Q4' 2026 Strategies" }, // "High On Love" tab
       };
+      const GOALS_FILE = '1trsHDgVSLprsOOjOuFWGZRDqVOV-eII3', GOALS_TAB = window.DASH_BRAND.goalsGid; // same tab the Goal Tracker reads
+      const GOAL_COL_ORG_SALES = 18; // S — organic $ goal
+      const GOAL_COL_ORG_UNITS = 19; // T — organic unit goal (header "Organic Units")
+      const comp = cfgOf('SHEET_COMPETITOR');
+      const compTabs = Object.entries(comp.categories || {});
+
       const stratKeys = Object.keys(STRATEGY_SHEETS);
-      const stratCsvs = await Promise.all(stratKeys.map(k => csvOf(STRATEGY_SHEETS[k].fileId, STRATEGY_SHEETS[k].gid)));
-      const [sales, stewCsv, goalsCsv, bizCsv, compCsv, compCsv2, kwCsv, pcCsv] = await Promise.all([
-        window.getAmazonMonthlySales(),
-        csvKey('SHEET_STEWARDSHIP_SUMMARY'),
-        csvOf('1trsHDgVSLprsOOjOuFWGZRDqVOV-eII3', window.DASH_BRAND.goalsGid), // "HighOnLove" goals tab (same one the Goal Tracker reads); col S = organic $ goal, no organic-units column (T) for this brand
-        csvKey('SHEET_BUSINESS_REPORT'),
-        // Competitor Research — Just Bjorn has two category tabs (JBJ • Collagen,
-        // JBJ • Collagen Stick Packs); both lists are combined below.
-        csvKey('SHEET_COMPETITOR'),
-        csvKey('SHEET_COMPETITOR_STICK_PACKS'),
-        csvKey('SHEET_KEYWORD_TRACKER'),
-        csvKey('SHEET_PRODUCT_INVENTORY'),
+      const [stratCsvs, compCsvs, base] = await Promise.all([
+        Promise.all(stratKeys.map(k => csvOf(STRATEGY_SHEETS[k].fileId, STRATEGY_SHEETS[k].gid))),
+        Promise.all(compTabs.map(([, gid]) => csvOf(comp.fileId, gid))),
+        Promise.all([
+          window.getAmazonMonthlySales(),
+          csvKey('SHEET_STEWARDSHIP_SUMMARY'), csvOf(GOALS_FILE, GOALS_TAB), csvKey('SHEET_BUSINESS_REPORT'),
+          csvKey('SHEET_KEYWORD_TRACKER'), csvKey('SHEET_PRODUCT_INVENTORY'),
+        ]),
       ]);
+      const [sales, stewCsv, goalsCsv, bizCsv, kwCsv, pcCsv] = base;
       const { products, monthTotal, monthUnits } = sales;
       const ymKey = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
 
-      // Stewardship: ad_sales (col O) + ad_units per month. Blank ad_sales = unknown.
+      // Sales/units + LIVE catalog roster come from window.getAmazonMonthlySales()
+      // (shared with Projections & Goals, so the two tabs always agree).
+
+      // ── Stewardship: ad_sales + ad_units per month. Blank = unknown. ──
       const adSales = {}, adUnits = {};
       parseCsvToRows(stewCsv).forEach(r => {
         const y = parseInt(r.year, 10), m = parseInt(r.month, 10);
         if (!y || !m) return;
         const k = ymKey(y, m);
-        if (String(r.ad_sales || '').trim() !== '') adSales[k] = amt(r.ad_sales);
-        if (String(r.ad_units || '').trim() !== '') adUnits[k] = amt(r.ad_units);
+        // High On Love: ad_sales reads 0 for months before it was tracked
+        // (pre-Sep 2026) even though ad spend is real — not a real zero, so
+        // treated as unknown (same idea as the ad_units guard below).
+        const hasSales = String(r.ad_sales || '').trim() !== '' && !(amt(r.ad_sales) <= 0 && amt(r.ads_spend) > 0);
+        if (hasSales) adSales[k] = amt(r.ad_sales);
+        // ad_units reading 0 while ad_sales is filled is not a real zero
+        // (same guard as Skinuva's).
+        const u = String(r.ad_units || '').trim();
+        if (u !== '' && !(amt(u) <= 0 && hasSales && amt(r.ad_sales) > 0)) adUnits[k] = amt(u);
       });
-      // Goals: row label "Sep-26" in col A; col S (18) organic $, col T (19) organic units (just björn tab).
+      // ── Goals: row label "Sep-26" in col A ──
       const goals = {};
       parseCsvFull(goalsCsv).forEach(row => {
-        const lab = (row[0] || '').trim();
-        const mm = lab.match(/^([A-Za-z]{3})-(\d{2})$/);
+        const mm = (row[0] || '').trim().match(/^([A-Za-z]{3})-(\d{2})$/);
         if (!mm) return;
         const mi = MONTHS.indexOf(mm[1].charAt(0).toUpperCase() + mm[1].slice(1, 3).toLowerCase());
         if (mi < 0) return;
-        const g$ = String(row[18] || '').trim(), gU = String(row[19] || '').trim();
-        goals[ymKey(2000 + parseInt(mm[2], 10), mi + 1)] = { org$: g$ ? amt(g$) : null, orgU: gU ? amt(gU) : null };
+        const g$ = String(row[GOAL_COL_ORG_SALES] || '').trim(), gU = String(row[GOAL_COL_ORG_UNITS] || '').trim();
+        const n$ = amt(g$), nU = amt(gU);
+        goals[ymKey(2000 + parseInt(mm[2], 10), mi + 1)] = { org$: n$ > 0 ? n$ : null, orgU: nU > 0 ? nU : null };
       });
-      // Business Report: sessions + units ordered per month.
+      // ── Business Report: sessions + units ordered per month ──
       const biz = {};
       parseCsvToRows(bizCsv).forEach(r => {
         const y = parseInt(r.year, 10), m = parseInt(r.month, 10);
@@ -18627,48 +18724,47 @@ window.initBmKpis = function () {
         b.sessions += parseInt(String(r.sessions || '').replace(/,/g, ''), 10) || 0;
         b.units += parseInt(String(r.units_ordered || '').replace(/,/g, ''), 10) || 0;
       });
-      // Priority keywords = "Top 20 Keywords" from BOTH category tabs (header
-      // row found by name). Just Bjorn keeps each list in one newline-
-      // separated cell, followed by "Product Name" and competitor titles in
-      // the same column — so read only the cells directly under the header,
-      // stopping at the first blank or "Product Name" cell, 20 per tab.
-      const priority = [];
-      [compCsv, compCsv2].forEach(csv => {
-        const comp = parseCsvFull(csv);
-        const hIdx = comp.findIndex(r => r.some(c => (c || '').trim() === 'Top 20 Keywords'));
+      // ── Priority keywords: first 20 "Top 20 Keywords" per category tab ──
+      const priorityKws = [];
+      const kwSources = [];
+      compCsvs.forEach((csv, i) => {
+        const g = parseCsvFull(csv);
+        const hIdx = g.findIndex(r => r.some(c => (c || '').trim() === 'Top 20 Keywords'));
         if (hIdx < 0) return;
-        const col = comp[hIdx].findIndex(c => (c || '').trim() === 'Top 20 Keywords');
-        const tabKws = [];
-        for (const r of comp.slice(hIdx + 1)) {
-          const cell = String(r[col] || '').trim();
-          if (!cell || cell.toLowerCase() === 'product name') break;
-          cell.split(/[\n\r,]/).forEach(k => { k = k.trim().toLowerCase(); if (k && !tabKws.includes(k)) tabKws.push(k); });
-        }
-        tabKws.slice(0, 20).forEach(k => { if (!priority.includes(k)) priority.push(k); });
+        const col = g[hIdx].findIndex(c => (c || '').trim() === 'Top 20 Keywords');
+        const list = [];
+        g.slice(hIdx + 1).forEach(r => String(r[col] || '').split(/[\n\r,]/).forEach(k => {
+          k = k.trim().toLowerCase(); if (k && !list.includes(k)) list.push(k);
+        }));
+        const top = list.slice(0, 20);
+        kwSources.push(`${compTabs[i][0]} (${top.length})`);
+        top.forEach(k => { if (!priorityKws.includes(k)) priorityKws.push(k); });
       });
-      const priorityKws = priority;
-      // Keyword Tracker: rank per keyword per snapshot date.
+      // ── Keyword Tracker: best organic rank per keyword per snapshot ──
       const rankAt = {}; // date -> {kw: rank|null}
       parseCsvToRows(kwCsv).forEach(r => {
         const d = (r.date || '').trim(), kw = (r.keyword || '').trim().toLowerCase();
         if (!d || !kw) return;
         const raw = String(r.organic_rank || '').trim();
         const n = raw && !raw.startsWith('>') ? parseInt(raw.replace(/[^\d]/g, ''), 10) : NaN;
-        // Same keyword is tracked on several Just Bjorn ASINs — keep the BEST rank.
         const day = rankAt[d] = rankAt[d] || {};
         const val = n >= 1 ? n : null;
         if (!(kw in day) || (val != null && (day[kw] == null || val < day[kw]))) day[kw] = val;
       });
       const kwDates = Object.keys(rankAt).sort();
-      // Products Cache: one snapshot per SKU per day (last row wins).
-      const pcBy = {}; // date -> sku -> row
+      // ── Products Cache: per date per ASIN (US rows only) ──
+      const pcBy = {}; // date -> asin -> {sellable, statuses[], issues}
       parseCsvToRows(pcCsv).forEach(r => {
-        const d = (r.date || '').trim(); const sku = (r.sku || '').trim().toUpperCase().replace(/-SF$/i, '');
-        if (!d || !sku) return; (pcBy[d] = pcBy[d] || {})[sku] = r;
+        const d = (r.date || '').trim(), asin = (r.asin || '').trim().toUpperCase(), sku = (r.sku || '').trim().toUpperCase();
+        if (!d || !asin || /-CA$/.test(sku) || /^C-/.test(sku)) return;
+        const e = (pcBy[d] = pcBy[d] || {})[asin] = (pcBy[d][asin] || { sellable: 0, statuses: [], issues: '' });
+        e.sellable += (parseInt(r.fulfillable_quantity, 10) || 0) + (parseInt(r.seller_fulfilled_quantity, 10) || 0);
+        if ((r.status || '').trim()) e.statuses.push((r.status || '').toUpperCase());
+        if (String(r.issues || '').trim()) e.issues += String(r.issues).trim();
       });
       const pcDates = Object.keys(pcBy).sort();
 
-      // Quarters: completed quarters overlapping tracker/snapshot data, + current QTD.
+      // ── Quarters: completed quarters overlapping tracker/snapshot data, + current QTD ──
       const now = new Date();
       const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const dataStart = [kwDates[0], pcDates[0]].filter(Boolean).sort()[0] || today;
@@ -18693,7 +18789,6 @@ window.initBmKpis = function () {
       // ── metric engine for one quarter ──
       function compute(q) {
         const dim = ym => new Date(parseInt(ym.slice(0, 4), 10), parseInt(ym.slice(5), 10), 0).getDate();
-        // months elapsed + share of the current month (QTD prorating)
         const monthsIn = q.months.map(ym => {
           if (!q.isCurrent) return { ym, frac: 1 };
           const cur = today.slice(0, 7);
@@ -18705,11 +18800,11 @@ window.initBmKpis = function () {
         const missingAd = monthsIn.filter(x => !(x.ym in adSales)).map(x => MONTHS[parseInt(x.ym.slice(5), 10) - 1]);
         const totalSales = sum(x => monthTotal[x.ym] || 0);
         const totalUnits = sum(x => monthUnits[x.ym] || 0);
-        const orgSales = missingAd.length ? null : totalSales - sum(x => adSales[x.ym] || 0);
-        const orgUnits = monthsIn.some(x => !(x.ym in adUnits)) ? null : totalUnits - sum(x => adUnits[x.ym] || 0);
-        const goalMissing = monthsIn.some(x => !goals[x.ym] || goals[x.ym].org$ == null);
+        const orgSales = missingAd.length || !monthsIn.length ? null : totalSales - sum(x => adSales[x.ym] || 0);
+        const orgUnits = !monthsIn.length || monthsIn.some(x => !(x.ym in adUnits)) ? null : totalUnits - sum(x => adUnits[x.ym] || 0);
+        const goalMissing = !monthsIn.length || monthsIn.some(x => !goals[x.ym] || goals[x.ym].org$ == null);
         const orgGoal = goalMissing ? null : sum(x => goals[x.ym].org$ * x.frac);
-        const unitGoalMissing = monthsIn.some(x => !goals[x.ym] || goals[x.ym].orgU == null);
+        const unitGoalMissing = !monthsIn.length || monthsIn.some(x => !goals[x.ym] || goals[x.ym].orgU == null);
         const orgUnitGoal = unitGoalMissing ? null : sum(x => goals[x.ym].orgU * x.frac);
         const bizMonths = monthsIn.filter(x => biz[x.ym]);
         const sessions = bizMonths.reduce((s, x) => s + biz[x.ym].sessions, 0);
@@ -18753,32 +18848,25 @@ window.initBmKpis = function () {
         const days = pcDates.filter(d => d >= q.start && d <= end);
         if (!days.length) return null;
         let skuDays = 0, inStock = 0;
-        const skus = products.map(p => p.sku);
-        days.forEach(d => skus.forEach(s => {
-          const r = pcBy[d][s]; if (!r) return;
+        const asins = products.map(p => p.asin);
+        days.forEach(d => asins.forEach(a => {
+          const r = pcBy[d][a]; if (!r) return;
           skuDays++;
-          const sellable = (parseInt(r.fulfillable_quantity, 10) || 0) + (parseInt(r.seller_fulfilled_quantity, 10) || 0);
-          if (sellable > 0) inStock++;
+          if (r.sellable > 0) inStock++;
         }));
         const last = days[days.length - 1];
         let healthy = 0;
-        skus.forEach(s => {
-          const r = pcBy[last][s]; if (!r) return;
-          const st = (r.status || '').toUpperCase();
-          if (st.includes('BUYABLE') && !String(r.issues || '').trim()) healthy++;
+        asins.forEach(a => {
+          const r = pcBy[last][a]; if (!r) return;
+          if (r.statuses.some(s => s.includes('BUYABLE')) && !r.issues) healthy++;
         });
         const startD = new Date(q.start + 'T00:00:00'), endD = new Date(end + 'T00:00:00');
         const calDays = Math.round((endD - startD) / 86400000) + 1;
         return { skuDays, inStock, inRate: skuDays ? (inStock / skuDays) * 100 : null, oosRate: skuDays ? ((skuDays - inStock) / skuDays) * 100 : null,
-                 days: days.length, calDays, healthy, expected: skus.length, lastDate: last };
+                 days: days.length, calDays, healthy, expected: asins.length, lastDate: last };
       }
 
       // ── Strategy sheet parser ──
-      // Roles found by their heading in col A; the next "BRAND PRIORITY" row is
-      // that section's header, and every column is located by header name
-      // (STATUS, DUE DATE, COMPLETED DATE, SCORED?, TIMING/GOAL DATE, …).
-      // SMART goals: the "SUCCESS LOOKS LIKE" header row, if METRIC/TARGET
-      // columns have been added next to it.
       const parseDate = v => {
         v = String(v || '').trim();
         if (!v) return null;
@@ -18814,15 +18902,12 @@ window.initBmKpis = function () {
             due: parseDate(get('DUE DATE')), done: parseDate(get('COMPLETED DATE')),
             scored: !(scoredRaw === 'N' || scoredRaw === 'NO' || scoredRaw === 'FALSE'), results: get('RESULTS') });
         }
-        // SMART goals block
         const sIdx = g.findIndex(r => r.some(c => norm(c) === 'SUCCESS LOOKS LIKE'));
         if (sIdx >= 0) {
           const h = {}; g[sIdx].forEach((c, j) => { const k = norm(c); if (k) h[k] = j; });
           if ('TARGET' in h || 'METRIC' in h) {
             for (let i = sIdx + 1; i < g.length; i++) {
               const r = g[i]; const name = String(r[0] || '').trim();
-              // parseCsvFull drops blank rows, so stop at the first role
-              // heading / section header instead of relying on a blank line.
               if (!name || ROLES[norm(name)] || norm(name) === 'BRAND PRIORITY') break;
               const get = k => (k in h) ? String(r[h[k]] || '').trim() : '';
               smart.push({ name, metric: get('METRIC'), baseline: get('BASELINE'), target: get('TARGET'), due: parseDate(get('DUE DATE')), status: get('STATUS'), result: get('RESULT') || get('RESULTS') });
@@ -18841,7 +18926,6 @@ window.initBmKpis = function () {
         const isComplete = x => /^complete/i.test(x.status) || !!x.done;
         const complete = live.filter(isComplete);
         const noDue = live.filter(x => !x.due);
-        // "Due" = due date has passed, or already completed (with a due date).
         const due = live.filter(x => x.due && (x.due < todayD || isComplete(x)));
         const onTime = due.filter(x => x.done && x.done <= x.due);
         const doneNoDate = due.filter(x => isComplete(x) && !x.done);
@@ -18887,16 +18971,14 @@ window.initBmKpis = function () {
         const goalWord = q.isCurrent ? 'goal to date' : 'goal';
         const adGap = c.missingAd.length ? `ad_sales blank for ${c.missingAd.join(', ')}` : '';
 
-        // 1) Organic
         const orgAtt = (c.orgSales != null && c.orgGoal) ? (c.orgSales / c.orgGoal) * 100 : null;
         const orgUAtt = (c.orgUnits != null && c.orgUnitGoal) ? (c.orgUnits / c.orgUnitGoal) * 100 : null;
         const orgGrowth = (c.orgSales != null && pc.orgSales) ? ((c.orgSales - pc.orgSales) / pc.orgSales) * 100 : null;
         const orgShare = (c.orgSales != null && c.totalSales) ? (c.orgSales / c.totalSales) * 100 : null;
-        // 2) Conversion — baseline = prior quarter's CVR
         const cvrDelta = (c.cvr != null && pc.cvr != null) ? c.cvr - pc.cvr : null;
-        const partialBiz = (cc, qq) => cc.bizMonths.length && cc.bizMonths.length < cc.monthsIn.length ? ` (${cc.bizMonths.map(k => MONTHS[parseInt(k.slice(5), 10) - 1]).join(', ')} only)` : '';
+        const partialBiz = (cc) => cc.bizMonths.length && cc.bizMonths.length < cc.monthsIn.length ? ` (${cc.bizMonths.map(k => MONTHS[parseInt(k.slice(5), 10) - 1]).join(', ')} only)` : '';
 
-        const cardsHtml = [
+        scoredEl.innerHTML = [
           card('Organic Sales Attainment', orgAtt != null ? pct(orgAtt, 0) : '—',
             orgAtt != null ? `${fmt$(c.orgSales)} of ${fmt$(c.orgGoal)} ${goalWord}` : esc(adGap || 'organic goal missing'), orgAtt == null),
           card('Conversion Performance', c.cvr != null ? pct(c.cvr, 2) : '—',
@@ -18909,22 +18991,21 @@ window.initBmKpis = function () {
             : card('On-Time Strategic Execution', '—', exBm ? `nothing due yet${exBm.noDue ? ` · ${exBm.noDue} BM rows need a DUE DATE` : ''}` : esc(noStrat), true),
           card('Risk / Retail Readiness', '—', needs('issue log with SLA dates'), true),
         ].join('');
-        scoredEl.innerHTML = cardsHtml;
 
         const v = (val, why) => val != null ? val : na(why);
         const orgNote = `Organic = total Amazon sales − ad-attributed sales (Stewardship Summary ad_sales). ${q.isCurrent ? 'Quarter to date through yesterday; goals prorated to the same point. ' : ''}Organic Share and Growth are diagnostic, not scored.`;
         const cats = [
           table('1. Organic Performance', true, [
             ['Organic Sales Attainment', v(orgAtt != null ? `<strong>${pct(orgAtt, 0)}</strong> · ${fmt$(c.orgSales)} / ${fmt$(c.orgGoal)}` : null, adGap || 'organic $ goal missing'), 'Organic Sales ÷ Organic Sales Goal (Goals tab, col S) × 100', true],
-            ['Organic Unit Attainment', v(orgUAtt != null ? `${pct(orgUAtt, 0)} · ${Math.round(c.orgUnits).toLocaleString()} / ${Math.round(c.orgUnitGoal).toLocaleString()} units` : null, c.orgUnits == null ? 'ad_units blank for a month' : 'organic unit goal missing'), 'Organic Units ÷ Organic Unit Goal (col T) × 100'],
+            ['Organic Unit Attainment', v(orgUAtt != null ? `${pct(orgUAtt, 0)} · ${Math.round(c.orgUnits).toLocaleString()} / ${Math.round(c.orgUnitGoal).toLocaleString()} units` : null, c.orgUnits == null ? 'ad_units not tracked for a month in this quarter' : 'organic unit goal missing (Goals tab, col T)'), 'Organic Units ÷ Organic Unit Goal (col T) × 100'],
             ['Organic Sales Growth', v(orgGrowth != null ? `${orgGrowth >= 0 ? '+' : ''}${pct(orgGrowth)} vs ${esc(pq.label)}` : null, pc.orgSales == null ? `${pq.label} organic sales unavailable` : adGap), '(Current − prior quarter organic sales) ÷ prior quarter × 100'],
             ['Organic Share', v(orgShare != null ? pct(orgShare) : null, adGap), 'Organic Sales ÷ Total Sales × 100'],
           ], orgNote),
           table('2. Conversion', true, [
-            ['Unit Session % (CVR)', v(c.cvr != null ? `<strong>${pct(c.cvr, 2)}</strong> · ${c.bUnits.toLocaleString()} units / ${c.sessions.toLocaleString()} sessions${partialBiz(c, q)}` : null, 'no Business Report rows for this quarter'), 'Ordered Units ÷ Sessions × 100 (Business Report, raw units ordered)', true],
-            ['CVR vs. Baseline', v(cvrDelta != null ? `${cvrDelta >= 0 ? '+' : ''}${cvrDelta.toFixed(2)} pts (${esc(pq.label)}: ${pct(pc.cvr, 2)}${partialBiz(pc, pq)})` : null, 'no prior-quarter Business Report data'), 'Current CVR − prior quarter CVR'],
+            ['Unit Session % (CVR)', v(c.cvr != null ? `<strong>${pct(c.cvr, 2)}</strong> · ${c.bUnits.toLocaleString()} units / ${c.sessions.toLocaleString()} sessions${partialBiz(c)}` : null, 'no Business Report rows for this quarter'), 'Ordered Units ÷ Sessions × 100 (Business Report, raw units ordered)', true],
+            ['CVR vs. Baseline', v(cvrDelta != null ? `${cvrDelta >= 0 ? '+' : ''}${cvrDelta.toFixed(2)} pts (${esc(pq.label)}: ${pct(pc.cvr, 2)}${partialBiz(pc)})` : null, 'no prior-quarter Business Report data'), 'Current CVR − prior quarter CVR'],
             ['CVR Target Attainment', (!isNaN(cvrTarget) && c.cvr != null) ? `${pct((c.cvr / cvrTarget) * 100, 0)} · ${pct(c.cvr, 2)} vs ${cvrTarget}% target` : needs('Unit Session % row in the strategy sheet\'s SMART goals'), 'Current CVR ÷ Target CVR × 100'],
-          ], 'Brand-level CVR is the scored number (all High On Love SKUs combined).'),
+          ], 'Brand-level CVR (all ASINs combined) is the scored number; SKU-level CVR is diagnostic.'),
           table('3. SEO / Discoverability', true, [
             ['Priority Keywords Improving', v(s && s.pctImproving != null ? `<strong>${pct(s.pctImproving, 0)}</strong> · ${s.improving} of ${s.tracked}` : null, 'no tracker data'), '# priority keywords with better organic rank than quarter start ÷ # tracked × 100', true],
             ['Page 1 Keywords (1–10)', v(s ? String(s.page1) : null, 'no tracker data'), '# priority keywords ranking 1–10 at latest snapshot'],
@@ -18932,7 +19013,7 @@ window.initBmKpis = function () {
             ['Page 1/2 Expansion (Net Top-20)', v(s ? `<strong>${s.netTop20 >= 0 ? '+' : ''}${s.netTop20}</strong> (${s.top20Start} → ${s.top20})` : null, 'no tracker data'), 'Top-20 count now − Top-20 count at quarter start', true],
             ['Average Priority Keyword Rank', v(s && s.avgRank != null ? `#${Math.round(s.avgRank)} (of ${s.rankedCount} ranked)` : null, 'no ranked keywords'), 'Sum of organic ranks ÷ # ranked priority keywords (unranked excluded)'],
             ['Keyword Goal Attainment', needs('designated keyword objectives'), '# designated keyword objectives achieved ÷ # designated × 100'],
-          ], s ? `Priority list = the ${priorityKws.length} "Top 20 Keywords" on the Competitor Research sheet; ${s.tracked} are in the Keyword Tracker. Quarter start = ${esc(s.boqDate)} snapshot, latest = ${esc(s.eoqDate)}.` : ''),
+          ], s ? `Priority list = ${priorityKws.length} unique "Top 20 Keywords" across the Competitor Research category tabs (${esc(kwSources.join(', '))}); ${s.tracked} are in the Keyword Tracker. A keyword tracked on several ASINs uses its best rank. Quarter start = ${esc(s.boqDate)} snapshot, latest = ${esc(s.eoqDate)}.` : ''),
           table('4. Strategic Execution', true, [
             ['Initiative Completion', exAll ? (exVal(exAll, 'completion') || na('no initiatives listed')) : na(noStrat), 'Completed initiatives ÷ planned initiatives × 100 (all 3 roles, SCORED? ≠ N, Blocked excluded)'],
             ['On-Time Completion', exAll ? exVal(exAll, 'ontime') : na(noStrat), 'Initiatives with COMPLETED DATE ≤ DUE DATE ÷ initiatives due × 100 (all roles)'],
@@ -18945,9 +19026,8 @@ window.initBmKpis = function () {
             ['Listing Health', v(rt ? `${pct((rt.healthy / Math.max(1, rt.expected)) * 100, 0)} · ${rt.healthy} of ${rt.expected} (as of ${esc(rt.lastDate)})` : null, 'no Products Cache snapshots'), 'Listings BUYABLE with no issues ÷ expected active listings × 100'],
             ['Issue Response SLA', needs('issue log (date found, action, stakeholders notified)'), 'Issues addressed within SLA ÷ actionable issues × 100', true],
             ['Promo Readiness', needs('planned promo SKUs'), 'Promo-eligible/prepared SKUs ÷ planned promo SKUs × 100'],
-          ], rt ? `In-stock / OOS are business health, not scored against the BM. ${rt.days} daily snapshots in this ${q.isCurrent ? 'quarter so far' : 'quarter'} (${rt.calDays} calendar days).` : ''),
+          ], rt ? `In-stock / OOS are business health, not scored against the BM. ${products.length} LIVE catalog ASINs (US Amazon); ${rt.days} daily snapshots in this ${q.isCurrent ? 'quarter so far' : 'quarter'} (${rt.calDays} calendar days).` : ''),
         ];
-        // Deliverables from the strategy sheet
         if (strat && strat.items.length) {
           const stCell = x => {
             const st = x.status || '—';
@@ -18962,7 +19042,6 @@ window.initBmKpis = function () {
             ${strat.items.map(x => `<tr style="${x.scored ? '' : 'opacity:.6;'}"><td style="white-space:nowrap;">${esc(x.role)}</td><td>${esc(x.priority)}${x.scored ? '' : ' <span style="color:var(--muted);font-size:10px;">(not scored)</span>'}</td><td style="font-size:11.5px;color:var(--muted);max-width:420px;">${esc(x.task)}</td><td style="white-space:nowrap;">${esc(x.timing)}</td><td style="white-space:nowrap;">${fmtD(x.due) || '—'}</td><td style="white-space:nowrap;">${fmtD(x.done) || '—'}</td><td>${stCell(x)}</td><td style="white-space:nowrap;">${ot(x)}</td></tr>`).join('')}
             </tbody></table></div></div>`);
         }
-        // SEO keyword detail
         if (s && s.rows.length) {
           const rk = v2 => v2 == null ? '<span style="color:var(--muted);">Not ranking</span>' : '#' + v2;
           const d = s.dist;
@@ -18975,14 +19054,24 @@ window.initBmKpis = function () {
             </tbody></table></div></div>`);
         }
         catsEl.innerHTML = cats.join('');
+
+        // SMART goals card — lists the quarter's goals once the METRIC /
+        // TARGET columns exist next to "Success Looks Like".
+        if (smartEl) {
+          const title = '<div class="card-title">Brand-Specific SMART KPIs <span style="font-weight:400;color:var(--muted);">(2–3 per quarter)</span></div>';
+          smartEl.innerHTML = (strat && strat.smart.length)
+            ? title + `<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Goal</th><th>Metric</th><th>Baseline</th><th>Target</th><th>Due</th><th>Status</th><th>Result</th></tr></thead><tbody>
+                ${strat.smart.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.metric) || '—'}</td><td>${esc(x.baseline) || '—'}</td><td>${esc(x.target) || '—'}</td><td>${fmtD(x.due) || '—'}</td><td>${esc(x.status) || '—'}</td><td>${esc(x.result) || '—'}</td></tr>`).join('')}
+              </tbody></table></div>`
+            : title + needs('the quarter\'s 2–3 SMART goals: add METRIC / BASELINE / TARGET / DUE DATE / STATUS / RESULT columns next to "Success Looks Like" on the strategy sheet');
+        }
       }
       window._bmkSelectQuarter = render;
-      // default: most recent COMPLETED quarter if there is one, else QTD
       // Default: the current quarter when it has a strategy sheet (execution is
       // tracked live), otherwise the most recent completed quarter.
       const curKey = `${curQ.y}-Q${curQ.qi + 1}`;
       render(strategies[curKey] ? quarters.length - 1 : (quarters.length > 1 ? quarters.length - 2 : quarters.length - 1));
-      console.log('[BMKPIs][qa] quarters:', quarters.map(q => q.label).join(', '), '| strategy rows:', Object.keys(strategies).map(k => k + '=' + (strategies[k] ? strategies[k].items.length + ' items/' + strategies[k].smart.length + ' smart' : 'unreadable')).join(', '), '| priority kws:', priorityKws.length, '| kw dates:', kwDates[0], '→', kwDates[kwDates.length - 1], '| pc dates:', pcDates[0], '→', pcDates[pcDates.length - 1]);
+      console.log('[BMKPIs][qa] quarters:', quarters.map(q => q.label).join(', '), '| roster ASINs:', products.length, '| strategy rows:', Object.keys(strategies).map(k => k + '=' + (strategies[k] ? strategies[k].items.length + ' items/' + strategies[k].smart.length + ' smart' : 'unreadable')).join(', '), '| priority kws:', priorityKws.length, '| kw dates:', kwDates[0], '→', kwDates[kwDates.length - 1], '| pc dates:', pcDates[0], '→', pcDates[pcDates.length - 1]);
     } catch (err) {
       console.error('[BMKPIs]', err);
       window._bmkPromise = null;
