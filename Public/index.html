@@ -15606,7 +15606,12 @@ window.initEventStrategyHeader = async function () {
     },
     bfcm: {
       eventName: 'Black Friday & Cyber Monday',
-      ordersSheetId: window.SHEET_CFG.SHEET_BFCM_ORDERS.fileId, ordersGid: '942023472',
+      // FIXED 2026-12-10: the BFCM tab (gid 942023472) lives in the Orders
+      // file with the other event tabs — SHEET_BFCM_ORDERS (and the Dashboard
+      // Mapping row) pointed at the Subscriptions file, which has no such tab,
+      // so the export 400'd and the BFCM page never loaded. Hardcoded like
+      // bss/pbdd above.
+      ordersSheetId: '1SiYu8e2-Pfi14Aiuf6SAFytWVXb4_dtdNFT6wvLFPok', ordersGid: '942023472',
       adOrdersSheetId: AD_ORDERS_SHEET_ID, adOrdersGid: '23521749',
       prefix: 'bfcm',
     },
