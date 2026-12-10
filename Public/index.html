@@ -579,6 +579,28 @@ nav > .nav-btn:not(.active):hover{color:#fff;}
    just which computed period feeds the KPI cards below it). */
 .period-pill{border:none;background:transparent;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;color:var(--slate);cursor:pointer;font-family:var(--font);transition:all .15s;white-space:nowrap;}
 .period-pill:hover{color:var(--navy);}
+/* Overview → Top Selling Products (restyled 2026-11-10) */
+.ovtp-note{font-size:11px;font-style:italic;color:var(--muted);margin:2px 0 12px;}
+.ovtp-scroll{overflow-x:auto;}
+.ovtp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:820px;}
+.ovtp-table thead th{background:var(--navy);color:#fff;text-align:left;padding:11px 12px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;}
+.ovtp-table thead th:first-child{border-top-left-radius:8px;}
+.ovtp-table thead th:last-child{border-top-right-radius:8px;}
+.ovtp-table tbody td{padding:12px 12px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--navy);}
+.ovtp-table tbody tr:nth-child(even) td{background:var(--bg);}
+.ovtp-table .ovtp-div{border-left:1px dashed rgba(0,31,96,0.18);}
+.ovtp-table thead th.ovtp-div{border-left:1px dashed rgba(255,255,255,0.35);}
+.ovtp-name{font-weight:700;font-family:var(--font-bold);}
+.ovtp-big{font-weight:700;font-family:var(--font-bold);font-size:13px;}
+.ovtp-sub{font-size:9.5px;color:var(--muted);margin-top:3px;white-space:nowrap;letter-spacing:.02em;}
+.ovtp-sub b{font-weight:700;color:var(--muted);text-transform:uppercase;font-size:9px;margin-right:2px;}
+.ovtp-up{color:#1db88a;font-weight:700;white-space:nowrap;}
+.ovtp-dn{color:#db372d;font-weight:700;white-space:nowrap;}
+.ovtp-flat{color:var(--muted);white-space:nowrap;}
+.ovtp-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-family:var(--font-bold);font-size:12px;}
+.ovtp-pill.good{background:rgba(36,233,163,0.16);color:#128a63;}
+.ovtp-pill.bad{background:rgba(219,55,45,0.12);color:#db372d;}
+.ovtp-pill.none{background:var(--bg2);color:var(--muted);}
 .period-pill.active{background:var(--navy);color:#fff;}
 .pd-event-dates{font-size:13px;color:var(--muted);margin:-8px 0 18px;}
 .pd-top-sellers-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
@@ -3477,15 +3499,14 @@ window.SVGCanvas=exports;})();
         <div class="brand-tagline">Luxury body care · highonlove.co · Amazon · Website Fulfillment</div>
       </div>
       <div class="brand-hero-right">
-        <div class="hero-stat"><div class="hero-stat-val" id="ov-hero-revenue">$48.2K</div><div class="hero-stat-lbl">Month-to-Date Revenue</div></div>
-        <div class="hero-stat"><div class="hero-stat-val">2</div><div class="hero-stat-lbl">Channels</div></div>
-        <div class="hero-stat"><div class="hero-stat-val" id="ov-hero-skus">19</div><div class="hero-stat-lbl">Active SKUs (with Sales)</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="ov-hero-revenue">—</div><div class="hero-stat-lbl" id="ov-hero-revenue-lbl">Month-to-Date Revenue</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="ov-hero-channels">—</div><div class="hero-stat-lbl">Channels</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="ov-hero-skus">—</div><div class="hero-stat-lbl">Active SKUs (with Sales)</div></div>
       </div>
     </div>
 
-    <!-- Overview tabs — added 2026-10-05, ported from MiGuard: everything
-         that was already on this page now lives in the first tab
-         ("Overview"), plus "Projections & Goals" and "Brand Manager KPIs". -->
+    <!-- Overview tabs — added 2026-10-05 per Jaclyn (ported from MiGuard):
+         everything already on this page lives in the first tab. -->
     <div class="channel-tabs-row">
       <div class="channel-tabs">
         <button class="ch-tab active" onclick="showChannel('overview','ov-main',this)">Overview</button>
@@ -3495,18 +3516,29 @@ window.SVGCanvas=exports;})();
     </div>
 
     <div class="channel-page active" id="ov-main">
-
+    <!-- ADDED 2026-08-28 per Jaclyn -- Month to Date / Last Month toggle
+         for the Overview page, same period-pill pattern already used on
+         PPC's Blended Performance card and the Amazon/Website/Walmart
+         Sales pages. Re-runs window.initOverviewLive(key) on click, which
+         re-fetches and re-renders every KPI/chart/table on this page for
+         the selected period (see initOverviewLive's own comments). -->
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:14px;">
       <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Period</span>
       <div class="period-pills" id="ov-period-pills" style="display:flex;background:var(--white);border:1px solid var(--border);border-radius:999px;padding:4px;gap:2px;"></div>
     </div>
 
-    <!-- Goal Tracker — added 2026-09-10, ported from évolis (positioned
-         just below the period selector, matching where Skinuva's sits —
-         évolis's own is further down the page). One card only (Amazon) —
-         see the header comment above renderGoalTracker's helper
-         functions in the script for the full reasoning. -->
-    <div id="ov-goal-tracker"></div>
+    <!-- Goal Tracker — 2026-12-10: Skinuva's card styling, Medaltus Hub
+         High On Love logic (Amazon only, like the Hub's HOL card).
+         Re-rendered by initOverviewLive() on every period toggle. -->
+    <div style="margin-bottom:20px;">
+      <div class="card-title" style="margin-bottom:10px;font-size:20px;">Goal Tracker</div>
+      <div class="card" id="ov-goal-tracker-card" style="background:var(--sand);border:none;border-top:3px solid var(--navy);margin-top:0;margin-bottom:0;">
+        <div class="card-title" style="font-size:17px;">Amazon</div>
+        <div id="ov-goal-tracker-body" style="display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:24px;">
+          <div style="text-align:center;color:var(--muted);font-size:12px;padding:20px 0;grid-column:1/-1;flex:1;">Loading…</div>
+        </div>
+      </div>
+    </div>
 
     <div class="kpi-row">
       <div class="kpi-card" id="ov-kpi-total-sales"><div class="kpi-label">Total Sales</div><div class="kpi-value">—</div><div class="kpi-mom flat">Loading…</div></div>
@@ -3523,34 +3555,52 @@ window.SVGCanvas=exports;})();
       <div class="kpi-card" id="ov-kpi-ad-orders"><div class="kpi-label">MTD Ad-Driven Units</div><div class="kpi-value">—</div><div class="kpi-mom flat">Loading…</div></div>
       <div class="kpi-card" id="ov-kpi-ad-sales"><div class="kpi-label">MTD Ad Sales</div><div class="kpi-value">—</div><div class="kpi-mom flat">Loading…</div></div>
       <div class="kpi-card" id="ov-kpi-pending"><div class="kpi-label">Pending Orders</div><div class="kpi-value">—</div><div class="kpi-mom flat">Loading…</div></div>
-      <div class="kpi-card" id="ov-kpi-conv-rate"><div class="kpi-label">Conversion Rate</div><div class="kpi-value">—</div><div class="kpi-mom flat">Loading…</div></div>
     </div>
 
-    <!-- Channel Breakdown — added 2026-08-25, replicated from Skinuva.
-         Amazon + Walmart only, positioned above the donut/trend row (not
-         replacing it) per the same layout used there. Built from figures
-         this page's own KPI computations already produce below — no new
-         data fetch. -->
-    <div class="card" style="margin-bottom:22px;">
-      <div class="card-title">Channel Breakdown — Month to Date</div>
-      <div style="overflow-x:auto;">
-        <table class="data-table">
-          <thead><tr><th>Channel</th><th>Ad Spend</th><th>Ad Sales</th><th>Units</th><th>Orders</th><th>Revenue</th><th>AOV</th></tr></thead>
-          <tbody id="ov-channel-breakdown-tbody">
-            <tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted);font-style:italic;">Loading…</td></tr>
-          </tbody>
-        </table>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">Channel Breakdown <span style="font-weight:400;color:var(--muted);" id="ov-channelbreak-title-suffix">(Amazon + Walmart, Month to Date)</span></div>
+      <table class="data-table" style="width:100%;">
+        <thead><tr><th>Channel</th><th>Ad Spend</th><th>Ad Sales</th><th>Units</th><th>Total Orders</th><th>Revenue</th><th>AOV</th></tr></thead>
+        <tbody id="ov-channel-breakdown-tbody"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted);">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- Ad Spend by Type (SP/SB/SD) — added 2026-09-11 per Jaclyn, ported
+         from évolis. Identical component to the one on the PPC page (same
+         Advertising Cache sheet, same layout), unique
+         window._ovAdTypeChart var and its own local-scoped fetch (this
+         page never fetches window.SHEET_CFG.SHEET_ADVERTISING otherwise —
+         see initOverviewLive). UPDATED 2026-09-11 per Jaclyn -- a single
+         Ad Spend circle was "only half the story," so a second Ad Sales
+         circle sits next to it (window._ovAdTypeSalesChart), same colors/
+         legend, built from the same rows' .sales instead of .spend. -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">Ad Spend by Type <span style="font-weight:400;color:var(--muted);">(Amazon — Sponsored Products / Brands / Display)</span></div>
+      <div id="ov-adtype-note" style="display:none;margin-bottom:12px;font-size:13px;color:var(--muted);"></div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;">
+        <div style="flex:0 0 220px;width:220px;">
+          <div style="text-align:center;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;">Ad Spend</div>
+          <div style="width:220px;height:220px;position:relative;">
+            <canvas id="chart-ov-adtype"></canvas>
+          </div>
+        </div>
+        <div style="flex:0 0 220px;width:220px;">
+          <div style="text-align:center;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;">Ad Sales</div>
+          <div style="width:220px;height:220px;position:relative;">
+            <canvas id="chart-ov-adtype-sales"></canvas>
+          </div>
+        </div>
+        <div style="flex:1 1 320px;min-width:280px;overflow-x:auto;">
+          <table class="data-table" id="ov-adtype-table">
+            <thead><tr>
+              <th>Ad Type</th><th>Spend</th><th>Sales</th><th>Units</th><th>ACOS</th><th>Campaigns Running</th>
+            </tr></thead>
+            <tbody id="ov-adtype-tbody">
+              <tr><td colspan="6" style="text-align:center;color:var(--muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-
-    <!-- Ad Spend by Type — added 2026-09-11, ported from évolis. Amazon
-         only — the Ad Orders / Advertising Cache sheets have no
-         SP/SB/SD breakdown for Walmart. New fetch (SHEET_ADVERTISING
-         isn't already in scope anywhere on this page — confirmed before
-         building, see the porting notes). -->
-    <div class="card" style="margin-bottom:22px;">
-      <div class="card-title">Ad Spend &amp; Sales by Type — Amazon, Month to Date</div>
-      <div id="ov-ad-type-card"><div style="color:var(--muted);font-size:12px;">Loading…</div></div>
     </div>
 
     <div class="two-col" style="margin-bottom:22px;">
@@ -3565,22 +3615,28 @@ window.SVGCanvas=exports;})();
     </div>
 
     <div class="card" style="margin-bottom:20px;">
-      <div class="card-title">Top Selling Products <span style="font-weight:400;color:var(--muted);">(by Units, all channels, Month to Date)</span></div>
-      <table class="tp-table" style="width:100%;border-collapse:collapse;font-size:12px;">
+      <!-- RESTYLED 2026-11-10 per Jaclyn: matches the "Sales by Product" table
+           layout (units + MOM/YOY, then sessions + conversion rate on the
+           right), without revenue. Units = Amazon + Walmart, net of
+           returns; sessions/conversion = Amazon US (Daily Business Report). -->
+      <div class="card-title" style="margin-bottom:2px;">Top Selling Products <span style="font-weight:400;color:var(--muted);" id="ov-topproducts-title-suffix">(by Units, Amazon + Walmart, Month to Date)</span></div>
+      <div class="ovtp-note" id="ov-topproducts-note">MOM% and YOY% compare the same days of last month / last year.</div>
+      <div class="ovtp-scroll">
+      <table class="ovtp-table">
         <thead>
-          <tr style="background:var(--navy);color:#fff;">
-            <th style="text-align:left;padding:8px 10px;">#</th>
-            <th style="text-align:left;padding:8px 10px;">SKU</th>
-            <th style="text-align:left;padding:8px 10px;">Product</th>
-            <th style="text-align:left;padding:8px 10px;">Amazon</th>
-            <th style="text-align:left;padding:8px 10px;">Total Units</th>
-            <th style="text-align:left;padding:8px 10px;">Ads (Amazon)</th>
-            <th style="text-align:left;padding:8px 10px;">Organic</th>
-            <th style="text-align:left;padding:8px 10px;">Conv. %</th>
+          <tr>
+            <th style="width:36px;">#</th>
+            <th>Product</th>
+            <th>Units</th>
+            <th>MOM%</th>
+            <th>YOY%</th>
+            <th class="ovtp-div">Sessions</th>
+            <th>Conv Rate</th>
           </tr>
         </thead>
-        <tbody id="ov-products-tbody"><tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Loading…</td></tr></tbody>
+        <tbody id="ov-products-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">Loading…</td></tr></tbody>
       </table>
+      </div>
     </div>
 
     </div><!-- /ov-main -->
@@ -26125,6 +26181,28 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
 <script>
 (function () {
   'use strict';
+  // ═══ OVERVIEW (internal) — REBUILT 2026-12-10 per Jaclyn ═══════════════
+  // Ported from Skinuva's internal Overview so High On Love's layout and
+  // metrics match it exactly (same KPIs, Channel Breakdown, Ad Spend by
+  // Type, donut/trend, Top Selling Products, period toggle). Changes from
+  // Skinuva's copy, and nothing else:
+  //   • No Website and no Amazon Canada: those inputs are simply not
+  //     fetched (empty), so every Skinuva formula runs unchanged with
+  //     Amazon US + Walmart only — the same two channels Skinuva's
+  //     Overview shows. HOL's Walmart sheets are blank in SHEET_CONFIG, so
+  //     the Walmart columns read 0 / "—" until HOL sells there.
+  //   • Brand filter / slug = window.DASH_BRAND (high-on-love / HOL).
+  //   • Returns: HOL's own tab (Returns file → high-on-love, gid 600254291)
+  //     — SHEET_CONFIG's SHEET_RETURNS gid is blank.
+  //   • Sessions / conversion: Daily Business Report → high-on-love tab.
+  //   • Top Products YOY: historical orders rows listing several ASINs are
+  //     split one row per ASIN (build-notes rule), instead of counting
+  //     under a combined "ASIN1,ASIN2" key.
+  //   • Goal Tracker: Skinuva's card styling, with the Medaltus Hub's
+  //     High On Love logic EXACTLY ('r-highonlove' in BRAND_GOAL_CONFIG +
+  //     loadBrandActual / metricBlock) — see the Goal Tracker block below.
+  // Sheet fetches with a blank file id or gid are skipped (resolve to '')
+  // instead of requesting a broken URL.
 
   function sheetCsvUrl(id, gid) { return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`; }
   function isCsv(t) { t = (t || '').trim(); return t.length > 0 && !t.startsWith('<') && !t.startsWith('{'); }
@@ -26178,11 +26256,253 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
   }
   function isValidWebRow(row) {
     const status = (row.financial_status || row.status || '').toLowerCase();
-    return status !== 'refunded' && status !== 'cancelled' && status !== 'canceled';
+    if (status === 'refunded' || status === 'cancelled' || status === 'canceled') return false;
+    // ADDED 2026-08-25 per Jaclyn -- Ashley Wilcox's orders are internal
+    // Medaltus purchase orders, not real end-customer sales. See the
+    // Website Sales page's isValidRow() for the full comment. (Website is
+    // currently excluded from every Overview KPI/chart per Jaclyn's
+    // 2026-08-25 request, so this has no visible effect right now -- kept
+    // correct in case Website is ever added back to this page.)
+    if ((row.customer_name || '').trim().toLowerCase() === 'ashley wilcox') return false;
+    return true;
   }
   function isValidWalmartRow(row) {
     const status = (row.status || '').toLowerCase().trim();
     return status !== 'cancelled' && status !== 'canceled';
+  }
+
+  // \u2500\u2500 Goal Tracker (ported from \u00e9volis's Overview page, 2026-09-10) \u2500\u2500\u2500\u2500\u2500\u2500\u2500
+  // See the \u00e9volis build-summary notes for the full story; kept the same
+  // function names/shapes so future ports stay recognizable. Skinuva only
+  // needs one card (Amazon) -- Website/Walmart aren't wired up here.
+
+  // Pending orders ARE counted toward a goal (they haven't been returned,
+  // just not yet settled) -- unlike isValidAmazonRow() above, which this
+  // page's other KPIs/tables intentionally use to EXCLUDE pending. Confirmed
+  // by reading isValidAmazonRow() directly rather than assuming a variant
+  // was needed (per the \u00e9volis notes' own warning): Skinuva's does exclude
+  // pending, so this separate function is required here.
+  function goalsIsValidAmazonRow(r) {
+    const status = (r.status || '').toLowerCase().trim();
+    if (status === 'cancelled') return false; // pending IS kept, deliberately
+    if ((r.promotion_ids || '').toLowerCase().includes('vine')) return false;
+    return true;
+  }
+
+  // ── Cancellation-Rate-Adjusted Projections (ported from MiGuard's Goal
+  // Tracker spec, 2026-09-17 per Jaclyn) ──────────────────────────────────
+  // A run-rate projection (actual-so-far ÷ days elapsed × days in month)
+  // silently assumes zero future cancellations on the pending orders it
+  // counts. This discounts the projection by the brand's own real
+  // historical cancellation rate instead. Only touches the PROJECTION used
+  // for the ring's color and the "Projecting $X" line -- never the ring's
+  // fill % or the "actual" dollar figure, both of which stay real revenue
+  // to date, untouched.
+  //
+  // rows: full-history amzRows (already brand-filtered, US+CA merged, same
+  // rows the rest of the Goal Tracker reads -- fetched fresh every load,
+  // so this needs no separate fetch or caching of its own).
+  // excludeYear/excludeMonth: the in-progress month the projection is FOR
+  // -- excluded from the pool since a partial month's orders haven't had
+  // time to actually cancel yet, which would understate the true rate.
+  //
+  // Order-level, not line-item-level: an order with ANY cancelled line
+  // item counts as a cancelled order. Vine orders (promotion_ids contains
+  // "vine") are excluded entirely -- promotional units aren't
+  // representative of real customer cancellation behavior. Pooled across
+  // ALL other qualifying history in the sheet (one all-time rate, not a
+  // per-month or rolling-window rate -- see the file-level note on that
+  // tradeoff if this ever needs to become a trailing window instead).
+  // Returns null (never a fabricated 0%) when there's no historical data
+  // to compute a rate from.
+  function computeAmazonCancelRate(rows, excludeYear, excludeMonth) {
+    const orders = {};
+    rows.forEach(r => {
+      const orderId = r.order_id;
+      if (!orderId) return;
+      const d = normalizeDate(r.date);
+      if (!d) return;
+      const y = parseInt(d.slice(0, 4), 10);
+      const m = parseInt(d.slice(5, 7), 10);
+      if (y === excludeYear && m === excludeMonth) return;
+      if (!orders[orderId]) orders[orderId] = { cancelled: false, vine: false };
+      const status = (r.status || '').toLowerCase().trim();
+      if (status === 'cancelled') orders[orderId].cancelled = true;
+      if ((r.promotion_ids || '').toLowerCase().includes('vine')) orders[orderId].vine = true;
+    });
+    let total = 0, cancelled = 0;
+    Object.keys(orders).forEach(id => {
+      const o = orders[id];
+      if (o.vine) return;
+      total++;
+      if (o.cancelled) cancelled++;
+    });
+    return total > 0 ? cancelled / total : null;
+  }
+
+  // Small positional CSV parser, kept separate from parseCsv() above (which
+  // keys by header name) because the Goals sheet's header row can't be
+  // trusted for every column -- confirmed live: column S's header row cell
+  // reads "Actual vs Goal - Sales" (leftover from an old use of that
+  // column), but the real "Organic Sales" goal label was instead typed
+  // directly onto the Jun-26 DATA row in that same column, with real
+  // dollar values starting the month after. Reading by fixed column index
+  // sidesteps that entirely. Proper quote-handling for embedded commas
+  // (sheet has values like " $ 74,267 ").
+  function parseCsv2D(text) {
+    const lines = text.replace(/\r/g, '').split('\n').filter(l => l.length > 0);
+    return lines.map(parseCsvLine);
+  }
+  function findGoalsRow(rows, year, month) {
+    const monthAbbr = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month - 1];
+    const target = `${monthAbbr}-${String(year).slice(2)}`;
+    return rows.find(r => (r[0] || '').trim() === target) || null;
+  }
+  // Real column positions on Skinuva's own Goals sheet, confirmed by
+  // fetching and parsing the actual CSV rather than assumed from \u00e9volis's
+  // layout (which uses different columns entirely -- O/T/AD there vs
+  // N/S/AA here). Re-verify before ever reusing this on another brand.
+  // High On Love — Hub 'r-highonlove' goalCols {total:13, organic:18, ads:24}.
+  const GOALS_COL_TOTAL   = 13; // N -- "Dollar Sales Goal"
+  const GOALS_COL_ORGANIC = 18; // S -- organic goal (moved from U in Oct-26, per the Hub)
+  const GOALS_COL_ADS     = 24; // Y -- "Ads Sales Goal"
+  function parseGoalAmt(v) {
+    if (!v) return null;
+    const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+    return isNaN(n) || n === 0 ? null : n; // null (not 0) means "no goal set" -- see buildGoalGaugeHtml
+  }
+
+  // Plain SVG progress ring -- deliberately not Chart.js. A single-value
+  // gauge doesn't need a charting library, and this page's init function
+  // can run repeatedly (every period-toggle click); SVG just re-renders as
+  // a fresh string each time with nothing to destroy/recreate first.
+  // RESTYLED 2026-10-05 per Jaclyn, ported from MiGuard's Goal Tracker —
+  // TOTAL SALES ONLY (featured=true); Organic/Ads keep the original ring.
+  // The featured ring is larger, with a white track, rounded fill, and
+  // a center shaded light green (on pace / hit) or light red (projecting to
+  // miss / missed). Same math as before — ring fill = actual ÷ goal; color +
+  // center shade = projection (MTD) or final result (Last Full Month).
+  function buildGaugeSvg(pct, colorHex, trackColor, size, stroke, centerFill, linecap) {
+    size = size || 140; stroke = stroke || 14;
+    const r = (size - stroke) / 2, c = size / 2;
+    const circumference = 2 * Math.PI * r;
+    const clamped = Math.max(0, Math.min(100, pct));
+    const dashOffset = circumference * (1 - clamped / 100);
+    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg);display:block;">
+      ${centerFill ? `<circle cx="${c}" cy="${c}" r="${r - stroke / 2}" fill="${centerFill}"/>` : ''}
+      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${trackColor || 'var(--border)'}" stroke-width="${stroke}"/>
+      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${colorHex}" stroke-width="${stroke}"
+        stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="${linecap || 'round'}"/>
+    </svg>`;
+  }
+
+  // One gauge column. `actual` is real dollars so far this period (never
+  // projected); `goal` is this period's target from the Goals sheet, or null
+  // if none is set. cancelRate (0-1, or null) only discounts the MTD run-rate
+  // projection — never the ring fill or `actual` itself.
+  // UPDATED 2026-11-10 per Jaclyn -- same math as the Medaltus Hub's Skinuva
+  // card. opts.applyCancel (Total + Organic, MTD only): the ring fill, the
+  // LIVE figure and the projection all use actual × (1 − cancel rate), so the
+  // % can't read "over goal" while the projection reads "under". Ad Sales
+  // comes from the Advertising Cache (no order-level cancels) and is never
+  // adjusted. opts.note replaces the cancel-rate note (Last Month's
+  // "N pending · adj. X%" / "closed · no pending").
+  function buildGoalGaugeHtml(metricLabel, actual, goal, cfg, daysInMonth, cancelRate, featured, opts) {
+    opts = opts || {};
+    const applyCancel = !!opts.applyCancel && cfg.isPartial && cancelRate != null;
+    const adjActual = (actual != null && applyCancel) ? actual * (1 - cancelRate) : actual;
+    const GREEN = '#1db88a', RED = '#db372d';
+    const size = 170, stroke = 16;
+    const fmtD = n => '$' + Math.round(n).toLocaleString();
+    // 2026-12-10 per Jaclyn -- Hub logic for a ring with no goal / no data:
+    // no goal still shows the month's projection (MTD: run-rate, cancel-
+    // adjusted where it applies; Last Month: the actual) plus the LIVE line
+    // and cancel note; no data shows LIVE "—" under MTD.
+    const hubExtras = () => {
+      const noteDiv = t => `<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">${t}</div>`;
+      const live = v => cfg.isPartial ? `<div style="font-size:12px;color:var(--navy);margin-top:3px;display:flex;align-items:center;justify-content:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:#1db88a;display:inline-block;"></span>LIVE: <strong>${v}</strong></div>` : '';
+      if (actual == null) return live('—');
+      const raw = cfg.isPartial ? (cfg.day > 0 ? actual * (daysInMonth / cfg.day) : actual) : actual;
+      const proj = (cfg.isPartial && applyCancel) ? raw * (1 - cancelRate) : raw;
+      let note = '';
+      if (opts.note !== undefined) note = opts.note ? noteDiv(opts.note) : '';
+      else if (opts.applyCancel && actual != null) note = noteDiv(cancelRate != null ? `adj. ${Math.round(cancelRate * 100)}% cancel rate` : 'no cancel history');
+      return `<div style="font-size:14px;font-weight:700;color:var(--navy);margin-top:10px;">${cfg.isPartial ? 'Projecting ' : ''}${fmtD(proj)}</div>` + live(fmtD(adjActual)) + note;
+    };
+    if ((goal == null || goal <= 0) && !featured) {
+      return `<div style="text-align:center;">
+        <div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:10px;">${metricLabel}</div>
+        <div style="width:140px;height:140px;margin:0 auto;border-radius:50%;border:14px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;padding:20px;box-sizing:border-box;">No goal set</div>
+        ${hubExtras()}
+      </div>`;
+    }
+    if (goal == null || goal <= 0 || actual == null) {
+      return `<div style="text-align:center;">
+        <div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:10px;">${metricLabel}</div>
+        <div style="position:relative;width:${size}px;height:${size}px;margin:0 auto;">
+          ${buildGaugeSvg(0, '#ffffff', '#ffffff', size, stroke, 'rgba(255,255,255,.55)')}
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);font-weight:600;">${goal == null || goal <= 0 ? 'No goal set' : 'Not available yet'}</div>
+        </div>
+        <div style="font-size:14px;color:var(--navy);margin-top:12px;">Goal <strong>${goal == null || goal <= 0 ? '—' : fmtD(goal)}</strong></div>
+        ${hubExtras()}
+      </div>`;
+    }
+    const actualPct = Math.round((adjActual / goal) * 100);
+    // ADDED 2026-10-27 per Jaclyn (matches the other dashboard): under MTD,
+    // the real so-far number sits under the goal, marked LIVE. Not shown
+    // for Last Month -- there the status line already reads "Revenue $X".
+    const liveLine = (fs) => cfg.isPartial
+      ? `<div style="font-size:${fs}px;color:var(--navy);margin-top:3px;display:flex;align-items:center;justify-content:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:#1db88a;display:inline-block;"></span>LIVE: <strong>${fmtD(adjActual)}</strong></div>`
+      : '';
+    let onPace, statusText, cancelLine = '';
+    if (cfg.isPartial) {
+      const rawProjected = cfg.day > 0 ? actual * (daysInMonth / cfg.day) : actual;
+      // ADDED 2026-09-17 per Jaclyn (from MiGuard) — discount the naive
+      // run-rate by this brand's historical cancellation rate.
+      const projected = applyCancel ? rawProjected * (1 - cancelRate) : rawProjected;
+      onPace = projected >= goal;
+      statusText = 'Projecting ' + fmtD(projected);
+      cancelLine = opts.applyCancel ? `<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">${cancelRate != null ? `adj. ${Math.round(cancelRate * 100)}% cancel rate` : 'no cancel history'}</div>` : '';
+    } else {
+      // Last Full Month — final. Shows the month's revenue total (changed
+      // 2026-10-02 per Jaclyn, was "Hit goal" / "Missed goal"); the ring's
+      // green/red already says whether the goal was hit.
+      // 2026-12-10: Hub logic -- color = final actual >= goal (unrounded).
+      onPace = actual >= goal;
+      statusText = 'Revenue ' + fmtD(actual);
+    }
+    if (opts.note !== undefined) cancelLine = opts.note ? `<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">${opts.note}</div>` : '';
+    if (!featured) {
+      // Organic / Ads keep the original Skinuva ring (per Jaclyn 2026-10-05:
+      // only Total Sales gets the MiGuard restyle) — grey track, flat ends,
+      // navy % in the center, green/red ring only.
+      const ringColor = onPace ? 'var(--green)' : 'var(--danger)';
+      return `<div style="text-align:center;">
+        <div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:10px;">${metricLabel}</div>
+        <div style="position:relative;width:140px;height:140px;margin:0 auto;">
+          ${buildGaugeSvg(actualPct, ringColor, 'var(--border)', 140, 14, null, 'butt')}
+          <div style="position:absolute;top:0;left:0;width:140px;height:140px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--navy);font-family:var(--font-subheader);">${actualPct}%</div>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:var(--navy);margin-top:10px;">${statusText}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--navy);margin-top:2px;">Goal ${fmtD(goal)}</div>
+        ${liveLine(12)}
+        ${cancelLine}
+      </div>`;
+    }
+    const color = onPace ? GREEN : RED;
+    // Opaque tints so they read clearly against the sand panel.
+    const fill = onPace ? '#c4f6e4' : '#f4c3c0';
+    return `<div style="text-align:center;">
+      <div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:10px;">${metricLabel}</div>
+      <div style="position:relative;width:${size}px;height:${size}px;margin:0 auto;">
+        ${buildGaugeSvg(actualPct, color, '#ffffff', size, stroke, fill)}
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;color:${color};">${actualPct}%</div>
+      </div>
+      <div style="font-size:15px;font-weight:600;color:${color};margin-top:12px;">${statusText}</div>
+      <div style="font-size:15px;color:var(--navy);margin-top:2px;">Goal <strong>${fmtD(goal)}</strong></div>
+      ${liveLine(13)}
+      ${cancelLine}
+    </div>`;
   }
 
   // Aggregates rows whose (normalized) date falls within an inclusive
@@ -26233,6 +26553,13 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
     return map;
   }
 
+  // ADDED 2026-08-28 per Jaclyn -- "if ACOS goes up that is bad ... that
+  // metric should read red since a low acos is good where an increasing
+  // acos is bad." The arrow direction should still literally follow the
+  // number (\u25b2 when it went up, \u25bc when it went down) -- only the COLOR
+  // needs to flip for a metric where "up" is the bad direction. `invert`
+  // swaps the up/dn CSS class (which controls color) while leaving the
+  // arrow glyph computed from the real, un-inverted sign of pctVal.
   function setKpi(cardId, value, pctVal, suffix, invert) {
     const card = document.getElementById(cardId);
     if (!card) return;
@@ -26241,14 +26568,9 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
     if (valEl) valEl.textContent = value;
     if (momEl) {
       if (pctVal == null) { momEl.className = 'kpi-mom flat'; momEl.textContent = '\u2014'; return; }
-      // FIXED 2026-08-28, same bug found on Skinuva: this assumed "number
-      // went up = green" for every KPI, which is backwards for ACOS
-      // (lower is better) — a rising ACOS was showing green. `invert`
-      // flips which direction counts as "good" for color only; the
-      // arrow direction still always reflects the real sign of the change.
+      const arrow = pctVal === 0 ? '' : pctVal > 0 ? '\u25b2 ' : '\u25bc ';
       const isGoodDirection = invert ? pctVal < 0 : pctVal > 0;
       const cls = pctVal === 0 ? 'flat' : isGoodDirection ? 'up' : 'dn';
-      const arrow = pctVal === 0 ? '' : pctVal > 0 ? '\u25b2 ' : '\u25bc ';
       momEl.className = 'kpi-mom ' + cls;
       momEl.textContent = `${arrow}${Math.abs(pctVal)}%${suffix || ' vs MTD last month'}`;
     }
@@ -26268,217 +26590,174 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
     if (momEl) { momEl.className = 'kpi-mom flat'; momEl.textContent = label || ''; }
   }
 
+  // (Bank of Canada CAD→USD fetch removed for High On Love — no Amazon CA.)
+
+  // Rate for a month; if that month has no published days yet (e.g. the
+  // 1st falls on a weekend), the most recent earlier month's average is
+  // used. null when there's no rate at all -- callers then leave the CA
+  // dollars out rather than adding them unconverted.
+  function ovCadRateFor(byMonth, y, m) {
+    if (!byMonth) return null;
+    const key = `${y}-${String(m).padStart(2, '0')}`;
+    if (byMonth[key] != null) return byMonth[key];
+    const earlier = Object.keys(byMonth).filter(k => k < key).sort();
+    if (earlier.length) return byMonth[earlier[earlier.length - 1]];
+    const later = Object.keys(byMonth).sort();
+    return later.length ? byMonth[later[0]] : null;
+  }
+
+  // Fetch a sheet tab as CSV text; '' if the id/gid is blank or the
+  // request fails (HOL has no Website/Canada and blank Walmart sheets).
+  function ovFetchText(id, gid) {
+    if (!id || !gid) return Promise.resolve('');
+    return fetch(sheetCsvUrl(id, gid) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
+  }
+
+  // ── Period selector — Month to Date / Last Month ────────────────────────
+  // ADDED 2026-08-28 per Jaclyn. Overview used to only ever compute "so far
+  // this month" -- there was no "Last Month" concept here at all (unlike
+  // Amazon/Website/Walmart Sales, which already compute several distinct
+  // periods, or PPC Blended, which already computes both 'mtd' and
+  // 'lastFull'). getOverviewPeriodConfig() gives every downstream
+  // computation in this function a single source of truth for "which
+  // month, and is it still in progress" instead of each block reaching
+  // for `new Date()` directly:
+  //   - 'mtd': the current calendar month, up through today -- exactly the
+  //     original (only) behavior, byte-for-byte unchanged.
+  //   - 'lastFull': the most recently COMPLETED calendar month in full
+  //     (matching Amazon Sales' own 'lastFull' pill), compared against the
+  //     full month before that -- no day-of-month truncation on either
+  //     side, since both months are already over.
+  const OV_PERIOD_LABELS = { mtd: 'Month to Date', lastFull: 'Last Month' };
+  window._overviewActivePeriod = window._overviewActivePeriod || 'mtd';
+
+  // This IIFE (Overview) never had its own getLastFullMonth() -- every
+  // other page that uses this pattern (Amazon/Website/Walmart Sales) defines
+  // it locally inside their OWN separate IIFE, so Overview can't reach
+  // theirs. Without this, selecting "Last Month" would throw a
+  // ReferenceError the first time getOverviewPeriodConfig('lastFull') ran.
   function getLastFullMonth() {
     const now = new Date();
     let year = now.getFullYear();
-    let month = now.getMonth(); // 0-indexed = last month's 1-indexed value
+    let month = now.getMonth(); // 0-indexed, so this is last month's index
     if (month === 0) { month = 12; year--; }
-    return { year, month };
+    return { year, month }; // month is 1-indexed
   }
 
-  // MTD / Last Month toggle — added 2026-08-28. Same pattern already used
-  // on the PPC Blended Context page (pbRenderPeriodPills/__pbSelectPeriod).
-  const OV_PERIOD_LABELS = { mtd: 'Month to Date', lastFull: 'Last Month' };
-  function ovRenderPeriodPills(activeKey) {
-    const container = document.getElementById('ov-period-pills');
-    if (!container) return;
-    container.innerHTML = Object.entries(OV_PERIOD_LABELS).map(([key, label]) =>
-      `<button class="period-pill${key === activeKey ? ' active' : ''}" data-period="${key}" onclick="window.__ovSelectPeriod('${key}')">${label}</button>`
+  function getOverviewPeriodConfig(key) {
+    if (key === 'lastFull') {
+      const { year, month } = getLastFullMonth(); // month before the current one, 1-indexed
+      let prevMonth = month - 1, prevYear = year;
+      if (prevMonth === 0) { prevMonth = 12; prevYear--; }
+      return {
+        key: 'lastFull', label: OV_PERIOD_LABELS.lastFull, isPartial: false,
+        year, month, day: new Date(year, month, 0).getDate(), // last calendar day of that month
+        prevYear, prevMonth, prevDay: new Date(prevYear, prevMonth, 0).getDate(),
+      };
+    }
+    // mtd (default) -- identical to the original hardcoded behavior.
+    const now = new Date();
+    const year = now.getFullYear(), month = now.getMonth() + 1, day = now.getDate();
+    let prevMonth = month - 1, prevYear = year;
+    if (prevMonth === 0) { prevMonth = 12; prevYear--; }
+    return { key: 'mtd', label: OV_PERIOD_LABELS.mtd, isPartial: true, year, month, day, prevYear, prevMonth, prevDay: day };
+  }
+
+  function renderOverviewPeriodPills() {
+    const el = document.getElementById('ov-period-pills');
+    if (!el) return;
+    el.innerHTML = Object.entries(OV_PERIOD_LABELS).map(([key, label]) =>
+      `<button class="period-pill${key === window._overviewActivePeriod ? ' active' : ''}" onclick="window.__overviewSelectPeriod('${key}')">${label}</button>`
     ).join('');
   }
-  window.__ovSelectPeriod = function (key) {
-    window._overviewLiveInit = false; // allow initOverviewLive to actually re-run for the new period
+  window.__overviewSelectPeriod = function (key) {
+    window._overviewActivePeriod = key;
+    renderOverviewPeriodPills();
     window.initOverviewLive(key);
   };
 
-  // ═══════════════════════════════════════════════════════════════════
-  // GOAL TRACKER — added 2026-09-10, ported from évolis's Overview page
-  // (built there Sept 2026). Just Bjorn gets ONE card, not évolis's two
-  // (Amazon+Walmart / Website) — the goals sheet itself only tracks
-  // Amazon-specific metrics (Amazon Fees, ACOS, TACOS, Amazon-Ads
-  // terminology throughout) with no Walmart breakout anywhere in it, so
-  // the card is titled "Amazon" and compares Amazon-only actual revenue,
-  // not the Amazon+Walmart blend used elsewhere on this page. Real
-  // column positions confirmed directly against Just Bjorn's own sheet
-  // (not assumed from évolis's O/T/AD) — per Jaclyn 2026-09-10: Total =
-  // column O, Organic = column S, Ads = column Z. Also note: column O's
-  // OWN header ("Dollar Sales Goal") is a dead/empty column on this
-  // sheet — the real values live one column over in "DS Goal V2" (also
-  // column O once you account for the merged/skipped column 14) — same
-  // "trust the real data, not the header label" gotcha évolis's sheet
-  // had on its Organic column, just manifesting differently here.
-  // ═══════════════════════════════════════════════════════════════════
-  const GOALS_SHEET_ID = '1trsHDgVSLprsOOjOuFWGZRDqVOV-eII3';
-  const GOALS_GID = window.DASH_BRAND.goalsGid; // "HighOnLove" tab
-  const GOALS_COL = { total: 13, organic: 18, ads: 24 }; // 0-indexed: col N (Dollar Sales Goal), col S (organic $ goal = N − Y, unlabeled header), col Y (Ads Sales Goal) — High On Love's layout, confirmed against live rows 2026-10-09
-
-  // Universal parser (from the porting notes) — returns plain 2D arrays,
-  // not header-keyed objects, since at least one column's header text
-  // can't be trusted (see the column-O note above). Quote-aware for
-  // embedded commas (goal cells can contain values like " $ 10,856.00 ").
-  function parseCsv2D(text) {
-    const rows = [];
-    let row = [], field = '', inQuotes = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (inQuotes) {
-        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
-        else field += c;
-      } else {
-        if (c === '"') inQuotes = true;
-        else if (c === ',') { row.push(field); field = ''; }
-        else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
-        else if (c === '\r') { /* skip */ }
-        else field += c;
-      }
-    }
-    if (field || row.length) { row.push(field); rows.push(row); }
-    return rows;
-  }
-
-  // REVISED 2026-09-10 — my first pass here (date-parsing via new Date())
-  // was solving the wrong problem. openpyxl showed column A's underlying
-  // value as a real date object, which was true but not the whole
-  // picture: Jaclyn confirmed directly from the live sheet (cell A48,
-  // formula bar shows the real value "8/26/2026") that the cell is
-  // DISPLAY-FORMATTED to show as "Aug-26" — and Google Sheets' CSV
-  // export renders date-formatted cells using their display format, not
-  // the raw underlying value. So despite the different underlying data
-  // type, Just Bjorn's sheet exports the exact same "MMM-YY" text
-  // évolis's does. Back to the universal string-match version from the
-  // porting notes, unmodified.
-  function findGoalsRow(rows, year, month) {
-    const monthAbbr = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month - 1];
-    const target = `${monthAbbr}-${String(year).slice(2)}`;
-    return rows.find(r => (r[0] || '').trim() === target) || null;
-  }
-
-  function parseGoalNum(raw) {
-    if (raw === undefined || raw === null || raw === '') return null;
-    const n = parseFloat(String(raw).replace(/[$,]/g, '').trim());
-    return Number.isFinite(n) ? n : null;
-  }
-
-  // Universal, from the porting notes — plain SVG, deliberately not
-  // Chart.js (a single-value gauge doesn't need a charting library, and
-  // this sidesteps the canvas-reuse bug class entirely — this exact page
-  // already hit that bug twice, on the donut and trend charts above,
-  // since its init function can now run repeatedly on every toggle
-  // click). transform:rotate(-90deg) starts the arc at 12 o'clock.
-  // RESTYLED 2026-10-05, ported from MiGuard: optional track color, size,
-  // stroke and a shaded center circle; rounded arc ends. Defaults keep the
-  // old 140px/14px look for any caller that passes only (pct, color).
-  function buildGaugeSvg(pct, colorHex, trackColor, size, stroke, centerFill, linecap) {
-    size = size || 140; stroke = stroke || 14;
-    const r = (size - stroke) / 2, c = size / 2;
-    const circumference = 2 * Math.PI * r;
-    const clamped = Math.max(0, Math.min(100, pct));
-    const dashOffset = circumference * (1 - clamped / 100);
-    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg);display:block;">
-      ${centerFill ? `<circle cx="${c}" cy="${c}" r="${r - stroke / 2}" fill="${centerFill}"/>` : ''}
-      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${trackColor || 'var(--border)'}" stroke-width="${stroke}"/>
-      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${colorHex}" stroke-width="${stroke}"
-        stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="${linecap || 'round'}"/>
-    </svg>`;
-  }
-
-
-  // Pending-inclusive — Goal Tracker counts pending orders as real
-  // progress toward a goal (not yet returned, just not yet settled).
-  // Confirmed isValidAmazonRow above DOES exclude pending before writing
-  // this separate variant, per the porting notes' own instruction not to
-  // assume a new variant is needed without checking first.
-  function goalsIsValidAmazonRow(r) {
-    const status = (r.status || '').toLowerCase().trim();
-    if (status === 'cancelled') return false;
-    if ((r.promotion_ids || '').toLowerCase().includes('vine')) return false;
-    return true;
-  }
-
   window.initOverviewLive = async function (periodKey) {
-    periodKey = periodKey || window._overviewPeriodKey || 'mtd';
-    // Was a plain boolean guard (permanently blocked any re-run after the
-    // first load) — changed 2026-08-28 to track WHICH period was last
-    // loaded, so switching MTD <-> Last Month actually re-fetches instead
-    // of being silently ignored after the first render.
-    if (window._overviewLiveInit === periodKey) return;
-    window._overviewLiveInit = periodKey;
-    window._overviewPeriodKey = periodKey;
-    ovRenderPeriodPills(periodKey);
-    console.log('[HighOnLove] initOverviewLive() called, period:', periodKey);
+    const activeKey = periodKey || window._overviewActivePeriod || 'mtd';
+    window._overviewActivePeriod = activeKey;
+    renderOverviewPeriodPills();
+    // Idempotent PER PERIOD, same convention as every other initXLive() in
+    // this file ("calling it again on repeat tab visits is just a cheap
+    // early-return, not a duplicate fetch") -- but a genuine period switch
+    // is a deliberate re-render, not a repeat visit, so it must go through.
+    if (window._overviewLiveInit === activeKey) return;
+    window._overviewLiveInit = activeKey;
+    console.log('[HighOnLove] initOverviewLive() called -- period:', activeKey);
+
+    const cfg = getOverviewPeriodConfig(activeKey);
 
     const AMAZON_SHEET_ID = window.SHEET_CFG.SHEET_ORDERS.fileId; const AMAZON_GID = window.SHEET_CFG.SHEET_ORDERS.gid;
-    const WEB_SHEET_ID = ''; // WEBSITE/DTC — High On Love has no Website channel; this const's usages should be removed
-    const WEB_GID = ''; // WEBSITE/DTC — High On Love has no Website channel; this const's usages should be removed
-    // FOUND 2026-08-26: these two used to be one line (`const WEB_SHEET_ID = '...'; const WEB_GID = '...';`)
-    // and my original neutralization script's replacement text ended in a
-    // bare `//` comment with no trailing newline, so it swallowed the
-    // second `const WEB_GID = ...` into the first one's comment — WEB_GID
-    // was never actually declared as a real variable, hence "WEB_GID is
-    // not defined" breaking the whole Overview page. Confirmed via a full
-    // regex sweep that this was the only place in the file where this
-    // happened — every other multi-const-per-line case used the normal
-    // (safe, semicolon-terminated) SHEET_CFG resolution branch.
-    const WMT_SHEET_ID = window.SHEET_CFG.SHEET_WALMART_ORDERS.fileId; const WMT_GID = window.SHEET_CFG.SHEET_WALMART_ORDERS.gid;
+    const WEB_SHEET_ID    = ''; const WEB_GID = ''; // no Website channel for High On Love
+    const WMT_SHEET_ID    = window.SHEET_CFG.SHEET_WALMART_ORDERS.fileId; const WMT_GID    = window.SHEET_CFG.SHEET_WALMART_ORDERS.gid;
     const AD_ORDERS_SHEET_ID = window.SHEET_CFG.SHEET_AD_ORDERS.fileId; const AD_ORDERS_GID = window.SHEET_CFG.SHEET_AD_ORDERS.gid;
     // Added 2026-08-06 per Jaclyn — Walmart's ad data sheets.
-    const WALMART_AD_ORDERS_SHEET_ID = window.SHEET_CFG.SHEET_WALMART_AD_ORDERS.fileId; const WALMART_AD_ORDERS_GID = window.SHEET_CFG.SHEET_WALMART_AD_ORDERS.gid; // evolis tab
+    const WALMART_AD_ORDERS_SHEET_ID   = window.SHEET_CFG.SHEET_WALMART_AD_ORDERS.fileId; const WALMART_AD_ORDERS_GID   = window.SHEET_CFG.SHEET_WALMART_AD_ORDERS.gid; // evolis tab
     const WALMART_ADVERTISING_SHEET_ID = window.SHEET_CFG.SHEET_WALMART_ADVERTISING.fileId; const WALMART_ADVERTISING_GID = window.SHEET_CFG.SHEET_WALMART_ADVERTISING.gid; // evolis tab
     const AMZ_REVENUE_SHEET_ID = window.SHEET_CFG.SHEET_REVENUE.fileId; const AMZ_REVENUE_GID = window.SHEET_CFG.SHEET_REVENUE.gid;
-    const WEB_REVENUE_GID = ''; // WEBSITE/DTC — High On Love has no Website channel; this const's usages should be removed
+    const WEB_REVENUE_GID = ''; // no Website channel
     const WMT_REVENUE_SHEET_ID = window.SHEET_CFG.WALMART_REVENUE_SHEET.fileId; const WMT_REVENUE_GID = window.SHEET_CFG.WALMART_REVENUE_SHEET.gid;
     // Website (Google) ads data — same workbook as Website orders/returns.
     // "ads" tab (campaign-level daily) and "shopping" tab (SKU-level, PMAX
     // campaigns only). Added 2026-08-05 per Jaclyn.
-    const WEB_ADS_GID = ''; // WEBSITE/DTC — High On Love has no Website channel; this const's usages should be removed
-    const WEB_SHOPPING_GID = ''; // WEBSITE/DTC — High On Love has no Website channel; this const's usages should be removed
+    const WEB_ADS_GID = ''; const WEB_SHOPPING_GID = ''; // no Website channel
+    // Advertising Cache (sp_/sb_/sd_ breakdown columns) — added 2026-09-11
+    // per Jaclyn for the Ad Spend by Type card. Overview never fetched this
+    // sheet before; declared as its own local const here rather than
+    // sharing scope with the PPC page's copy of this same sheet, per this
+    // file's per-<script>-block convention (each block/IIFE re-declares its
+    // own locals even when reading the same window.SHEET_CFG entry).
+    const AD_SUMMARY_SHEET_ID = window.SHEET_CFG.SHEET_ADVERTISING.fileId; const AD_SUMMARY_GID = window.SHEET_CFG.SHEET_ADVERTISING.gid;
 
+    // `now` stays literal wall-clock "today" -- still needed below for
+    // things that are genuinely period-independent (the trailing-6-months
+    // revenue trend chart, cache-busting timestamps). Everything that
+    // means "the month we're computing this page for" now reads from
+    // `cfg` instead, so it moves with the period toggle.
     const now = new Date();
     const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-    // Period boundaries — added 2026-08-28 for the MTD/Last Month toggle.
-    // refYear/refMonth (1-indexed) is the month being DISPLAYED; cmpYear/
-    // cmpMonth is the month to COMPARE against (always the one full month
-    // immediately before refYear/refMonth, regardless of which period is
-    // selected). Every hardcoded now.getFullYear()/now.getMonth() lookup
-    // elsewhere in this function for a monthly-bucketed sheet (ad summary,
-    // subscriptions, revenue trend) was found and switched to these two —
-    // same bug class Skinuva had, where the toggle existed but several
-    // KPIs silently kept reading the current month regardless of what was
-    // selected.
-    let refYear, refMonth, mtdStartStr, mtdEndStr, prevStartStr, prevEndStr, daysElapsed, periodTitleSuffix;
-    if (periodKey === 'lastFull') {
-      const lf = getLastFullMonth();
-      refYear = lf.year; refMonth = lf.month;
-      const lastDay = new Date(refYear, refMonth, 0).getDate();
-      mtdStartStr = fmtDateStr(new Date(refYear, refMonth - 1, 1));
-      mtdEndStr   = fmtDateStr(new Date(refYear, refMonth - 1, lastDay));
-      daysElapsed = lastDay; // "through day" = the whole month, for any code that scales by days elapsed
-      periodTitleSuffix = '';
-    } else {
-      refYear = now.getFullYear(); refMonth = now.getMonth() + 1;
-      mtdStartStr = fmtDateStr(new Date(now.getFullYear(), now.getMonth(), 1));
-      mtdEndStr   = fmtDateStr(now);
-      daysElapsed = now.getDate();
-      periodTitleSuffix = ' MTD';
-    }
-    let cmpYear = refYear, cmpMonth = refMonth - 1;
-    if (cmpMonth === 0) { cmpMonth = 12; cmpYear--; }
-    prevStartStr = fmtDateStr(new Date(cmpYear, cmpMonth - 1, 1));
-    // Prior-period comparison window: same day-of-month cutoff for a fair
-    // MTD-vs-MTD compare, or the full comparison month when Last Month is
-    // selected (daysElapsed is the full month length in that case).
-    prevEndStr   = fmtDateStr(new Date(cmpYear, cmpMonth - 1, Math.min(daysElapsed, new Date(cmpYear, cmpMonth, 0).getDate())));
+    const daysElapsed = cfg.day;
+    const mtdStartStr = fmtDateStr(new Date(cfg.year, cfg.month - 1, 1));
+    const mtdEndStr   = fmtDateStr(new Date(cfg.year, cfg.month - 1, cfg.day));
+    const prevStartStr = fmtDateStr(new Date(cfg.prevYear, cfg.prevMonth - 1, 1));
+    const prevEndStr   = fmtDateStr(new Date(cfg.prevYear, cfg.prevMonth - 1, cfg.prevDay));
+    // Reference year/month/prev used everywhere below that matches against
+    // a pre-aggregated MONTHLY sheet by exact (year, month) integers rather
+    // than a date-string range (ad-driven orders, per-ASIN ad units,
+    // Walmart ad spend) -- these used to just read `now`/`lastMonthYear`
+    // directly; now they read the selected period's own reference month.
+    const refYear = cfg.year, refMonth = cfg.month;
+    const lastMonthYear = cfg.prevYear, lastMonthNum = cfg.prevMonth;
 
     const titleEl = document.getElementById('ov-donut-title');
-    if (titleEl) titleEl.textContent = `Revenue by Channel \u2014 ${monthNames[refMonth - 1]} ${refYear}${periodTitleSuffix}`;
+    if (titleEl) titleEl.textContent = `Revenue by Channel \u2014 ${monthNames[cfg.month - 1]} ${cfg.year}${cfg.isPartial ? ' MTD' : ''}`;
+    const channelBreakSuffixEl = document.getElementById('ov-channelbreak-title-suffix');
+    if (channelBreakSuffixEl) channelBreakSuffixEl.textContent = `(Amazon + Walmart, ${cfg.label})`;
+    const topProductsSuffixEl = document.getElementById('ov-topproducts-title-suffix');
+    if (topProductsSuffixEl) topProductsSuffixEl.textContent = `(by Units, Amazon + Walmart, ${cfg.label})`;
+    const heroRevLblEl = document.getElementById('ov-hero-revenue-lbl');
+    if (heroRevLblEl) heroRevLblEl.textContent = cfg.isPartial ? 'Month-to-Date Revenue' : 'Last Month\u2019s Revenue';
 
-    // MOM suffix text — added 2026-08-28 for the toggle. "vs MTD last
-    // month" only makes sense when the selected period is itself a
-    // partial month; "vs prior month" is the honest label once Last
-    // Month (a full month) is selected.
-    const momSuffix    = periodKey === 'lastFull' ? ' vs prior month'        : ' vs MTD last month';
-    const momSuffixEst = periodKey === 'lastFull' ? ' vs prior month (Est.)' : ' vs MTD last month (Est.)';
+    // Swap the 4 "MTD ..." KPI card labels for a period-neutral label when
+    // viewing a completed month, and build the shared MOM-suffix string
+    // used by the setKpi() calls further down (was hardcoded ' vs MTD
+    // last month (Est.)' everywhere -- only correct for the mtd period).
+    const OV_KPI_LABELS = {
+      'ov-kpi-organic-orders': cfg.isPartial ? 'MTD Organic Units' : 'Organic Units',
+      'ov-kpi-organic-sales':  cfg.isPartial ? 'MTD Organic Sales' : 'Organic Sales',
+      'ov-kpi-ad-orders':      cfg.isPartial ? 'MTD Ad-Driven Units' : 'Ad-Driven Units',
+      'ov-kpi-ad-sales':       cfg.isPartial ? 'MTD Ad Sales' : 'Ad Sales',
+    };
+    Object.entries(OV_KPI_LABELS).forEach(([id, text]) => {
+      const card = document.getElementById(id);
+      const lblEl = card && card.querySelector('.kpi-label');
+      if (lblEl) lblEl.textContent = text;
+    });
+    const ovMomSuffix = cfg.isPartial ? ' vs MTD last month (Est.)' : ' vs prior month';
+    const ovMomSuffixReal = cfg.isPartial ? ' vs MTD last month' : ' vs prior month';
 
     try {
       // Added 2026-08-03 per Jaclyn: net MTD revenue/units against actual
@@ -26488,46 +26767,99 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // already declared globally further down this file (used by the
       // existing "Returns Processed" KPI on Marketing → Fulfillment & CS),
       // reused here rather than redeclared.
-      const [amzCsv, webCsv, wmtCsv, adOrdersCsv, amzReturnsCsv, wmtReturnsCsv, webReturnsCsv, namesCsv, webAdsCsv, webShoppingCsv] = await Promise.all([
-        fetch(sheetCsvUrl(AMAZON_SHEET_ID, AMAZON_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        fetch(sheetCsvUrl(WEB_SHEET_ID, WEB_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        fetch(sheetCsvUrl(WMT_SHEET_ID, WMT_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        fetch(sheetCsvUrl(AD_ORDERS_SHEET_ID, AD_ORDERS_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        fetch(ovCsvUrl(OV_RETURNS_SHEET_ID, OV_RETURNS_EVOLIS_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        fetch(ovCsvUrl(OV_WMT_RETURNS_SHEET_ID, OV_WMT_RETURNS_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        fetch(ovCsvUrl(OV_WEB_ORDERS_SHEET_ID, OV_WEB_RETURNS_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        // Product names + SKU→ASIN crosswalk — col A = ASIN, col B = SKU (base,
-        // no -SF), col C = Name. Moved into this parallel batch 2026-08-05 (was
-        // previously fetched later, after returns netting had already run) so
-        // skuToAsinMap exists in time to resolve Website/Walmart RETURN rows
-        // (which only ever carry a SKU, never an ASIN) to the same ASIN key
-        // used everywhere else on this page.
-        fetch(sheetCsvUrl('1NNRTRQxQl2r4XivAvH700CC39p49GD2xfZlyRNqahGA', '164358627') + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        // Website (Google Ads) spend/orders — added 2026-08-05 per Jaclyn.
-        // Same workbook as Website orders/returns (OV_WEB_ORDERS_SHEET_ID),
-        // "ads" tab: date, campaign_name, impressions, clicks, spend,
-        // conversions, revenue, acos, last_updated. Real day-level data
-        // (unlike Amazon's month-bucketed ad_orders sheet), so this needs no
-        // proration — a true MTD sum is possible directly.
-        fetch(sheetCsvUrl(OV_WEB_ORDERS_SHEET_ID, WEB_ADS_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        // Website (Google Shopping/PMAX) orders by SKU — "shopping" tab: date,
-        // item_id, product_title, impressions, clicks, spend, conversions,
-        // conversions_value, acos, last_updated, SKU. Per Jaclyn: PMAX is the
-        // only Google campaign type with SKU-level data, so it's the best
-        // available source for per-ASIN Website ad units (not a full picture
-        // of every Google campaign type).
-        fetch(sheetCsvUrl(OV_WEB_ORDERS_SHEET_ID, WEB_SHOPPING_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
+      // ADDED 2026-08-28 per Jaclyn's "thorough QA" request -- Skinuva-CA
+      // orders/returns live on DEDICATED tabs (same 2 files, different
+      // gids), split out 2026-08-19 per the Amazon Sales page's own
+      // history (see its "Merge in the skinuva-ca tabs" comment) -- but
+      // that split was only ever wired into the Amazon Sales page's own
+      // fetch, never into Overview's. Confirmed live: this silently
+      // dropped 100% of Canada's Amazon orders/units/revenue from every
+      // Overview KPI, the Channel Breakdown table, and Top Selling
+      // Products -- not a deliberate US-only scope, just a page that
+      // never got updated when the CA split happened. Same gids the
+      // Amazon Sales page uses (hardcoded there too, not in SHEET_CFG).
+      // High On Love: Amazon US + Walmart only. Website and Amazon Canada
+      // inputs are left empty ('' / null) so Skinuva's formulas below run
+      // unchanged without them.
+      const HOL_RETURNS_GID = OV_RETURNS_EVOLIS_GID || '600254291'; // Returns file → high-on-love tab
+      const [amzCsv, wmtCsv, adOrdersCsv, amzReturnsCsv, wmtReturnsCsv, namesCsv, adSummaryCsv] = await Promise.all([
+        ovFetchText(AMAZON_SHEET_ID, AMAZON_GID),
+        ovFetchText(WMT_SHEET_ID, WMT_GID),
+        ovFetchText(AD_ORDERS_SHEET_ID, AD_ORDERS_GID),
+        ovFetchText(OV_RETURNS_SHEET_ID, HOL_RETURNS_GID),
+        ovFetchText(OV_WMT_RETURNS_SHEET_ID, OV_WMT_RETURNS_GID),
+        // Product names + SKU→ASIN crosswalk (master SKU list → Product Short Name).
+        ovFetchText('1NNRTRQxQl2r4XivAvH700CC39p49GD2xfZlyRNqahGA', '164358627'),
+        // Advertising Cache (high-on-love tab) — ad totals + Ad Spend by Type.
+        ovFetchText(AD_SUMMARY_SHEET_ID, AD_SUMMARY_GID),
       ]);
+      const webCsv = '', webReturnsCsv = '', webAdsCsv = '', webShoppingCsv = '';
+      const caSyncCsv = '', caReturnsCsv = '', caAdOrdersCsv = '', caAdSummaryCsv = '';
+      const cadToUsdByMonth = null;
+
+      // ── CAD → USD (ADDED 2026-10-27 per Jaclyn) ─────────────────────────
+      // Every skinuva-ca tab is in Canadian dollars. Before any CA amount is
+      // added to US amounts on this page it's converted with that month's
+      // Bank of Canada average CAD→USD rate (current month = average of the
+      // business days so far). cadToUsd(y, m) returns null if the feed
+      // couldn't be reached — CA dollar amounts are then LEFT OUT (never
+      // added unconverted) and the affected cards say so.
+      const cadToUsd = (y, m) => ovCadRateFor(cadToUsdByMonth, y, m);
+      let ovCaFxMissing = false;
+      const convertCaRow = r => {
+        const d = normalizeDate(r.date);
+        const fx = d ? cadToUsd(parseInt(d.slice(0, 4), 10), parseInt(d.slice(5, 7), 10)) : null;
+        // No rate: keep the row (units/orders aren't currency) but zero its
+        // dollar fields, so CA revenue is left out rather than added in CAD.
+        if (fx == null) ovCaFxMissing = true;
+        ['item_price', 'order_total', 'promotion_discount'].forEach(k => { if (r[k] !== undefined && r[k] !== '') r[k] = String(fx == null ? 0 : parseAmt(r[k]) * fx); });
+        r._cadToUsd = fx;
+        return true;
+      };
 
       const amzRows = isCsv(amzCsv) ? parseCsv(amzCsv).filter(isEvolisRow) : [];
-      const webRows = isCsv(webCsv) ? parseCsv(webCsv) : [];
+      // Merge in the skinuva-ca tab — every row unconditionally tagged CA
+      // (not run through any territory classifier, since the whole tab is
+      // CA-dedicated now), matching the Amazon Sales page's own "Merge in
+      // the skinuva-ca tabs" convention (see that page's fetch code).
+      // CA order amounts are converted CAD → USD here, at merge, so CA
+      // revenue, the CA per-ASIN prices used to value CA returns, and every
+      // total built from amzRows below are all in USD. A row whose month
+      // has no rate keeps its units but contributes $0 rather than CAD.
+      const caSyncRows = isCsv(caSyncCsv) ? parseCsv(caSyncCsv).filter(isEvolisRow).filter(convertCaRow) : [];
+      caSyncRows.forEach(r => { r._territory = 'CA'; });
+      amzRows.push(...caSyncRows);
+      console.log('[HighOnLove][overview][CA-merge] caSyncRows:', caSyncRows.length, 'caReturnRows pending merge below');
+
+      // Merged Ad Orders rows (US main tab + Skinuva-CA dedicated tab).
+      // Every consumer of adOrdersCsv below (Ad-Driven Units KPI,
+      // adUnitsByAsin organic-split, Ad Spend/ACOS proration) should see
+      // CA's ad spend/sales/ad_units too, not just US. CA rows' brand is
+      // normalized from "skinuva-ca" to BRAND_SLUG here so each existing
+      // brand-equality filter downstream keeps working without any other
+      // changes at those call sites.
+      const adOrdersRowsMerged = (isCsv(adOrdersCsv) ? parseCsv(adOrdersCsv) : []).concat(
+        (isCsv(caAdOrdersCsv) ? parseCsv(caAdOrdersCsv) : []).map(r => {
+          r._territory = 'CA';
+          r.brand = window.DASH_BRAND.id;
+          return r;
+        })
+      );
+      console.log('[HighOnLove][overview][CA-merge] caAdOrdersCsv rows merged into adOrders:', adOrdersRowsMerged.length - (isCsv(adOrdersCsv) ? parseCsv(adOrdersCsv).length : 0));
+      // Customer-only (C-) filter added 2026-08-10 per Jaclyn — Skinuva's
+      // website orders also include Physician (P-), International (I-),
+      // and Sample (S-) order types mixed into the same sheet. Overview
+      // page revenue/units/Active SKUs should only ever reflect Customer
+      // orders, matching the same scope as the Sales > Website > Customer
+      // tab and the PDF export's "Website (Customer)" checkbox. This is
+      // Skinuva-specific — do not replicate to other brands by default.
+      const webRows = isCsv(webCsv) ? parseCsv(webCsv).filter(r => (r.sku || '').trim().toUpperCase().startsWith('C-')) : [];
       const wmtRows = isCsv(wmtCsv) ? parseCsv(wmtCsv) : [];
       console.log('[HighOnLove][overview] row counts \u2014 amazon:', amzRows.length, 'web:', webRows.length, 'walmart:', wmtRows.length, '\u2014 MTD range:', mtdStartStr, 'to', mtdEndStr);
 
       // Product names + SKU→ASIN crosswalk (see fetch comment above).
       let asinNameMap = {};
       let skuToAsinMap = {};
-      let asinToSkuMap = {}; // added 2026-09-25 per Jaclyn, for the Top Selling Products table's new SKU column
       let walmartItemIdToAsinMap = {}; // added 2026-08-06 per Jaclyn, for Walmart ad-units below
       try {
         if (isCsv(namesCsv)) {
@@ -26539,9 +26871,17 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
             const name = (cols[2] || '').replace(/^"|"$/g, '').trim();
             const walmartItemId = (cols[8] || '').replace(/^"|"$/g, '').trim();
             if (asin && name) asinNameMap[asin] = name;
-            if (sku && asin) { skuToAsinMap[sku] = asin; asinToSkuMap[asin] = sku; }
+            if (sku && asin) skuToAsinMap[sku] = asin;
             if (walmartItemId && asin) walmartItemIdToAsinMap[walmartItemId] = asin;
           }
+          // ADDED 2026-11-10: Walmart sells some products under a
+          // "-stickerless" SKU (e.g. SVA0002-stickerless) that the master
+          // list only has as the plain SKU, so they showed up as their own
+          // unnamed rows. Try the SKU without that suffix too.
+          Object.keys(skuToAsinMap).forEach(k => {
+            const alt = /-STICKERLESS$/.test(k) ? k.replace(/-STICKERLESS$/, '') : k + '-STICKERLESS';
+            if (!skuToAsinMap[alt]) skuToAsinMap[alt] = skuToAsinMap[k];
+          });
           console.log('[HighOnLove][overview] product name lookup: ', Object.keys(asinNameMap).length, 'ASINs,', Object.keys(skuToAsinMap).length, 'SKU→ASIN mappings,', Object.keys(walmartItemIdToAsinMap).length, 'Walmart Item ID→ASIN mappings');
         }
       } catch (e) { console.warn('[HighOnLove][overview] product name lookup failed:', e.message); }
@@ -26659,11 +26999,17 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // only ever carry a `sku`, so those are resolved through
       // skuToAsinMap (falling back to the raw SKU if no crosswalk entry
       // exists) — same convention as unitsByAsin() elsewhere on this page.
+      // `csv` may be a raw CSV string (the original convention) OR an
+      // already-parsed array of rows -- ADDED 2026-08-28 so the CA-merge
+      // fix below can pass a combined [US rows, CA rows] array without
+      // gluing two CSV texts together (which would duplicate the header
+      // row and break parseCsv).
       function aggregateReturnsRange(csv, startStr, endStr, dateField, opts) {
         opts = opts || {};
-        if (!isCsv(csv)) return { totalQty: 0, totalAmt: 0, byAsin: {} };
-        const filtered = parseCsv(csv).filter(r => {
+        if (!Array.isArray(csv) && !isCsv(csv)) return { totalQty: 0, totalAmt: 0, byAsin: {} };
+        const filtered = (Array.isArray(csv) ? csv : parseCsv(csv)).filter(r => {
           if (!isEvolisRow(r)) return false;
+          if (opts.skuPrefix && !(r.sku || '').trim().toUpperCase().startsWith(opts.skuPrefix)) return false;
           const d = normalizeDate(r[dateField]);
           return d && d >= startStr && d <= endStr;
         });
@@ -26683,12 +27029,21 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
         return { totalQty, totalAmt, byAsin };
       }
 
-      const amzReturnsMtd  = aggregateReturnsRange(amzReturnsCsv, mtdStartStr, mtdEndStr, 'return_date', { useAsinPrice: true });
-      const amzReturnsPrev = aggregateReturnsRange(amzReturnsCsv, prevStartStr, prevEndStr, 'return_date', { useAsinPrice: true });
+      // Merge Skinuva-CA returns into the same rows array before
+      // aggregating — aggregateReturnsRange accepts either a raw CSV
+      // string or an already-parsed row array (Array.isArray check),
+      // added specifically so this US+CA merge doesn't require
+      // concatenating raw CSV text (which would duplicate header rows).
+      const amzReturnRowsAll = (isCsv(amzReturnsCsv) ? parseCsv(amzReturnsCsv) : []).concat(
+        (isCsv(caReturnsCsv) ? parseCsv(caReturnsCsv) : []).map(r => { r._territory = 'CA'; return r; })
+      );
+      console.log('[HighOnLove][overview][CA-merge] caReturnRows:', amzReturnRowsAll.filter(r => r._territory === 'CA').length);
+      const amzReturnsMtd  = aggregateReturnsRange(amzReturnRowsAll, mtdStartStr, mtdEndStr, 'return_date', { useAsinPrice: true });
+      const amzReturnsPrev = aggregateReturnsRange(amzReturnRowsAll, prevStartStr, prevEndStr, 'return_date', { useAsinPrice: true });
       const wmtReturnsMtd  = aggregateReturnsRange(wmtReturnsCsv, mtdStartStr, mtdEndStr, 'return_date');
       const wmtReturnsPrev = aggregateReturnsRange(wmtReturnsCsv, prevStartStr, prevEndStr, 'return_date');
-      const webReturnsMtd  = aggregateReturnsRange(webReturnsCsv, mtdStartStr, mtdEndStr, 'refund_date');
-      const webReturnsPrev = aggregateReturnsRange(webReturnsCsv, prevStartStr, prevEndStr, 'refund_date');
+      const webReturnsMtd  = aggregateReturnsRange(webReturnsCsv, mtdStartStr, mtdEndStr, 'refund_date', { skuPrefix: 'C-' });
+      const webReturnsPrev = aggregateReturnsRange(webReturnsCsv, prevStartStr, prevEndStr, 'refund_date', { skuPrefix: 'C-' });
       console.log('[HighOnLove][overview] returns this MTD \u2014 amazon:', amzReturnsMtd, 'walmart:', wmtReturnsMtd, 'website:', webReturnsMtd);
 
       const amzMtd = aggregateRange(amzRows, mtdStartStr, mtdEndStr, isValidAmazonRow);
@@ -26721,18 +27076,19 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       const webPrevNetUnits = Math.max(0, webPrev.totalUnits - webReturnsPrev.totalQty);
       const wmtPrevNetUnits = Math.max(0, wmtPrev.totalUnits - wmtReturnsPrev.totalQty);
 
-      // Website removed from these blended totals 2026-08-25 per Jaclyn —
-      // Amazon + Walmart only, same scope as every other blended metric
-      // on this page.
       const mtd  = { units: amzMtdNetUnits + wmtMtdNetUnits, orders: amzMtd.totalOrders + wmtMtd.totalOrders, revenue: amzMtdNetRevenue + wmtMtdNetRevenue };
       const prev = { units: amzPrevNetUnits + wmtPrevNetUnits, orders: amzPrev.totalOrders + wmtPrev.totalOrders, revenue: amzPrevNetRevenue + wmtPrevNetRevenue };
       const aov = mtd.orders ? mtd.revenue / mtd.orders : 0;
       const aovPrev = prev.orders ? prev.revenue / prev.orders : 0;
 
-      setKpi('ov-kpi-total-sales', '$' + mtd.revenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pctChange(mtd.revenue, prev.revenue), momSuffix);
-      setKpi('ov-kpi-units',  mtd.units.toLocaleString(),  pctChange(mtd.units, prev.units), momSuffix);
-      setKpi('ov-kpi-orders', mtd.orders.toLocaleString(), pctChange(mtd.orders, prev.orders), momSuffix);
-      setKpi('ov-kpi-aov',    '$' + aov.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),        pctChange(Math.round(aov * 100), Math.round(aovPrev * 100)), momSuffix);
+      // ADDED 2026-08-25 per Jaclyn -- Total Sales KPI, Amazon + Walmart
+      // only (mtd.revenue/prev.revenue are already scoped that way, per
+      // her earlier request to exclude Website from every Overview
+      // metric).
+      setKpi('ov-kpi-total-sales', '$' + mtd.revenue.toLocaleString(undefined, { maximumFractionDigits: 0 }), pctChange(mtd.revenue, prev.revenue), ovMomSuffixReal);
+      setKpi('ov-kpi-units',  mtd.units.toLocaleString(),  pctChange(mtd.units, prev.units), ovMomSuffixReal);
+      setKpi('ov-kpi-orders', mtd.orders.toLocaleString(), pctChange(mtd.orders, prev.orders), ovMomSuffixReal);
+      setKpi('ov-kpi-aov',    '$' + aov.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pctChange(Math.round(aov * 100), Math.round(aovPrev * 100)), ovMomSuffixReal);
 
       // -- MTD Ad-Driven Orders / Pending Orders --
       // Amazon: per Jaclyn (2026-07-24), the ad orders cron runs daily and
@@ -26749,31 +27105,78 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // over the MTD window (see webAdsMtd above) and added to Amazon's
       // count for one blended figure. No MOM here either, to avoid mixing
       // an exact Website sum with Amazon's monthly-bucketed estimate.
+      // ── Ad totals (REPLACED 2026-10-27 per Jaclyn) ─────────────────────
+      // Ad Spend, Ad Sales, Blended ACOS, Ad-Driven Units and the Organic
+      // cards read the ADVERTISING CACHE (campaign-level, one row per
+      // year+month per brand tab): its spend / sales / ad_units columns are
+      // totals across Sponsored Products + Sponsored Brands + Sponsored
+      // Display. The Ad Orders Cache is ASIN-level and can only ever hold
+      // SP + SD (Amazon can't attribute SB to an ASIN), so it's now used
+      // only for per-ASIN views (Top Selling Products' ad/organic split).
+      // US tab (skinuva) + CA tab (skinuva-ca, CAD → USD with that month's
+      // Bank of Canada average rate; CA dollars are left out, never added
+      // in CAD, if the rate isn't available).
+      const advUsRows = isCsv(adSummaryCsv) ? parseCsv(adSummaryCsv) : [];
+      const advCaRows = isCsv(caAdSummaryCsv) ? parseCsv(caAdSummaryCsv) : [];
+      function advMonth(y, m) {
+        const pick = rows => rows.find(r => parseInt(r.year, 10) === y && parseInt(r.month, 10) === m) || {};
+        const us = pick(advUsRows), ca = pick(advCaRows);
+        const int = v => parseInt(String(v || '').replace(/[^0-9-]/g, ''), 10) || 0;
+        const fx = cadToUsd(y, m);
+        const caSpend = parseAmt(ca.spend), caSales = parseAmt(ca.sales);
+        if (fx == null && (caSpend || caSales)) ovCaFxMissing = true;
+        const f = fx == null ? 0 : fx;
+        return {
+          spend: parseAmt(us.spend) + caSpend * f,
+          sales: parseAmt(us.sales) + caSales * f,
+          units: int(us.ad_units) + int(ca.ad_units),
+          usSpend: parseAmt(us.spend), usSales: parseAmt(us.sales), caSpendCad: caSpend, caSalesCad: caSales, fx,
+        };
+      }
+      const amzAdCur = advMonth(refYear, refMonth);
+      const amzAdPrevFull = advMonth(lastMonthYear, lastMonthNum);
+      // MTD comparison side: both caches are monthly, so last month's full
+      // total is pro-rated to the same day-fraction (days elapsed ÷ days in
+      // last month) -- the existing "(Est.)" method, now applied to the
+      // Advertising Cache numbers. Completed months compare in full.
+      const adPrevFrac = cfg.isPartial ? Math.min(1, daysElapsed / new Date(lastMonthYear, lastMonthNum, 0).getDate()) : 1;
+      if (!advUsRows.length) console.warn('[HighOnLove][overview] Advertising Cache (skinuva tab) did not return CSV — Amazon ad totals will read 0.');
+      console.log('[HighOnLove][overview][ads] Advertising Cache', refYear + '-' + refMonth, amzAdCur, '| prev', lastMonthYear + '-' + lastMonthNum, amzAdPrevFull, '× frac', adPrevFrac.toFixed(3));
+
       let adDrivenOrders = 0;
       let adDrivenOrdersLastMonthFull = 0;
-      // FIXED 2026-08-28 for the MTD/Last Month toggle — these used to
-      // always recompute from `now` (today), ignoring the selected
-      // period entirely. Now reuses cmpYear/cmpMonth, already computed
-      // at the top of this function relative to whichever period
-      // (refYear/refMonth) is actually selected.
-      let lastMonthYear = cmpYear, lastMonthNum = cmpMonth;
-      if (isCsv(adOrdersCsv)) {
-        const adRowsForOrders = parseCsv(adOrdersCsv);
-        // FIXED 2026-08-28 — same bug class found on Skinuva: this counted
-        // rows (.length) instead of summing the real ad_units column, so
-        // it showed roughly "1 per ASIN this month" instead of the real
-        // total. adUnitsByAsin below already sums this same sheet's
-        // ad_units correctly — this now matches that pattern.
-        adDrivenOrders = adRowsForOrders.filter(r =>
+      // FIXED 2026-08-28 per Jaclyn -- lastMonthYear/lastMonthNum are now
+      // set once, up top, from the selected period's own cfg (refYear/
+      // refMonth are that same cfg's "current" side) -- this used to
+      // always mean literal today's month/last month regardless of what
+      // period was selected, which is exactly the class of bug that would
+      // have left this one card silently stuck on live data while every
+      // other card on the page switched to Last Month.
+      // FIXED 2026-08-28 per Jaclyn -- "why are we seeing only 16 ad
+      // driven units." This sheet is monthly-grain per ASIN (one row per
+      // ASIN per month, with its own ad_units/spend/sales/acos columns)
+      // -- confirmed live: August had 16 rows (16 ASINs with ad activity),
+      // and .length was counting THOSE ROWS as if each were one order,
+      // instead of summing their ad_units column (which totals 436 for
+      // the same 16 rows). Every other place in this file that reads this
+      // exact sheet (Amazon Sales page's buildTopProductsTable, the Prime
+      // Day comparison, etc.) already sums ad_units per row -- this was
+      // the one place still treating it as one-row-per-order. The old
+      // "not a pre-aggregated units total" comment here no longer matches
+      // the sheet's real shape.
+      if (adOrdersRowsMerged.length) {
+        const adRowsForOrders = adOrdersRowsMerged;
+        const sumAdUnits = rows => rows.reduce((s, r) => s + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0), 0);
+        adDrivenOrders = sumAdUnits(adRowsForOrders.filter(r =>
           parseInt(r.year, 10) === refYear &&
           parseInt(r.month, 10) === refMonth &&
-          (r.brand || '').trim().toLowerCase() === window.DASH_BRAND.id
-        ).reduce((s, r) => s + (parseCountCell(r.ad_units) || 0), 0);
-        adDrivenOrdersLastMonthFull = adRowsForOrders.filter(r =>
+          (r.brand || '').trim().toLowerCase() === window.DASH_BRAND.id.toLowerCase()
+        ));
+        adDrivenOrdersLastMonthFull = sumAdUnits(adRowsForOrders.filter(r =>
           parseInt(r.year, 10) === lastMonthYear &&
           parseInt(r.month, 10) === lastMonthNum &&
-          (r.brand || '').trim().toLowerCase() === window.DASH_BRAND.id
-        ).reduce((s, r) => s + (parseCountCell(r.ad_units) || 0), 0);
+          (r.brand || '').trim().toLowerCase() === window.DASH_BRAND.id.toLowerCase()
+        ));
       }
 
       // Walmart — added 2026-08-06 per Jaclyn, explicit choice: sum
@@ -26787,15 +27190,20 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // reflects genuine ad activity.
       let walmartAdUnitsThisMonth = 0;
       try {
-        const wmtAdOrdersCsvForOrders = await fetch(sheetCsvUrl(WALMART_AD_ORDERS_SHEET_ID, WALMART_AD_ORDERS_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
+        const wmtAdOrdersCsvForOrders = await ovFetchText(WALMART_AD_ORDERS_SHEET_ID, WALMART_AD_ORDERS_GID);
         if (isCsv(wmtAdOrdersCsvForOrders)) {
           walmartAdUnitsThisMonth = parseCsv(wmtAdOrdersCsvForOrders)
             .filter(r => parseInt(r.year, 10) === refYear && parseInt(r.month, 10) === refMonth)
-            .reduce((s, r) => s + (parseCountCell(r.ad_units) || 0), 0);
+            .reduce((s, r) => s + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0), 0);
         }
       } catch (e) { console.warn('[HighOnLove][overview] Walmart ad units (for Ad-Driven Orders) lookup failed:', e.message); }
 
-      setKpiPlain('ov-kpi-ad-orders', (adDrivenOrders + walmartAdUnitsThisMonth).toLocaleString(), 'This month (Amazon ad units)'); // Website removed 2026-08-25 per Jaclyn — Amazon + Walmart only
+      // REPLACED 2026-10-27 per Jaclyn -- Amazon ad units now come from the
+      // Advertising Cache (campaign-level, SP + SB + SD), not the ASIN-level
+      // Ad Orders Cache above, which can never contain Sponsored Brands.
+      // adDrivenOrders (Ad Orders sum) is kept only for the console check.
+      console.log('[HighOnLove][overview][ads] Amazon ad units — Advertising Cache (US+CA):', amzAdCur.units, '| Ad Orders Cache (SP+SD only):', adDrivenOrders);
+      setKpiPlain('ov-kpi-ad-orders', (amzAdCur.units + walmartAdUnitsThisMonth).toLocaleString(), (cfg.isPartial ? 'This month' : 'Last month') + ' (Amazon + Walmart ad units)');
       // NOTE: this card's own MOM/"Organic Orders" companion logic moved
       // further down — see "MTD Organic Units" below, after per-ASIN net
       // units and ad-attributed units are available. Per Jaclyn
@@ -26805,24 +27213,29 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // cancelled" flag, so there was no clean way to net an order COUNT
       // against them).
 
-      // Pending Orders — CHANGED 2026-10-06 to match Cosmette: orders placed
-      // in the TOGGLED month (MTD = current month, Last Month = last full
-      // month) whose status is still "pending" as of the latest sync. Was
-      // all-time "Currently open". Reads amzRows before any validity filter
-      // (that filter removes pending orders). Kept Just Bjorn's existing
-      // unique-order_id count rather than Cosmette's row count — the sheet
-      // has one row per item, so rows would double-count multi-item orders.
-      // No MoM comparison; a live status read, so Last Month's number
-      // shrinks toward 0 as Amazon resolves those orders on later syncs.
-      const pendingRefPrefix = `${refYear}-${String(refMonth).padStart(2, '0')}`;
+      // Pending Orders — CHANGED 2026-10-06 per Jaclyn to match Cosmette's
+      // card: tied to the period toggle instead of "everything open right
+      // now". Counts orders placed in the toggled month (MTD = this
+      // calendar month, Last Month = last full month) whose status is still
+      // "pending" as of the latest sync — a live status read, so last
+      // month's number shrinks toward zero as Amazon resolves them. Reads
+      // the raw sync rows (the usual validity filter removes pending).
+      // Deliberate tightening vs. Cosmette's code: counts unique order_ids
+      // (the sheet is one row per item), Skinuva rows only, and excludes
+      // Vine. No month-over-month comparison — a plain count.
+      const pendingPrefix = `${cfg.year}-${String(cfg.month).padStart(2, '0')}`;
       const pendingOrderIds = new Set(
         amzRows.filter(r => {
+          if ((r.status || '').trim().toLowerCase() !== 'pending') return false;
           const d = normalizeDate(r.date);
-          if (!d || d.substring(0, 7) !== pendingRefPrefix) return false;
-          return (r.status || '').trim().toLowerCase() === 'pending';
+          if (!d || d.substring(0, 7) !== pendingPrefix) return false;
+          const b = (r.brand || '').trim().toLowerCase();
+          if (b && b !== window.DASH_BRAND.id) return false;
+          if ((r.promotion_ids || '').toLowerCase().includes('vine')) return false;
+          return true;
         }).map(r => r.order_id).filter(Boolean)
       );
-      setKpiPlain('ov-kpi-pending', pendingOrderIds.size.toLocaleString(), periodKey === 'lastFull' ? 'Last month' : 'Current month');
+      setKpiPlain('ov-kpi-pending', pendingOrderIds.size.toLocaleString(), cfg.isPartial ? 'Current month' : 'Last month');
 
       const heroRevEl = document.getElementById('ov-hero-revenue');
       if (heroRevEl) heroRevEl.textContent = mtd.revenue >= 1000 ? '$' + (mtd.revenue / 1000).toFixed(1) + 'K' : '$' + mtd.revenue.toFixed(0);
@@ -26851,22 +27264,29 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       const amzPrevUnitsByAsin = netByAsin(unitsByAsin(amzPrev.filteredRows, skuToAsinMap), amzReturnsPrev.byAsin);
       const webPrevUnitsByAsin = netByAsin(unitsByAsin(webPrev.filteredRows, skuToAsinMap), webReturnsPrev.byAsin);
       const wmtPrevUnitsByAsin = netByAsin(unitsByAsin(wmtPrev.filteredRows, skuToAsinMap), wmtReturnsPrev.byAsin);
-      // Website removed from Active SKUs 2026-08-25 per Jaclyn — Amazon +
-      // Walmart only. (webUnitsByAsin/webPrevUnitsByAsin above are left in
-      // place as harmless dead code — they're empty for Just Bjorn since
-      // there's no Website channel — rather than risk breaking anything
-      // else in this large shared function that might still reference them.)
       const allAsins = new Set([...Object.keys(amzUnitsByAsin), ...Object.keys(wmtUnitsByAsin)]);
 
       // Active SKUs (hero stat) — count of ASINs with net units > 0 across
-      // Amazon + Walmart, MTD. Replaces the old gross-SKU-set
-      // count (which counted any ASIN with an order line at all, even if
-      // every unit sold was later returned).
+      // Amazon + Walmart, MTD. Replaces the old gross-SKU-set count (which
+      // counted any ASIN with an order line at all, even if every unit
+      // sold was later returned).
       const activeSkuCount = Array.from(allAsins).filter(asin =>
         (amzUnitsByAsin[asin] || 0) + (wmtUnitsByAsin[asin] || 0) > 0
       ).length;
       const heroSkuEl = document.getElementById('ov-hero-skus');
       if (heroSkuEl && activeSkuCount > 0) heroSkuEl.textContent = String(activeSkuCount);
+
+      // Channels (hero stat) — previously static hardcoded text ("3"),
+      // never actually computed. Now counts channels with net MTD units >
+      // 0, same "netted against returns" basis as Active SKUs above,
+      // rather than assuming a fixed channel count regardless of whether
+      // each channel has any real sales data flowing yet.
+      const channelTotals = [amzUnitsByAsin, wmtUnitsByAsin].map(
+        m => Object.values(m).reduce((s, v) => s + v, 0)
+      );
+      const activeChannelCount = channelTotals.filter(t => t > 0).length;
+      const heroChannelsEl = document.getElementById('ov-hero-channels');
+      if (heroChannelsEl && activeChannelCount > 0) heroChannelsEl.textContent = String(activeChannelCount);
 
       // Ads vs Organic — Amazon + Website + Walmart (Walmart added
       // 2026-08-06 per Jaclyn). Amazon's and Walmart's ad sheets are
@@ -26876,21 +27296,34 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       let adUnitsByAsin = {};
       let adUnitsByAsinPrev = {};
       try {
-        const adOrdersCsv2 = await fetch(sheetCsvUrl(window.SHEET_CFG.SHEET_AD_ORDERS.fileId, window.SHEET_CFG.SHEET_AD_ORDERS.gid) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
-        if (isCsv(adOrdersCsv2)) {
-          const adRows2All = parseCsv(adOrdersCsv2);
+        // FIXED 2026-08-28 per Jaclyn's "thorough QA" request -- this used
+        // to run a SECOND, separate fetch against gid 158578426 on the ad
+        // orders file. Confirmed live: that gid is the ÉVOLIS brand's tab
+        // (brand="evolis" on every row), not Skinuva's, and this block had
+        // no brand filter at all. Since Évolis ASINs never match Skinuva
+        // ASINs, adUnitsByAsin[asin] was silently always 0 for every real
+        // Skinuva ASIN -- meaning "MTD Organic Units" and the Top Products
+        // table's ad/organic split were treating 100% of Amazon units as
+        // organic, with Amazon's ad-attributed units never actually
+        // subtracted (Walmart's separate subtraction, further down, was
+        // unaffected). Fixed by reusing adOrdersCsv -- already fetched
+        // above from the correct SHEET_AD_ORDERS/evolis(-tab-named,
+        // actually skinuva-scoped) gid for this exact purpose (adDrivenOrders) --
+        // instead of a second, wrongly-pointed fetch.
+        if (adOrdersRowsMerged.length) {
+          const adRows2All = adOrdersRowsMerged.filter(r => (r.brand || '').trim().toLowerCase() === window.DASH_BRAND.id.toLowerCase());
           adRows2All.filter(r => parseInt(r.year, 10) === refYear && parseInt(r.month, 10) === refMonth)
             .forEach(r => {
               const asin = (r.asin || '').trim().toUpperCase();
               if (!asin) return;
-              adUnitsByAsin[asin] = (adUnitsByAsin[asin] || 0) + (parseCountCell(r.ad_units) || 0);
+              adUnitsByAsin[asin] = (adUnitsByAsin[asin] || 0) + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0);
             });
           // Same month used for the Organic Units MOM comparison below.
           adRows2All.filter(r => parseInt(r.year, 10) === lastMonthYear && parseInt(r.month, 10) === lastMonthNum)
             .forEach(r => {
               const asin = (r.asin || '').trim().toUpperCase();
               if (!asin) return;
-              adUnitsByAsinPrev[asin] = (adUnitsByAsinPrev[asin] || 0) + (parseCountCell(r.ad_units) || 0);
+              adUnitsByAsinPrev[asin] = (adUnitsByAsinPrev[asin] || 0) + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0);
             });
         }
       } catch (e) { console.warn('[HighOnLove][overview] ad units lookup failed:', e.message); }
@@ -26903,21 +27336,24 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // is genuine ad activity.
       let wmtAdUnitsByAsin = {};
       let wmtAdUnitsByAsinPrev = {};
+      let wmtAdUnitsPrevTotal = 0; // all Walmart ad units last month (for Organic Units' comparison side)
       try {
-        const wmtAdOrdersCsv2 = await fetch(sheetCsvUrl(WALMART_AD_ORDERS_SHEET_ID, WALMART_AD_ORDERS_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
+        const wmtAdOrdersCsv2 = await ovFetchText(WALMART_AD_ORDERS_SHEET_ID, WALMART_AD_ORDERS_GID);
         if (isCsv(wmtAdOrdersCsv2)) {
           const wmtAdRows2All = parseCsv(wmtAdOrdersCsv2);
+          wmtAdUnitsPrevTotal = wmtAdRows2All.filter(r => parseInt(r.year, 10) === lastMonthYear && parseInt(r.month, 10) === lastMonthNum)
+            .reduce((s, r) => s + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0), 0);
           wmtAdRows2All.filter(r => parseInt(r.year, 10) === refYear && parseInt(r.month, 10) === refMonth)
             .forEach(r => {
               const asin = walmartItemIdToAsinMap[(r.item_id || '').trim()];
               if (!asin) return; // no Walmart Item ID -> ASIN mapping for this row — skipped, not guessed
-              wmtAdUnitsByAsin[asin] = (wmtAdUnitsByAsin[asin] || 0) + (parseCountCell(r.ad_units) || 0);
+              wmtAdUnitsByAsin[asin] = (wmtAdUnitsByAsin[asin] || 0) + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0);
             });
           wmtAdRows2All.filter(r => parseInt(r.year, 10) === lastMonthYear && parseInt(r.month, 10) === lastMonthNum)
             .forEach(r => {
               const asin = walmartItemIdToAsinMap[(r.item_id || '').trim()];
               if (!asin) return;
-              wmtAdUnitsByAsinPrev[asin] = (wmtAdUnitsByAsinPrev[asin] || 0) + (parseCountCell(r.ad_units) || 0);
+              wmtAdUnitsByAsinPrev[asin] = (wmtAdUnitsByAsinPrev[asin] || 0) + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0);
             });
         }
       } catch (e) { console.warn('[HighOnLove][overview] Walmart per-ASIN ad units lookup failed:', e.message); }
@@ -26938,127 +27374,212 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // other Google campaign type; best available source per Jaclyn).
       const webShopUnitsByAsin = webShoppingUnitsByAsin(webShoppingRows, mtdStartStr, mtdEndStr, skuToAsinMap);
       const webShopUnitsByAsinPrev = webShoppingUnitsByAsin(webShoppingRows, prevStartStr, prevEndStr, skuToAsinMap);
-      // Website removed from Organic Units 2026-08-25 per Jaclyn — Amazon +
-      // Walmart only.
       const totalAdUnitsCurr = Array.from(allAsins).reduce((s, asin) =>
         s + Math.min(adUnitsByAsin[asin] || 0, amzUnitsByAsin[asin] || 0)
           + Math.min(wmtAdUnitsByAsin[asin] || 0, wmtUnitsByAsin[asin] || 0), 0);
       const allAsinsPrev = new Set([...Object.keys(amzPrevUnitsByAsin), ...Object.keys(wmtPrevUnitsByAsin)]);
-      const totalAdUnitsPrev = Array.from(allAsinsPrev).reduce((s, asin) =>
-        s + Math.min(adUnitsByAsinPrev[asin] || 0, amzPrevUnitsByAsin[asin] || 0)
-          + Math.min(wmtAdUnitsByAsinPrev[asin] || 0, wmtPrevUnitsByAsin[asin] || 0), 0);
-      const organicUnits = Math.max(0, mtd.units - totalAdUnitsCurr);
-      const organicUnitsPrev = Math.max(0, prev.units - totalAdUnitsPrev);
-      setKpi('ov-kpi-organic-orders', organicUnits.toLocaleString(), pctChange(organicUnits, organicUnitsPrev), momSuffixEst);
+      // FIXED 2026-10-05 per Jaclyn ("MTD Organic Units +1688%") -- under MTD
+      // the comparison window is last month's first N days, but the ad
+      // sheets are monthly, so adUnitsByAsinPrev held last month's FULL
+      // ad units. Capped per ASIN at only N days of units, that wiped out
+      // nearly all of last month's MTD units as "ad", leaving ~8 organic
+      // units to compare against (hence +1688%). Scale last month's ad
+      // units to the same day-fraction (estimate) before capping.
+      const prevAdFrac = cfg.isPartial ? Math.min(1, daysElapsed / new Date(lastMonthYear, lastMonthNum, 0).getDate()) : 1;
+      const totalAdUnitsPrev = Math.round(Array.from(allAsinsPrev).reduce((s, asin) =>
+        s + Math.min((adUnitsByAsinPrev[asin] || 0) * prevAdFrac, amzPrevUnitsByAsin[asin] || 0)
+          + Math.min((wmtAdUnitsByAsinPrev[asin] || 0) * prevAdFrac, wmtPrevUnitsByAsin[asin] || 0), 0));
+      // CHANGED 2026-10-27 per Jaclyn -- Organic Units = total net units −
+      // ad units, where Amazon's ad units are the Advertising Cache total
+      // (SP + SB + SD, US + CA) and Walmart's are its ad orders total. The
+      // per-ASIN capped figures above (totalAdUnitsCurr/Prev) can't include
+      // Sponsored Brands, so they're kept only for the console check and
+      // the per-product table. Comparison side: last month's ad units
+      // pro-rated to the same day-fraction under MTD (same "(Est.)" method).
+      const blendedAdUnitsCurr = amzAdCur.units + walmartAdUnitsThisMonth;
+      const blendedAdUnitsPrev = Math.round((amzAdPrevFull.units + wmtAdUnitsPrevTotal) * adPrevFrac);
+      console.log('[HighOnLove][overview][ads] organic units — ad units used:', blendedAdUnitsCurr, '(per-ASIN SP+SD capped was', totalAdUnitsCurr + ')');
+      const organicUnits = Math.max(0, mtd.units - blendedAdUnitsCurr);
+      const organicUnitsPrev = Math.max(0, prev.units - blendedAdUnitsPrev);
+      setKpi('ov-kpi-organic-orders', organicUnits.toLocaleString(), pctChange(organicUnits, organicUnitsPrev), ovMomSuffix);
 
-      function momBadge(curr, prevVal) {
-        if (!prevVal) return '';
-        const p = Math.round(((curr - prevVal) / prevVal) * 100);
-        if (p > 0) return `<span class="tp-mom-up">▲ ${p}%</span>`;
-        if (p < 0) return `<span class="tp-mom-dn">▼ ${Math.abs(p)}%</span>`;
-        return `<span class="tp-mom-flat">—</span>`;
-      }
-      function unitCell(curr, prevVal) {
-        if (!curr) return '<span class="tp-dash">—</span>';
-        return `<span class="tp-units">${curr.toLocaleString()}</span>${momBadge(curr, prevVal)}`;
-      }
+      // ── Top Selling Products (RESTYLED 2026-11-10 per Jaclyn) ──────────
+      // Layout matches the "Sales by Product" table: Units with MOM% / YOY%,
+      // then Sessions and Conversion Rate (each with MOM / YOY) on the right.
+      //   Units  = Amazon (US + CA) + Walmart, net of returns (same figures
+      //            as before). MOM compares the same days of last month.
+      //            YOY compares the same days last year using gross units on
+      //            both sides, because returns history only starts Jun 2026
+      //            (Amazon last year = Orders_HISTORICAL; Walmart started
+      //            selling Dec 2025, so its YOY reads "—" until then).
+      //   Sessions / Conv Rate = Amazon US, from the Daily Business Report
+      //            (DATE, ASIN, SESSIONS, UNITS_ORDERED). Conversion is that
+      //            report's units ÷ sessions (Amazon's unit session %). Amazon
+      //            reports with a 24–48h delay, so the session window ends on
+      //            the newest reported day, and the MOM / YOY windows are cut
+      //            to the same number of days (pace-adjusted).
+      //   Conv pill: green when the product converts at or above the brand's
+      //            overall rate for the same window, red when below.
+      const tpShiftYear = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const yy = y + n; const last = new Date(yy, m, 0).getDate(); return `${yy}-${String(m).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`; };
+      const tpAddDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+      const tpDaysIncl = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000) + 1;
+      const lyStartStr = tpShiftYear(mtdStartStr, -1), lyEndStr = tpShiftYear(mtdEndStr, -1);
 
-      // Conversion Rate — added 2026-09-17 per Jaclyn: real Sessions vs.
-      // real purchase behavior, deliberately NOT netted against returns/
-      // cancellations (that's a different question — "did this order
-      // eventually stick" — from "did a visitor decide to buy"), and
-      // deliberately excluding Vine (free/discounted review units aren't
-      // organic purchase-intent). Uses UNITS_ORDERED (raw) minus
-      // VINE_UNITS_DEDUCTED specifically — NOT UNITS_ORDERED_CLEAN, which
-      // also strips out cancelled units and would silently answer the
-      // wrong question. New fetch — SHEET_BUSINESS_REPORT isn't already
-      // in scope anywhere on this page. Local consts declared right here,
-      // not reused from elsewhere in the file, per the same cross-scope
-      // lesson as the Ad Spend by Type card above.
-      const bizByAsin = {};
-      let ovConvUnitsExVine = 0, ovConvSessions = 0;
+      let tpHistRows = [], tpBrRows = [];
       try {
-        const BIZ_REPORT_SHEET_ID = window.SHEET_CFG.SHEET_BUSINESS_REPORT.fileId;
-        const BIZ_REPORT_GID = window.SHEET_CFG.SHEET_BUSINESS_REPORT.gid;
-        const bizCsv = await fetch(ovCsvUrl(BIZ_REPORT_SHEET_ID, BIZ_REPORT_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
-        if (isCsv(bizCsv)) {
-          parseCsv(bizCsv).forEach(r => {
-            if (parseInt(r.YEAR, 10) !== refYear || parseInt(r.MONTH, 10) !== refMonth) return;
-            const asin = (r.ASIN || '').trim();
-            if (!asin) return;
-            const sessions = parseInt(r.SESSIONS, 10) || 0;
-            const unitsExVine = Math.max(0, (parseInt(r.UNITS_ORDERED, 10) || 0) - (parseInt(r.VINE_UNITS_DEDUCTED, 10) || 0));
-            bizByAsin[asin] = { sessions, unitsExVine };
-            ovConvSessions += sessions;
-            ovConvUnitsExVine += unitsExVine;
-          });
-        }
-      } catch (err) {
-        console.warn('[HighOnLove][overview][ConvRate] failed:', err.message);
-      }
-      setKpiPlain('ov-kpi-conv-rate', ovConvSessions > 0 ? (ovConvUnitsExVine / ovConvSessions * 100).toFixed(1) + '%' : '—', 'Units (ex-Vine) ÷ Sessions, this month');
+        const DAILY_BR_FILE = '1QLjUvYg-JR6jQmdFlykypkNarqsZvTCOgA3bFagDlVg', DAILY_BR_GID = '1012999791'; // "Newderm - Daily Business Reports" → high-on-love tab
+        const [histCsvTp, brCsvTp] = await Promise.all([
+          ovFetchText(window.SHEET_CFG.SHEET_ORDERS_HISTORICAL.fileId, window.SHEET_CFG.SHEET_ORDERS_HISTORICAL.gid),
+          ovFetchText(DAILY_BR_FILE, DAILY_BR_GID),
+        ]);
+        tpHistRows = isCsv(histCsvTp) ? parseCsv(histCsvTp).filter(isEvolisRow) : [];
+        // HOL historical orders keep multi-product orders on ONE row with a
+        // comma-separated asin/skus list — split to one row per ASIN (1 unit
+        // each) so YOY units land on the right products.
+        tpHistRows = tpHistRows.flatMap(r => {
+          const asins = String(r.asin || '').split(',').map(s => s.trim()).filter(Boolean);
+          if (asins.length < 2) return [r];
+          const skus = String(r.skus || r.sku || '').split(',').map(s => s.trim());
+          return asins.map((a, i) => Object.assign({}, r, { asin: a, sku: skus[i] || '', unit_count: '1' }));
+        });
+        tpBrRows = isCsv(brCsvTp) ? parseCsv(brCsvTp) : [];
+      } catch (e) { console.warn('[HighOnLove][overview][top-products] history / business report fetch failed:', e.message); }
 
+      // Units: last year, same days (gross). Amazon from Orders_HISTORICAL,
+      // Walmart from its own orders sheet (same rows as above).
+      const amzLyUnitsByAsin = unitsByAsin(aggregateRange(tpHistRows, lyStartStr, lyEndStr, isValidAmazonRow).filteredRows, skuToAsinMap);
+      const wmtLyUnitsByAsin = unitsByAsin(aggregateRange(wmtRows, lyStartStr, lyEndStr, isValidWalmartRow).filteredRows, skuToAsinMap);
+      const amzGrossByAsin = unitsByAsin(amzMtd.filteredRows, skuToAsinMap);
+      const wmtGrossByAsin = unitsByAsin(wmtMtd.filteredRows, skuToAsinMap);
+      const histHasLy = tpHistRows.some(r => { const d = normalizeDate(r.date); return d && d <= lyEndStr; });
+      const wmtFirstDate = wmtRows.reduce((min, r) => { const d = normalizeDate(r.date); return d && (!min || d < min) ? d : min; }, '');
+      const wmtHasLy = !!wmtFirstDate && wmtFirstDate <= lyEndStr;
+
+      // Sessions windows (pace-adjusted to the newest reported day).
+      const brByDate = {};
+      let brLatest = '';
+      tpBrRows.forEach(r => {
+        const d = normalizeDate(r.DATE || r.date), asin = (r.ASIN || r.asin || '').trim().toUpperCase();
+        if (!d || !asin) return;
+        const o = ((brByDate[d] = brByDate[d] || {})[asin] = brByDate[d][asin] || { s: 0, u: 0 });
+        o.s += parseFloat(String(r.SESSIONS || r.sessions || '0').replace(/[^0-9.-]/g, '')) || 0;
+        o.u += parseFloat(String(r.UNITS_ORDERED || r.units_ordered || '0').replace(/[^0-9.-]/g, '')) || 0;
+        if (d > brLatest) brLatest = d;
+      });
+      const brDates = Object.keys(brByDate);
+      const sessCurEnd = brLatest && brLatest < mtdEndStr ? brLatest : mtdEndStr;
+      const sessDays = sessCurEnd >= mtdStartStr ? tpDaysIncl(mtdStartStr, sessCurEnd) : 0;
+      const truncated = sessCurEnd < mtdEndStr;
+      const sessPrevEnd = truncated ? tpAddDays(prevStartStr, sessDays - 1) : prevEndStr;
+      const sessLyEnd = tpShiftYear(sessCurEnd, -1);
+      function brWindow(start, end) {
+        const by = {}; let s = 0, u = 0, days = 0;
+        brDates.forEach(d => {
+          if (d < start || d > end) return;
+          days++;
+          Object.entries(brByDate[d]).forEach(([a, o]) => { const e = (by[a] = by[a] || { s: 0, u: 0 }); e.s += o.s; e.u += o.u; s += o.s; u += o.u; });
+        });
+        return { by, s, u, days, expected: tpDaysIncl(start, end) };
+      }
+      const brCur  = sessDays > 0 ? brWindow(mtdStartStr, sessCurEnd) : { by: {}, s: 0, u: 0, days: 0, expected: 0 };
+      const brPrev = sessDays > 0 ? brWindow(prevStartStr, sessPrevEnd) : { by: {}, s: 0, u: 0, days: 0, expected: 0 };
+      const brLy   = sessDays > 0 ? brWindow(lyStartStr, sessLyEnd) : { by: {}, s: 0, u: 0, days: 0, expected: 0 };
+      // A comparison window only counts if the report covers every day of it.
+      const prevComplete = brPrev.days > 0 && brPrev.days === brPrev.expected;
+      const lyComplete = brLy.days > 0 && brLy.days === brLy.expected;
+      const brandConv = brCur.s > 0 ? brCur.u / brCur.s * 100 : null;
+
+      const pctOf = (cur, base) => (base == null || !base || cur == null) ? null : Math.round((cur - base) / base * 100);
+      const chg = p => p == null ? '<span class="ovtp-flat">—</span>'
+        : p > 0 ? `<span class="ovtp-up">▲+${p}%</span>` : p < 0 ? `<span class="ovtp-dn">▼${p}%</span>` : '<span class="ovtp-flat">0%</span>';
+      const fmtN = v => Math.round(v).toLocaleString();
+
+      // Amazon Canada listings have their own ASINs (same product names as
+      // US), so they're labelled "(CA)"; Amazon US Business Report sessions
+      // don't cover them.
+      const caAsins = new Set(amzRows.filter(r => r._territory === 'CA').map(r => (r.asin || '').trim().toUpperCase()).filter(Boolean));
       const productRows = Array.from(allAsins).map(asin => {
-        // Website removed from this sum 2026-08-25 per Jaclyn — Amazon +
-        // Walmart only, same scope as every other blended metric on this
-        // page (webUnitsByAsin/webPrevUnitsByAsin are already effectively
-        // 0 for Just Bjorn since there's no Website channel, but dropping
-        // the terms entirely matches every other fix in this pass rather
-        // than relying on them evaluating to zero).
         const a = amzUnitsByAsin[asin] || 0, m = wmtUnitsByAsin[asin] || 0;
         const aPrev = amzPrevUnitsByAsin[asin] || 0, mPrev = wmtPrevUnitsByAsin[asin] || 0;
-        const total = a + m, totalPrev = aPrev + mPrev;
-        // Ad units = Amazon Ads (capped at Amazon's own net units) +
-        // Walmart Ads (capped at Walmart's own net units, added
-        // 2026-08-06 per Jaclyn).
-        const adUnits = Math.min(adUnitsByAsin[asin] || 0, a) + Math.min(wmtAdUnitsByAsin[asin] || 0, m);
-        const orgUnits = total - adUnits;
-        const biz = bizByAsin[asin];
-        const convPct = (biz && biz.sessions > 0) ? (biz.unitsExVine / biz.sessions * 100) : null;
-        return { asin, sku: asinToSkuMap[asin] || '—', name: asinNameMap[asin] || asin, amazon: a, amazonPrev: aPrev, walmart: m, walmartPrev: mPrev, total, totalPrev, adUnits, orgUnits, convPct };
+        const aGross = amzGrossByAsin[asin] || 0, mGross = wmtGrossByAsin[asin] || 0;
+        const aLy = amzLyUnitsByAsin[asin] || 0, mLy = wmtLyUnitsByAsin[asin] || 0;
+        const sc = brCur.by[asin], sp = brPrev.by[asin], sl = brLy.by[asin];
+        const conv = o => (o && o.s > 0) ? o.u / o.s * 100 : null;
+        return {
+          asin, name: (asinNameMap[asin] || asin) + (caAsins.has(asin) ? ' (CA)' : ''),
+          amazon: a, walmart: m, total: a + m,
+          momTotal: pctOf(a + m, aPrev + mPrev), momAmz: pctOf(a, aPrev), momWmt: pctOf(m, mPrev),
+          yoyTotal: histHasLy ? pctOf(aGross + mGross, aLy + mLy) : null,
+          yoyAmz: histHasLy ? pctOf(aGross, aLy) : null,
+          yoyWmt: wmtHasLy ? pctOf(mGross, mLy) : null,
+          sessions: sc ? sc.s : null,
+          sessMom: prevComplete && sc && sp ? pctOf(sc.s, sp.s) : null,
+          sessYoy: lyComplete && sc && sl ? pctOf(sc.s, sl.s) : null,
+          conv: conv(sc),
+          convMom: prevComplete ? pctOf(conv(sc), conv(sp)) : null,
+          convYoy: lyComplete ? pctOf(conv(sc), conv(sl)) : null,
+        };
       }).sort((x, y) => y.total - x.total).slice(0, 15);
+
+      const noteEl = document.getElementById('ov-topproducts-note');
+      if (noteEl) {
+        const md = iso => { const [y, mo, d] = iso.split('-').map(Number); return `${monthNames[mo - 1]} ${d}`; };
+        noteEl.textContent = 'MOM% and YOY% compare the same days of last month / last year (YOY on gross units).'
+          + (sessDays > 0 ? ` Sessions & conversion: Amazon US, ${md(mtdStartStr)}–${md(sessCurEnd)}${truncated ? ' (Amazon reports with a 24–48 hour delay; comparisons use the same number of days)' : ''}.` : ' Sessions & conversion: no Business Report data for this period yet.');
+      }
 
       const tbody = document.getElementById('ov-products-tbody');
       if (tbody) {
         if (!productRows.length) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">No sales yet this month.</td></tr>';
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">No sales ${cfg.isPartial ? 'yet this month' : 'this period'}.</td></tr>`;
         } else {
-          tbody.innerHTML = productRows.map((r, i) => `
-            <tr>
-              <td style="padding:7px 10px;">${i + 1}.</td>
-              <td style="padding:7px 10px;font-family:monospace;font-size:11px;">${r.sku}</td>
-              <td style="padding:7px 10px;">${r.name}</td>
-              <td style="padding:7px 10px;"><div class="tp-cell">${unitCell(r.amazon, r.amazonPrev)}</div></td>
-              <td style="padding:7px 10px;"><div class="tp-cell">${unitCell(r.total, r.totalPrev)}</div></td>
-              <td style="padding:7px 10px;">${r.adUnits > 0 ? `<span class="tp-units">${r.adUnits.toLocaleString()}</span>` : '<span class="tp-dash">—</span>'}</td>
-              <td style="padding:7px 10px;">${r.orgUnits > 0 ? `<span class="tp-units">${r.orgUnits.toLocaleString()}</span>` : '<span class="tp-dash">—</span>'}</td>
-              <td style="padding:7px 10px;">${r.convPct != null ? `<span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;${r.convPct >= 15 ? 'color:#1db88a;background:rgba(36,233,163,.12);' : 'color:var(--danger);background:rgba(219,55,45,.1);'}">${r.convPct.toFixed(2)}%</span>` : '<span class="tp-dash">—</span>'}</td>
-            </tr>`).join('');
+          const chanSub = (amz, wmt) => `<div class="ovtp-sub"><b>AMZ</b> ${amz} &nbsp;<b>WMT</b> ${wmt}</div>`;
+          tbody.innerHTML = productRows.map((r, i) => {
+            const pill = r.conv == null ? '<span class="ovtp-pill none">—</span>'
+              : `<span class="ovtp-pill ${brandConv != null && r.conv >= brandConv ? 'good' : 'bad'}">${r.conv.toFixed(2)}%</span>`;
+            return `<tr>
+              <td>${i + 1}</td>
+              <td class="ovtp-name">${r.name}</td>
+              <td><div class="ovtp-big">${fmtN(r.total)}</div>${chanSub(r.amazon ? fmtN(r.amazon) : '—', r.walmart ? fmtN(r.walmart) : '—')}</td>
+              <td>${chg(r.momTotal)}${chanSub(chg(r.momAmz), chg(r.momWmt))}</td>
+              <td>${chg(r.yoyTotal)}${chanSub(chg(r.yoyAmz), chg(r.yoyWmt))}</td>
+              <td class="ovtp-div"><div class="ovtp-big">${r.sessions == null ? '—' : fmtN(r.sessions)}</div><div class="ovtp-sub"><b>MOM</b> ${chg(r.sessMom)} &nbsp;<b>YOY</b> ${chg(r.sessYoy)}</div></td>
+              <td>${pill}<div class="ovtp-sub"><b>MOM</b> ${chg(r.convMom)} &nbsp;<b>YOY</b> ${chg(r.convYoy)}</div></td>
+            </tr>`;
+          }).join('');
         }
       }
+      console.log('[HighOnLove][overview][top-products] sessions window', mtdStartStr, '→', sessCurEnd, '| prev →', sessPrevEnd, prevComplete ? '(complete)' : '(incomplete)', '| LY →', sessLyEnd, lyComplete ? '(complete)' : '(incomplete)', '| brand conv', brandConv && brandConv.toFixed(2) + '%', '| hist LY rows?', histHasLy, '| walmart LY?', wmtHasLy);
 
       // -- Donut: revenue share by channel (real MTD revenue, net of returns) --
       // Switched to the net figures 2026-08-03 — using gross here while the
       // hero KPI above uses net would make the donut's total silently not
       // match the hero number, which is worse than either being wrong alone.
-      // Website removed from this donut 2026-08-25 per Jaclyn — Amazon +
-      // Walmart only, same scope as every other blended metric on this page.
+      // FIXED 2026-09-14 per Jaclyn -- "Last Month toggle not changing the
+      // Goal Tracker card." Root cause: this chart was the only one on
+      // this page created without a destroy-before-recreate guard. On the
+      // FIRST call (initial page load) the canvas is empty, so `new
+      // Chart(...)` succeeds. On every call after that (any period
+      // toggle, either direction), the chart from the previous call is
+      // still attached to this same canvas -- Chart.js throws "Canvas is
+      // already in use" here, which is an UNCAUGHT exception inside this
+      // function's outer try block. That aborts everything from this
+      // point through the end of initOverviewLive for that call --
+      // Ad Spend/ACOS, Channel Breakdown, Ad Sales/Organic Sales KPIs,
+      // the Goal Tracker, Ad Spend by Type, and the Trend chart below --
+      // while only logging to console.error (no visible error), which is
+      // exactly why the page looked "frozen" on toggle instead of erroring
+      // outright. Same destroy-before-recreate pattern already used
+      // everywhere else in this file (e.g. window._impressChart,
+      // window._ppcAdTypeChart) fixes it here too.
+      if (window._ovDonutChart) { window._ovDonutChart.destroy(); window._ovDonutChart = null; }
       const donutTotal = amzMtdNetRevenue + wmtMtdNetRevenue;
       if (donutTotal > 0) {
-        // FIXED 2026-09-04 — the MTD/Last Month toggle allows this whole
-        // function to run more than once per page load now, which it
-        // never could before; that exposed this latent bug, where a
-        // second run tried to create a new Chart.js instance on a canvas
-        // that already had one attached, throwing "Canvas is already in
-        // use" and silently halting the rest of the function (nothing
-        // after this point — trend chart, channel breakdown — ever ran).
-        // Destroy any existing instance on this canvas first.
-        if (window._ovDonutChart) window._ovDonutChart.destroy();
         window._ovDonutChart = new Chart(document.getElementById('chart-ov-donut'), {
           type: 'doughnut',
           data: {
-            labels: ['Amazon'],
-            datasets: [{ data: [amzMtdNetRevenue], backgroundColor: ['#001f60'], borderWidth: 0 }]
+            labels: ['Amazon', 'Walmart'],
+            datasets: [{ data: [amzMtdNetRevenue, wmtMtdNetRevenue], backgroundColor: ['#001f60', '#6b7ba2'], borderWidth: 0 }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 10, font: { size: 12 } } } } }
         });
@@ -27077,226 +27598,17 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // all: webAdsMtd/webAdsPrevMtd (computed above) are already true,
       // day-aligned MTD and prior-MTD sums. They're added directly to
       // Amazon's prorated figures for one blended Ad Spend / ACOS number.
-      let proratedSpend = 0, proratedSales = 0, proratedSpendPrev = 0, proratedSalesPrev = 0;
-      if (isCsv(adOrdersCsv)) {
-        const adRows = parseCsv(adOrdersCsv);
-        let lm = refMonth - 1, ly = refYear; // FIXED 2026-08-28 for MTD/Last Month toggle — was always today's month
-        lm -= 1; if (lm === 0) { lm = 12; ly--; }
-        let lm2 = lm - 1, ly2 = ly;
-        if (lm2 === 0) { lm2 = 12; ly2--; }
-
-        const lastMonthAdRows = adRows.filter(r => parseInt(r.year, 10) === ly && parseInt(r.month, 10) === lm);
-        const twoMonthsAgoAdRows = adRows.filter(r => parseInt(r.year, 10) === ly2 && parseInt(r.month, 10) === lm2);
-
-        const lastMonthSpend = lastMonthAdRows.reduce((s, r) => s + parseAmt(r.spend), 0);
-        const lastMonthSales = lastMonthAdRows.reduce((s, r) => s + parseAmt(r.sales), 0);
-        const twoMonthsAgoSpend = twoMonthsAgoAdRows.reduce((s, r) => s + parseAmt(r.spend), 0);
-        const twoMonthsAgoSales = twoMonthsAgoAdRows.reduce((s, r) => s + parseAmt(r.sales), 0);
-
-        const daysInLastMonth = new Date(ly, lm, 0).getDate();
-        const daysInTwoMonthsAgo = new Date(ly2, lm2, 0).getDate();
-
-        proratedSpend = lastMonthSpend * (daysElapsed / daysInLastMonth);
-        proratedSales = lastMonthSales * (daysElapsed / daysInLastMonth);
-        proratedSpendPrev = twoMonthsAgoSpend * (daysElapsed / daysInTwoMonthsAgo);
-        proratedSalesPrev = twoMonthsAgoSales * (daysElapsed / daysInTwoMonthsAgo);
-      } else {
-        console.warn('[HighOnLove][overview] ad orders sheet did not return CSV — Ad Spend/ACOS will reflect Website only.');
-      }
-
-      // ── Goal Tracker render — see the helper functions and header
-      // comment above this function for the full port write-up.
-      try {
-        const gtWrap = document.getElementById('ov-goal-tracker');
-        if (gtWrap) {
-          const goalsCsv = await fetch(`https://docs.google.com/spreadsheets/d/${GOALS_SHEET_ID}/export?format=csv&gid=${GOALS_GID}&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
-          if (!isCsv(goalsCsv)) {
-            console.warn('[HighOnLove][overview][GoalTracker] goals sheet did not return CSV.');
-            gtWrap.innerHTML = '';
-          } else {
-            const rows2D = parseCsv2D(goalsCsv);
-            const goalRow = findGoalsRow(rows2D, refYear, refMonth);
-            if (!goalRow) {
-              // DIAGNOSTIC — added 2026-09-10: findGoalsRow's date parsing
-              // (new Date(raw)) isn't matching any row, meaning the guess
-              // at Google's CSV date-export format was wrong. Logging the
-              // actual raw column-A text from the last several non-empty
-              // rows so the real format can be seen directly instead of
-              // guessed again.
-              const rawColA = rows2D.map(r => r[0]).filter(v => v && v.trim());
-              console.warn(`[HighOnLove][overview][GoalTracker] no row found for ${refYear}-${refMonth} — check date format in column A. Last 10 raw column-A values seen: ${JSON.stringify(rawColA.slice(-10))}`);
-              gtWrap.innerHTML = '';
-            } else {
-              const totalGoal = parseGoalNum(goalRow[GOALS_COL.total]);
-              const organicGoal = parseGoalNum(goalRow[GOALS_COL.organic]);
-              const adsGoal = parseGoalNum(goalRow[GOALS_COL.ads]);
-
-              // Actual — pending-inclusive, netted against returns, same
-              // date range already resolved for the page's own toggle.
-              const goalsAmzAgg = aggregateRange(amzRows, mtdStartStr, mtdEndStr, goalsIsValidAmazonRow);
-              const totalActual = goalsAmzAgg.totalRevenue - amzReturnsMtd.totalAmt;
-
-              // Ads actual — MTD reuses the page's own established
-              // prorated estimate (Amazon ad data is monthly-bucketed,
-              // not daily — no true day-level MTD figure exists, same
-              // limitation as the Ad Spend/ACOS KPI card above). Last
-              // Full Month uses the real, final total directly, since
-              // the month is over and real data exists.
-              let adsActual;
-              if (periodKey === 'lastFull') {
-                const adRowsThisMonth = isCsv(adOrdersCsv)
-                  ? parseCsv(adOrdersCsv).filter(r => parseInt(r.year, 10) === refYear && parseInt(r.month, 10) === refMonth)
-                  : [];
-                adsActual = adRowsThisMonth.reduce((s, r) => s + parseAmt(r.sales), 0);
-              } else {
-                adsActual = proratedSales;
-              }
-              const organicActual = Math.max(0, totalActual - adsActual);
-
-              const daysInTargetMonth = new Date(refYear, refMonth, 0).getDate();
-              const projectionFactor = periodKey === 'lastFull' ? 1 : (daysInTargetMonth / Math.max(1, daysElapsed));
-
-              // Cancellation-rate-adjusted projection — ported 2026-09-17
-              // from MiGuard's dashboard. Multi-channel decision the
-              // porting spec explicitly calls out as needing a real,
-              // non-silent choice: this Goal Tracker card is Amazon-only
-              // already (the goals sheet itself has no Walmart columns
-              // at all — see the header comment on GOALS_COL above), so
-              // an Amazon-only cancel rate computed from amzRows (the
-              // same Amazon order rows already driving every other
-              // number in this card) is the consistent, natural choice
-              // here — not a default, a fit with what this card already is.
-              // Reuses amzRows already fetched above; no new data source.
-              let cancelRate = null;
-              if (periodKey !== 'lastFull') {
-                // Only matters for an in-progress month's projection — a
-                // completed month's actual is already final.
-                const orders = {};
-                amzRows.forEach(r => {
-                  const oid = r.order_id;
-                  if (!oid) return;
-                  // normalizeDate returns a "YYYY-MM-DD" STRING, not a
-                  // Date object — confirmed by reading its actual
-                  // implementation before using it, not assumed from its
-                  // variable name. Extracting year/month via substring
-                  // rather than calling Date methods on it.
-                  const d = normalizeDate(r.date);
-                  if (!d || d.length < 7) return;
-                  const y = parseInt(d.substring(0, 4), 10);
-                  const m = parseInt(d.substring(5, 7), 10);
-                  if (!orders[oid]) orders[oid] = { cancelled: false, isCurrentMonth: false, isVine: false };
-                  if ((r.status || '').trim().toLowerCase() === 'cancelled') orders[oid].cancelled = true;
-                  if (y === refYear && m === refMonth) orders[oid].isCurrentMonth = true;
-                  if ((r.promotion_ids || '').toLowerCase().includes('vine')) orders[oid].isVine = true;
-                });
-                let totalOrders = 0, cancelledOrders = 0;
-                Object.values(orders).forEach(o => {
-                  if (o.isVine || o.isCurrentMonth) return; // exclude Vine + the in-progress month itself
-                  totalOrders++;
-                  if (o.cancelled) cancelledOrders++;
-                });
-                // Pooled all-time rate, not a rolling window — per the
-                // spec, a real shift in cancellation behavior will show
-                // up increasingly diluted over time as more history
-                // accumulates. Flagged as a known, accepted tradeoff in
-                // the porting notes, not something to silently "fix"
-                // here without a real decision to scope it to a trailing
-                // window instead.
-                cancelRate = totalOrders > 0 ? (cancelledOrders / totalOrders) : null;
-              }
-
-              // RESTYLED 2026-10-05, ported from MiGuard's Goal Tracker:
-              // three equal 170px rings, white track, opaque tinted center
-              // (light green = on pace, light red = projecting to miss),
-              // % and status line in the status color. Math unchanged:
-              // fill + center number = actual ÷ goal; color = projection
-              // (MTD run rate, discounted by the cancel rate) or, for Last
-              // Month, whether the goal was hit.
-              const GT_GREEN = '#1db88a', GT_RED = '#db372d';
-              // Original (pre-2026-10-05) ring style — Organic Sales and Ad
-              // Sales stay on this per Jaclyn; only Total Sales gets the new
-              // MiGuard style (gtRing below with hero=true).
-              const gtRingClassic = (actual, goal, label) => {
-                const hasGoal = goal != null && goal > 0;
-                const actualPct = hasGoal ? Math.round((actual / goal) * 100) : 0;
-                const rawProjected = actual * projectionFactor;
-                const projected = (periodKey !== 'lastFull' && cancelRate != null) ? rawProjected * (1 - cancelRate) : rawProjected;
-                const projectedPct = hasGoal ? Math.round((projected / goal) * 100) : 0;
-                const color = !hasGoal ? 'var(--muted)' : (projectedPct >= 100 ? 'var(--green)' : 'var(--danger)');
-                const resultLine = !hasGoal
-                  ? 'No goal set'
-                  : periodKey === 'lastFull'
-                    ? (actualPct >= 100 ? 'Hit goal' : 'Missed goal')
-                    : `Projecting $${Math.round(projected).toLocaleString()}`;
-                const cancelNote = (hasGoal && periodKey !== 'lastFull')
-                  ? (cancelRate != null
-                      ? `<div style="font-size:10px;color:var(--muted);margin-top:2px;">adj. for ${Math.round(cancelRate * 100)}% avg. cancel rate</div>`
-                      : `<div style="font-size:10px;color:var(--muted);margin-top:2px;">no cancel-rate history yet</div>`)
-                  : '';
-                return `<div style="text-align:center;">
-                  <div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px;">${label}</div>
-                  <div style="position:relative;display:inline-block;">
-                    ${buildGaugeSvg(actualPct, color, null, null, null, null, 'butt')}
-                    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:700;color:var(--navy);">${actualPct}%</div>
-                  </div>
-                  <div style="font-size:14px;font-weight:700;color:var(--navy);margin-top:8px;">${resultLine}</div>
-                  ${cancelNote}
-                  <div style="font-size:14px;font-weight:700;color:var(--navy);">Goal ${hasGoal ? '$' + Math.round(goal).toLocaleString() : '—'}</div>
-                </div>`;
-              };
-
-              const gtRing = (actual, goal, label) => {
-                const size = 170, stroke = 16;
-                const fmtD = n => '$' + Math.round(n).toLocaleString();
-                const head = `<div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:10px;">${label}</div>`;
-                if (goal == null || !(goal > 0) || actual == null) {
-                  return `<div style="text-align:center;flex:0 0 auto;min-width:220px;">${head}
-                    <div style="position:relative;width:${size}px;height:${size}px;margin:0 auto;">
-                      ${buildGaugeSvg(0, '#ffffff', '#ffffff', size, stroke, 'rgba(255,255,255,.55)')}
-                      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);font-weight:600;">${(goal == null || !(goal > 0)) ? 'No goal set' : 'Not available yet'}</div>
-                    </div>
-                    <div style="font-size:15px;color:var(--navy);margin-top:12px;">Goal <strong>${(goal == null || !(goal > 0)) ? '—' : fmtD(goal)}</strong></div>
-                  </div>`;
-                }
-                const actualPct = Math.round((actual / goal) * 100);
-                const rawProjected = actual * projectionFactor;
-                const projected = (periodKey !== 'lastFull' && cancelRate != null) ? rawProjected * (1 - cancelRate) : rawProjected;
-                const onPace = periodKey === 'lastFull' ? actualPct >= 100 : projected >= goal;
-                const color = onPace ? GT_GREEN : GT_RED;
-                const fill = onPace ? '#c4f6e4' : '#f4c3c0'; // opaque tints, read clearly against sand
-                const statusText = periodKey === 'lastFull' ? (onPace ? 'Hit goal' : 'Missed goal') : `Projecting ${fmtD(projected)}`;
-                const cancelNote = periodKey !== 'lastFull'
-                  ? `<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">${cancelRate != null ? `adj. ${Math.round(cancelRate * 100)}% cancel rate` : 'no cancel-rate history yet'}</div>`
-                  : '';
-                return `<div style="text-align:center;flex:0 0 auto;min-width:220px;">${head}
-                  <div style="position:relative;width:${size}px;height:${size}px;margin:0 auto;">
-                    ${buildGaugeSvg(actualPct, color, '#ffffff', size, stroke, fill)}
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;color:${color};">${actualPct}%</div>
-                  </div>
-                  <div style="font-size:15px;font-weight:600;color:${color};margin-top:12px;">${statusText}</div>
-                  <div style="font-size:15px;color:var(--navy);margin-top:2px;">Goal <strong>${fmtD(goal)}</strong></div>
-                  ${cancelNote}
-                </div>`;
-              };
-
-              gtWrap.innerHTML = `
-                <div class="org-section-title" style="margin-bottom:10px;font-size:22px;font-weight:700;">Goal Tracker</div>
-                <div class="card" style="background:var(--sand);border-top:3px solid var(--navy);margin-bottom:22px;">
-                  <div class="card-title" style="margin-bottom:14px;font-size:19px;font-weight:700;">Amazon</div>
-                  <div style="display:flex;align-items:flex-start;justify-content:space-around;flex-wrap:wrap;gap:24px;width:100%;">
-                    ${gtRing(totalActual, totalGoal, 'Total Sales')}
-                    ${gtRingClassic(organicActual, organicGoal, 'Organic Sales')}
-                    ${gtRingClassic(adsActual, adsGoal, 'Ads Sales')}
-                  </div>
-                </div>`;
-            }
-          }
-        }
-      } catch (err) {
-        console.warn('[HighOnLove][overview][GoalTracker] failed:', err.message);
-        const gtWrap2 = document.getElementById('ov-goal-tracker');
-        if (gtWrap2) gtWrap2.innerHTML = '';
-      }
+      // REPLACED 2026-10-27 per Jaclyn -- Amazon ad spend/sales now come from
+      // the Advertising Cache (amzAdCur / amzAdPrevFull, see "Ad totals"
+      // above): SP + SB + SD, US + CA (CAD → USD). Current side = this
+      // month's row as-is (month so far under MTD); comparison side = last
+      // month's total, pro-rated to the same day-fraction under MTD. The
+      // "prorated*" names are kept so every downstream reference (Channel
+      // Breakdown, ACOS, Ad/Organic Sales) is unchanged.
+      const proratedSpend = amzAdCur.spend;
+      const proratedSales = amzAdCur.sales;
+      const proratedSpendPrev = amzAdPrevFull.spend * adPrevFrac;
+      const proratedSalesPrev = amzAdPrevFull.sales * adPrevFrac;
 
       // Walmart — added 2026-08-06 per Jaclyn. Reads SHEET_WALMART_ADVERTISING
       // directly (evolis tab), which is ALREADY pre-aggregated at
@@ -27311,160 +27623,392 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // fresh.
       let walmartSpendThisMonth = 0, walmartSalesThisMonth = 0, walmartSpendLastMonth = 0, walmartSalesLastMonth = 0;
       try {
-        const walmartAdvCsv = await fetch(sheetCsvUrl(WALMART_ADVERTISING_SHEET_ID, WALMART_ADVERTISING_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
+        const walmartAdvCsv = await ovFetchText(WALMART_ADVERTISING_SHEET_ID, WALMART_ADVERTISING_GID);
         if (isCsv(walmartAdvCsv)) {
           const wmtAdvRows = parseCsv(walmartAdvCsv);
           const wmtThisMonth = wmtAdvRows.find(r => parseInt(r.year, 10) === refYear && parseInt(r.month, 10) === refMonth);
           const wmtLastMonth = wmtAdvRows.find(r => parseInt(r.year, 10) === lastMonthYear && parseInt(r.month, 10) === lastMonthNum);
           if (wmtThisMonth) { walmartSpendThisMonth = parseAmt(wmtThisMonth.spend); walmartSalesThisMonth = parseAmt(wmtThisMonth.sales); }
           if (wmtLastMonth) { walmartSpendLastMonth = parseAmt(wmtLastMonth.spend); walmartSalesLastMonth = parseAmt(wmtLastMonth.sales); }
+          // FIXED 2026-10-05 -- under MTD the comparison window is only the
+          // same first N days of last month, but this was last month's FULL
+          // total. Scale it to the same day-fraction (estimate), matching
+          // the Amazon side above.
+          if (cfg.isPartial && wmtLastMonth) {
+            const wFrac = Math.min(1, daysElapsed / new Date(lastMonthYear, lastMonthNum, 0).getDate());
+            walmartSpendLastMonth *= wFrac; walmartSalesLastMonth *= wFrac;
+          }
           console.log('[HighOnLove][overview] Walmart ad spend added — this month:', walmartSpendThisMonth, 'last month:', walmartSpendLastMonth);
         }
       } catch (e) { console.warn('[HighOnLove][overview] Walmart Advertising Cache lookup failed:', e.message); }
 
-      const blendedSpend = proratedSpend + walmartSpendThisMonth; // Website removed 2026-08-25 per Jaclyn — Ad Spend/ACOS are Amazon + Walmart only
+      // ADDED 2026-08-25 per Jaclyn -- Channel Breakdown table, full width,
+      // placed above the Revenue by Channel donut / Monthly Revenue Trend
+      // cards. Amazon + Walmart only. Moved to this point in the function
+      // (rather than right after the KPI cards above) specifically so Ad
+      // Spend/Ad Sales are available -- Amazon's is the same prorated
+      // MTD estimate the Ad Spend/ACOS KPI cards use (proratedSpend/
+      // proratedSales; see the file-level comment on that estimate for
+      // why it's not a true day-level figure), Walmart's is the actual
+      // ad summary row for the current month (walmartSpendThisMonth/
+      // walmartSalesThisMonth, just fetched above).
+      (function renderOvChannelBreakdown() {
+        const tbody = document.getElementById('ov-channel-breakdown-tbody');
+        if (!tbody) return;
+        const rows = [
+          { label: 'Amazon',  adSpend: proratedSpend,          adSales: proratedSales,          units: amzMtdNetUnits, orders: amzMtd.totalOrders, revenue: amzMtdNetRevenue },
+          { label: 'Walmart', adSpend: walmartSpendThisMonth,  adSales: walmartSalesThisMonth,  units: wmtMtdNetUnits, orders: wmtMtd.totalOrders, revenue: wmtMtdNetRevenue },
+        ];
+        tbody.innerHTML = rows.map(r => {
+          const rowAov = r.orders > 0 ? r.revenue / r.orders : 0;
+          const money = v => '$' + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          return `<tr>
+            <td>${r.label}</td>
+            <td>${money(r.adSpend)}</td>
+            <td>${money(r.adSales)}</td>
+            <td>${r.units.toLocaleString()}</td>
+            <td>${r.orders.toLocaleString()}</td>
+            <td>${money(r.revenue)}</td>
+            <td>${money(rowAov)}</td>
+          </tr>`;
+        }).join('');
+      })();
+
+      const blendedSpend = proratedSpend + walmartSpendThisMonth;
       const blendedSpendPrev = proratedSpendPrev + walmartSpendLastMonth;
       const blendedSales = proratedSales + walmartSalesThisMonth;
       const blendedSalesPrev = proratedSalesPrev + walmartSalesLastMonth;
       const acos = blendedSales > 0 ? (blendedSpend / blendedSales) * 100 : 0;
       const acosPrev = blendedSalesPrev > 0 ? (blendedSpendPrev / blendedSalesPrev) * 100 : 0;
 
-      setKpi('ov-kpi-adspend', '$' + blendedSpend.toLocaleString(undefined, { maximumFractionDigits: 0 }), pctChange(blendedSpend, blendedSpendPrev), momSuffixEst);
-      setKpi('ov-kpi-acos', acos.toFixed(1) + '%', pctChange(Math.round(acos * 10), Math.round(acosPrev * 10)), momSuffixEst, true);
+      setKpi('ov-kpi-adspend', '$' + blendedSpend.toLocaleString(undefined, { maximumFractionDigits: 0 }), pctChange(blendedSpend, blendedSpendPrev), ovMomSuffix);
+      setKpi('ov-kpi-acos', acos.toFixed(1) + '%', pctChange(Math.round(acos * 10), Math.round(acosPrev * 10)), ovMomSuffix, true);
 
-      // MTD Ad Sales / MTD Organic Sales — added 2026-08-25, replicated
-      // from Skinuva. Ad Sales reuses the same blendedSales figure the
-      // Ad Spend/ACOS calc above already produces (Amazon prorated ad
-      // sales + Walmart ad sales, Amazon + Walmart only). Organic Sales =
-      // Total Sales (mtd.revenue, computed earlier) minus Ad Sales,
-      // floored at 0 — same pattern as the existing Organic Units KPI.
+      // ADDED 2026-08-25 per Jaclyn -- MTD Ad Sales (the same blended
+      // ad-attributed sales figure ACOS above is already built from) and
+      // MTD Organic Sales (Total Sales -- mtd.revenue, computed near the
+      // top of this function -- minus Ad Sales, floored at 0, same
+      // pattern as the existing Organic Units card).
       const organicSales = Math.max(0, mtd.revenue - blendedSales);
       const organicSalesPrev = Math.max(0, prev.revenue - blendedSalesPrev);
-      setKpi('ov-kpi-ad-sales', '$' + blendedSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pctChange(blendedSales, blendedSalesPrev), momSuffixEst);
-      setKpi('ov-kpi-organic-sales', '$' + organicSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pctChange(organicSales, organicSalesPrev), momSuffixEst);
+      setKpi('ov-kpi-ad-sales', '$' + blendedSales.toLocaleString(undefined, { maximumFractionDigits: 0 }), pctChange(blendedSales, blendedSalesPrev), ovMomSuffix);
+      setKpi('ov-kpi-organic-sales', '$' + organicSales.toLocaleString(undefined, { maximumFractionDigits: 0 }), pctChange(organicSales, organicSalesPrev), ovMomSuffix);
 
-      // Channel Breakdown table — added 2026-08-25, replicated from
-      // Skinuva. Amazon + Walmart rows only, built entirely from figures
-      // already computed above for the KPI cards (no new data fetch):
-      // Amazon's prorated MTD ad spend/sales estimate (proratedSpend/
-      // proratedSales) and Walmart's real ad-summary-row spend/sales
-      // (walmartSpendThisMonth/walmartSalesThisMonth), plus each
-      // channel's own net units/orders/revenue from the Top Selling
-      // Products / mtd computations above.
-      (function renderChannelBreakdown() {
-        const tbody = document.getElementById('ov-channel-breakdown-tbody');
-        if (!tbody) return;
-        const amzUnits = Object.values(amzUnitsByAsin).reduce((s, v) => s + v, 0);
-        const wmtUnits = Object.values(wmtUnitsByAsin).reduce((s, v) => s + v, 0);
-        const rows = [
-          { channel: 'Amazon',  adSpend: proratedSpend,          adSales: proratedSales,          units: amzUnits, orders: amzMtd.totalOrders, revenue: amzMtdNetRevenue },
-        ];
-        const money = v => '$' + (v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        tbody.innerHTML = rows.map(r => {
-          const aov = r.orders > 0 ? r.revenue / r.orders : 0;
-          return `<tr>
-            <td>${r.channel}</td>
-            <td>${money(r.adSpend)}</td>
-            <td>${money(r.adSales)}</td>
-            <td>${(r.units || 0).toLocaleString()}</td>
-            <td>${(r.orders || 0).toLocaleString()}</td>
-            <td>${money(r.revenue)}</td>
-            <td>${money(aov)}</td>
-          </tr>`;
-        }).join('');
-      })();
+      // Hover note on the ad-based dollar cards (Skinuva's also disclosed a
+      // CAD rate; High On Love has no Amazon Canada).
+      ['ov-kpi-adspend', 'ov-kpi-acos', 'ov-kpi-ad-sales', 'ov-kpi-organic-sales'].forEach(id => {
+        const card = document.getElementById(id);
+        if (card) card.title = 'Amazon ads = Advertising Cache, Sponsored Products + Brands + Display.';
+      });
 
-      // Ad Spend by Type (SP/SB/SD) — added 2026-09-11, ported from
-      // évolis. Amazon only. New fetch — SHEET_ADVERTISING isn't already
-      // in scope anywhere on this page (the existing Ad Spend/ACOS KPI
-      // above reads SHEET_AD_ORDERS instead, which has no SP/SB/SD
-      // split at all). Sheet ID declared as a LOCAL const right here,
-      // not reused from anywhere else in the file — a previous port of
-      // this exact feature shipped a ReferenceError from assuming a
-      // same-named const elsewhere in the file was reachable; this
-      // file's separate <script> tags don't share scope with each other
-      // at all, so that assumption is never safe.
-      (async function renderAdTypeCard() {
-        const wrap = document.getElementById('ov-ad-type-card');
-        if (!wrap) return;
-        try {
-          const AD_SUMMARY_SHEET_ID = window.SHEET_CFG.SHEET_ADVERTISING.fileId;
-          const AD_SUMMARY_GID = window.SHEET_CFG.SHEET_ADVERTISING.gid;
-          const adSummaryCsv = await fetch(ovCsvUrl(AD_SUMMARY_SHEET_ID, AD_SUMMARY_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '');
-          if (!isCsv(adSummaryCsv)) { wrap.innerHTML = ''; return; }
-          const row = parseCsv(adSummaryCsv).find(r => parseInt(r.year, 10) === refYear && parseInt(r.month, 10) === refMonth);
-          const num = v => parseFloat(String(v == null ? '' : v).replace(/[$,]/g, '')) || 0;
-          const sp = { spend: row ? num(row.sp_spend) : 0, sales: row ? num(row.sp_sales) : 0, units: row ? num(row.sp_ad_units) : 0, acos: row ? num(row.sp_acos) : 0, campaigns: row ? num(row.sp_campaigns_running) : 0 };
-          const sb = { spend: row ? num(row.sb_spend) : 0, sales: row ? num(row.sb_sales) : 0, units: row ? num(row.sb_ad_units) : 0, acos: row ? num(row.sb_acos) : 0, campaigns: row ? num(row.sb_campaigns_running) : 0 };
-          const sd = { spend: row ? num(row.sd_spend) : 0, sales: row ? num(row.sd_sales) : 0, units: row ? num(row.sd_ad_units) : 0, acos: row ? num(row.sd_acos) : 0, campaigns: row ? num(row.sd_campaigns_running) : 0 };
-          const totalSpend = sp.spend + sb.spend + sd.spend;
-          const totalSales = sp.sales + sb.sales + sd.sales;
-
-          let noteHtml = '';
-          if (totalSpend <= 0) {
-            noteHtml = '<div style="font-size:12px;color:var(--muted);font-style:italic;margin-top:10px;">No ad spend recorded for this period yet.</div>';
-          } else if (sb.spend <= 0 && sd.spend <= 0) {
-            noteHtml = '<div style="font-size:12px;color:var(--muted);font-style:italic;margin-top:10px;">ℹ 100% Sponsored Products this period — no active Sponsored Brands or Sponsored Display spend.</div>';
+      // ── Goal Tracker (Amazon) ────────────────────────────────────────────
+      // REBUILT 2026-12-10 per Jaclyn: Skinuva's Goal Tracker card styling
+      // (buildGoalGaugeHtml above), with the logic and math copied EXACTLY
+      // from the Medaltus Hub's Goal Tracker for High On Love —
+      // BRAND_GOAL_CONFIG['r-highonlove'] + loadBrandActual / metricBlock /
+      // fetchLiveGoal:
+      //   goals  : Brand Performance Tracker tab 558825674, row = col A
+      //            "Mmm-YY"; Total = N (13), Organic = S (18), Ads = Y (24).
+      //            No snapshot goal (Hub cfg.goal is all null).
+      //   orders : Amazon Orders cache tab 451561762 (raw tab rows, not
+      //            brand-filtered — same as the Hub). No Walmart
+      //            (walmartGid null), no Amazon Canada, no returns netting.
+      //   ads    : Advertising Cache tab 1118713332 → that month's `sales`
+      //            (SP + SB + SD); newest last_updated wins if duplicated.
+      //            No row yet → Ad + Organic "Not available yet".
+      //   Total  : goals-valid order revenue (excl. Cancelled + Vine, pending
+      //            KEPT), grouped by order_id, through today (MTD) or the
+      //            month end (Last Month).
+      //   Organic: max(0, Total − Ads).
+      //   MTD    : projection = Total ÷ days elapsed × days in month, ×
+      //            (1 − cancel rate) on Total + Organic; ring fill + LIVE use
+      //            Total × (1 − cancel rate). Cancel rate = pooled order-level
+      //            rate over the orders tab, excluding Vine, the current
+      //            month and the earliest month in the tab.
+      //   Last Month: while orders are still pending, Total −= pending
+      //            value × cancel rate; note "N pending · adj. X%", or
+      //            "closed · no pending" once nothing is pending.
+      // Functions below are the Hub's, renamed with a gt prefix. Do not
+      // "fix" one side only -- change the Hub and this together.
+      try {
+        const goalsBody = document.getElementById('ov-goal-tracker-body');
+        if (goalsBody) {
+          const GOALS_SHEET_ID = '1trsHDgVSLprsOOjOuFWGZRDqVOV-eII3';
+          const GOALS_GID = '558825674';               // Hub r-highonlove goalGid
+          const GT_ORDERS_GID = '451561762';           // Hub r-highonlove ordersGid
+          const GT_ADS_FILE_ID = '13cN301QZxkEGy6-8LfdzB8zmsHhUKwZqz6lsXKUJcnI';
+          const GT_ADS_GID = '1118713332';             // Hub r-highonlove adsGid
+          const GT_GOAL_SNAPSHOT = { total: null, organic: null, ads: null }; // Hub cfg.goal
+          function gtParseCsvRows(csv) {
+            const rows = [];
+            let row = [], field = '', inQuotes = false;
+            for (let i = 0; i < csv.length; i++) {
+              const c = csv[i];
+              if (inQuotes) {
+                if (c === '"') { if (csv[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
+                else field += c;
+              } else if (c === '"') inQuotes = true;
+              else if (c === ',') { row.push(field); field = ''; }
+              else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+              else if (c !== '\r') field += c;
+            }
+            if (field || row.length) { row.push(field); rows.push(row); }
+            return rows;
+          }
+          function gtParseCsvObjects(csv) {
+            if (!isCsv(csv)) return [];
+            const rows = gtParseCsvRows(csv);
+            if (rows.length < 2) return [];
+            const headers = rows[0].map(h => h.trim());
+            return rows.slice(1).map(vals => {
+              const obj = {};
+              headers.forEach((h, i) => { obj[h] = (vals[i] || '').trim(); });
+              return obj;
+            }).filter(o => Object.values(o).some(v => v));
+          }
+          function gtParseGoalAmt(v) {
+            if (v == null) return null;
+            const n = parseFloat(String(v).replace(/[$,]/g, '').trim());
+            return isNaN(n) ? null : n;
+          }
+          function gtIsGoalsValidRow(row) {
+            const status = (row.status || '').toLowerCase().trim();
+            if (status === 'cancelled') return false;
+            if ((row.promotion_ids || '').toLowerCase().includes('vine')) return false;
+            return true;
+          }
+          const GT_UNSETTLED = new Set(['pending', 'unshipped', 'partiallyshipped', 'created', 'acknowledged']);
+          function gtSumOrdersRevenueDetailed(rows, year, month, throughDay) {
+            const mm = String(month).padStart(2, '0');
+            const startStr = `${year}-${mm}-01`;
+            const endStr = `${year}-${mm}-${String(throughDay).padStart(2, '0')}`;
+            const orders = {};
+            for (const r of rows) {
+              const d = normalizeDate(r.date);
+              if (!d || d < startStr || d > endStr || !gtIsGoalsValidRow(r) || !r.order_id) continue;
+              const o = orders[r.order_id] || (orders[r.order_id] = { value: 0, pending: false });
+              o.value += parseAmt(r.item_price);
+              if (GT_UNSETTLED.has((r.status || '').toLowerCase().trim())) o.pending = true;
+            }
+            let total = 0, pendingValue = 0, pendingOrders = 0;
+            for (const o of Object.values(orders)) {
+              total += o.value;
+              if (o.pending) { pendingValue += o.value; pendingOrders++; }
+            }
+            return { total, pendingValue, pendingOrders };
+          }
+          function gtSumAdSales(rows, year, month) {
+            const matches = rows.filter(r => parseInt(r.year, 10) === year && parseInt(r.month, 10) === month);
+            if (matches.length === 0) return null;
+            if (matches.length === 1) return parseAmt(matches[0].sales);
+            matches.sort((a, b) => String(b.last_updated || '').localeCompare(String(a.last_updated || '')));
+            return parseAmt(matches[0].sales);
+          }
+          function gtComputeCancelRateFromRows(rows) {
+            const now = new Date();
+            const currentKey = `${now.getFullYear()}-${now.getMonth() + 1}`;
+            const orders = {};
+            for (const r of rows) {
+              const oid = (r.order_id || '').trim();
+              if (!oid) continue;
+              const d = normalizeDate(r.date);
+              if (!d) continue;
+              const [y, m] = d.split('-').map(Number);
+              const isCancelled = (r.status || '').trim().toLowerCase() === 'cancelled';
+              const isVine = (r.promotion_ids || '').toLowerCase().includes('vine');
+              if (!orders[oid]) orders[oid] = { cancelled: false, vine: false, year: y, month: m };
+              if (isCancelled) orders[oid].cancelled = true;
+              if (isVine) orders[oid].vine = true;
+            }
+            const monthKeys = Object.values(orders).map(o => `${o.year}-${o.month}`);
+            const distinctMonths = [...new Set(monthKeys)].sort(); // text sort -- same as the Hub
+            if (distinctMonths.length === 0) return null;
+            const windowStartKey = distinctMonths[0];
+            let total = 0, cancelled = 0;
+            for (const o of Object.values(orders)) {
+              if (o.vine) continue;
+              const key = `${o.year}-${o.month}`;
+              if (key === currentKey || key === windowStartKey) continue;
+              total++;
+              if (o.cancelled) cancelled++;
+            }
+            return total > 0 ? cancelled / total : null;
           }
 
-          const moneyFmt = v => '$' + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          const acosCell = v => v > 0 ? v.toFixed(1) + '%' : '<span class="tp-dash">—</span>';
-          const rowsHtml = [
-            { label: 'Sponsored Products', d: sp }, { label: 'Sponsored Brands', d: sb }, { label: 'Sponsored Display', d: sd },
-          ].map(r => `<tr><td>${r.label}</td><td>${r.d.campaigns.toLocaleString()}</td><td>${acosCell(r.d.acos)}</td><td>${moneyFmt(r.d.spend)}</td><td>${moneyFmt(r.d.sales)}</td></tr>`).join('');
+          // Same tabs as the Hub. This page already fetched them via
+          // SHEET_CONFIG; reuse those when they point at the Hub's tabs,
+          // otherwise read the Hub's tabs directly so the numbers can't drift.
+          const [goalsCsv, gtOrdersCsv, gtAdsCsv] = await Promise.all([
+            ovFetchText(GOALS_SHEET_ID, GOALS_GID),
+            (AMAZON_SHEET_ID === '1SiYu8e2-Pfi14Aiuf6SAFytWVXb4_dtdNFT6wvLFPok' && String(AMAZON_GID) === GT_ORDERS_GID) ? amzCsv : ovFetchText('1SiYu8e2-Pfi14Aiuf6SAFytWVXb4_dtdNFT6wvLFPok', GT_ORDERS_GID),
+            (AD_SUMMARY_SHEET_ID === GT_ADS_FILE_ID && String(AD_SUMMARY_GID) === GT_ADS_GID) ? adSummaryCsv : ovFetchText(GT_ADS_FILE_ID, GT_ADS_GID),
+          ]);
+          {
+            // Goal: this month's row (col A "Mmm-YY"); no row → Hub's
+            // cfg.goal (all null → "No goal set").
+            const monthStrGT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][cfg.month - 1] + '-' + String(cfg.year).slice(2);
+            const goalsRow = goalsCsv ? gtParseCsvRows(goalsCsv).find(r => (r[0] || '').trim() === monthStrGT) : null;
+            const goal = goalsRow
+              ? { total: gtParseGoalAmt(goalsRow[GOALS_COL_TOTAL]), organic: gtParseGoalAmt(goalsRow[GOALS_COL_ORGANIC]), ads: gtParseGoalAmt(goalsRow[GOALS_COL_ADS]) }
+              : GT_GOAL_SNAPSHOT;
+            if (!goalsRow) console.warn('[HighOnLove][overview][goals] no goals row for', monthStrGT, '— no goal set (same as the Hub)');
+            const totalGoal = goal.total, organicGoal = goal.organic, adsGoal = goal.ads;
 
-          // Two charts, not one — added 2026-09-12 per Jaclyn: spend share
-          // alone only tells half the story (a type could take real spend
-          // and produce little/no sales, or the reverse) — showing both
-          // side by side surfaces that mismatch visually instead of
-          // requiring someone to cross-reference the table's columns.
-          wrap.innerHTML = `
-            <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;">
-              <div style="flex:0 0 200px;text-align:center;">
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px;">By Spend</div>
-                <div style="position:relative;height:180px;"><canvas id="chart-ov-ad-type-spend"></canvas></div>
-              </div>
-              <div style="flex:0 0 200px;text-align:center;">
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px;">By Sales</div>
-                <div style="position:relative;height:180px;"><canvas id="chart-ov-ad-type-sales"></canvas></div>
-              </div>
-              <div style="flex:1 1 380px;min-width:320px;overflow-x:auto;">
-                <table class="data-table">
-                  <thead><tr><th>Ad Type</th><th># Campaigns</th><th>ACOS</th><th>Spend</th><th>Sales</th></tr></thead>
-                  <tbody>${rowsHtml}</tbody>
-                </table>
-              </div>
-            </div>
-            ${noteHtml}`;
+            // Actuals (Hub loadBrandActual, r-highonlove: Amazon only).
+            const gtUs  = gtParseCsvObjects(gtOrdersCsv);
+            const gtAdUs = gtParseCsvObjects(gtAdsCsv);
+            const thru = cfg.day;
+            let goalsTotalActual = null, goalsAdsActual = null, goalsOrganicActual = null, goalsCancelRate = null, lmNote;
+            if (gtUs.length) {
+              const a = gtSumOrdersRevenueDetailed(gtUs, cfg.year, cfg.month, thru);
+              let total = a.total;
+              const ads = gtSumAdSales(gtAdUs, cfg.year, cfg.month);
+              if (!cfg.isPartial) {
+                const pendingOrders = a.pendingOrders;
+                const pendingValue = a.pendingValue;
+                const lmRate = pendingOrders > 0 ? gtComputeCancelRateFromRows(gtUs) : null;
+                if (pendingOrders > 0 && lmRate !== null) total -= pendingValue * lmRate;
+                lmNote = pendingOrders > 0
+                  ? `${pendingOrders} pending${lmRate != null ? ` · adj. ${Math.round(lmRate * 100)}%` : ''}`
+                  : 'closed · no pending';
+              } else {
+                goalsCancelRate = gtComputeCancelRateFromRows(gtUs);
+              }
+              if (ads === null) console.warn(`[HighOnLove][overview][goals] no Advertising Cache row for ${cfg.year}-${cfg.month} yet — Ad + Organic show "Not available yet" (same as the Hub)`);
+              goalsTotalActual = total;
+              goalsAdsActual = ads;
+              goalsOrganicActual = ads === null ? null : Math.max(0, total - ads);
+              console.log('[HighOnLove][overview][goals] (Hub logic) amazon', a.total.toFixed(2), '= total', total.toFixed(2), '| ads', ads, '| organic', goalsOrganicActual, '| cancel rate', goalsCancelRate, lmNote ? '| ' + lmNote : '', '| goal', goal);
+            } else {
+              console.warn('[HighOnLove][overview][goals] Amazon orders came back empty — all three rings "Not available yet" (same as the Hub)');
+            }
 
-          const adTypeLegend = { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 10 }, padding: 8 } };
-          if (totalSpend > 0) {
-            if (window._ovAdTypeChart) { window._ovAdTypeChart.destroy(); window._ovAdTypeChart = null; }
-            window._ovAdTypeChart = new Chart(document.getElementById('chart-ov-ad-type-spend'), {
-              type: 'doughnut',
-              data: {
-                labels: ['Sponsored Products', 'Sponsored Brands', 'Sponsored Display'],
-                datasets: [{ data: [sp.spend, sb.spend, sd.spend], backgroundColor: ['#001f60', '#24e9a3', '#c87d2f'], borderWidth: 0 }],
-              },
-              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: adTypeLegend } },
-            });
+            const daysInMonth = new Date(cfg.year, cfg.month, 0).getDate();
+            const lmOpt = cfg.isPartial ? {} : { note: lmNote };
+            goalsBody.innerHTML =
+              buildGoalGaugeHtml('Total Sales', goalsTotalActual, totalGoal, cfg, daysInMonth, goalsCancelRate, true, Object.assign({ applyCancel: true }, lmOpt)) +
+              buildGoalGaugeHtml('Organic Sales', goalsOrganicActual, organicGoal, cfg, daysInMonth, goalsCancelRate, false, Object.assign({ applyCancel: true }, lmOpt)) +
+              buildGoalGaugeHtml('Ad Sales', goalsAdsActual, adsGoal, cfg, daysInMonth, null, false, { applyCancel: false });
           }
-          if (totalSales > 0) {
-            if (window._ovAdSalesTypeChart) { window._ovAdSalesTypeChart.destroy(); window._ovAdSalesTypeChart = null; }
-            window._ovAdSalesTypeChart = new Chart(document.getElementById('chart-ov-ad-type-sales'), {
-              type: 'doughnut',
-              data: {
-                labels: ['Sponsored Products', 'Sponsored Brands', 'Sponsored Display'],
-                datasets: [{ data: [sp.sales, sb.sales, sd.sales], backgroundColor: ['#001f60', '#24e9a3', '#c87d2f'], borderWidth: 0 }],
-              },
-              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: adTypeLegend } },
-            });
-          }
-        } catch (err) {
-          console.warn('[HighOnLove][overview][AdType] failed:', err.message);
-          wrap.innerHTML = '';
         }
-      })();
+      } catch (e) {
+        console.warn('[HighOnLove][overview] Goal Tracker failed:', e.message);
+        const goalsBody = document.getElementById('ov-goal-tracker-body');
+        if (goalsBody) goalsBody.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px 0;grid-column:1/-1;flex:1;">Goal Tracker failed to load.</div>`;
+      }
+
+      // ── Ad Spend by Type (SP/SB/SD) ──────────────────────────────────────
+      // ADDED 2026-09-11 per Jaclyn, ported from évolis. Identical
+      // component to the one on the PPC page — same Advertising Cache
+      // sheet, same sp_/sb_/sd_ columns — but this page re-renders by
+      // re-running the whole IIFE on period toggle (see initOverviewLive's
+      // own idempotent-per-period comment above) rather than PPC's
+      // mtd/lastFull dual-store + separate re-render call, so this just
+      // computes and renders directly for cfg.year/cfg.month, matching how
+      // every other Overview KPI/table here already works. Unique
+      // window._ovAdTypeChart var (PPC's copy of this feature uses
+      // window._ppcAdTypeChart), per the porting notes' per-page chart-var
+      // convention.
+      try {
+        const ovAdTypeTbody = document.getElementById('ov-adtype-tbody');
+        const ovAdTypeNote = document.getElementById('ov-adtype-note');
+        if (ovAdTypeTbody) {
+          const adSummaryRows = isCsv(adSummaryCsv) ? parseCsv(adSummaryCsv) : [];
+          const amzAdSummaryRow = adSummaryRows.find(r => parseInt(r.year, 10) === cfg.year && parseInt(r.month, 10) === cfg.month) || {};
+          const numAdType = v => parseFloat(String(v || '').replace(/[$,%]/g, '')) || 0;
+          const adTypeRowsForChart = [
+            { key: 'sp', label: 'Sponsored Products' },
+            { key: 'sb', label: 'Sponsored Brands' },
+            { key: 'sd', label: 'Sponsored Display' },
+          ].map(t => {
+            const spend = numAdType(amzAdSummaryRow[t.key + '_spend']);
+            const sales = numAdType(amzAdSummaryRow[t.key + '_sales']);
+            return {
+              label: t.label,
+              spend, sales,
+              units: numAdType(amzAdSummaryRow[t.key + '_ad_units']),
+              acos: sales > 0 ? (spend / sales) * 100 : null,
+              campaigns: numAdType(amzAdSummaryRow[t.key + '_campaigns_running']),
+            };
+          });
+
+          if (window._ovAdTypeChart) { window._ovAdTypeChart.destroy(); window._ovAdTypeChart = null; }
+          if (window._ovAdTypeSalesChart) { window._ovAdTypeSalesChart.destroy(); window._ovAdTypeSalesChart = null; }
+
+          const moneyAdType = v => `$${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+          const pctAdType = v => v == null ? '<span class="tp-dash">—</span>' : `${v.toFixed(2)}%`;
+          const totalAdTypeSpend = adTypeRowsForChart.reduce((s, r) => s + r.spend, 0);
+          const totalAdTypeSales = adTypeRowsForChart.reduce((s, r) => s + r.sales, 0);
+
+          // Same two genuinely-separate honest-note messages as the PPC
+          // page's copy of this card — see that render function's comment
+          // for why these stay distinct rather than being collapsed.
+          let adTypeNote = null;
+          if (totalAdTypeSpend <= 0) {
+            adTypeNote = 'No ad spend recorded for this period yet.';
+          } else {
+            const activeAdTypes = adTypeRowsForChart.filter(r => r.spend > 0);
+            if (activeAdTypes.length === 1 && activeAdTypes[0].label === 'Sponsored Products') {
+              adTypeNote = '100% Sponsored Products this period — no active Sponsored Brands or Sponsored Display spend.';
+            } else if (activeAdTypes.length === 1) {
+              adTypeNote = `100% ${activeAdTypes[0].label} this period — no active spend in the other ad types.`;
+            }
+          }
+          if (ovAdTypeNote) {
+            if (adTypeNote) { ovAdTypeNote.style.display = ''; ovAdTypeNote.innerHTML = `ℹ ${adTypeNote}`; }
+            else { ovAdTypeNote.style.display = 'none'; ovAdTypeNote.innerHTML = ''; }
+          }
+
+          ovAdTypeTbody.innerHTML = adTypeRowsForChart.map(r => `
+            <tr>
+              <td>${r.label}</td>
+              <td>${moneyAdType(r.spend)}</td>
+              <td>${moneyAdType(r.sales)}</td>
+              <td>${r.units ? r.units.toLocaleString() : '<span class="tp-dash">—</span>'}</td>
+              <td>${pctAdType(r.acos)}</td>
+              <td>${r.campaigns ? r.campaigns.toLocaleString() : '<span class="tp-dash">—</span>'}</td>
+            </tr>`).join('');
+
+          const ovAdTypeChartOpts = {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } } }
+          };
+          const ovAdTypeColors = ['#001f60', '#6b7ba2', '#c9a15a'];
+
+          const ovAdTypeCanvas = document.getElementById('chart-ov-adtype');
+          if (ovAdTypeCanvas && totalAdTypeSpend > 0) {
+            window._ovAdTypeChart = new Chart(ovAdTypeCanvas, {
+              type: 'doughnut',
+              data: {
+                labels: adTypeRowsForChart.map(r => r.label),
+                datasets: [{ data: adTypeRowsForChart.map(r => r.spend), backgroundColor: ovAdTypeColors, borderWidth: 0 }]
+              },
+              options: ovAdTypeChartOpts
+            });
+          }
+
+          // Ad Sales circle — added 2026-09-11 per Jaclyn: a single Ad
+          // Spend circle was "only half the story." Same rows, same
+          // colors/legend, just .sales instead of .spend, so the two
+          // circles read as a matched pair rather than two different
+          // visual languages.
+          const ovAdTypeSalesCanvas = document.getElementById('chart-ov-adtype-sales');
+          if (ovAdTypeSalesCanvas && totalAdTypeSales > 0) {
+            window._ovAdTypeSalesChart = new Chart(ovAdTypeSalesCanvas, {
+              type: 'doughnut',
+              data: {
+                labels: adTypeRowsForChart.map(r => r.label),
+                datasets: [{ data: adTypeRowsForChart.map(r => r.sales), backgroundColor: ovAdTypeColors, borderWidth: 0 }]
+              },
+              options: ovAdTypeChartOpts
+            });
+          }
+        }
+      } catch (e) {
+        console.warn('[HighOnLove][overview] Ad Spend by Type failed:', e.message);
+        const ovAdTypeTbody = document.getElementById('ov-adtype-tbody');
+        if (ovAdTypeTbody) ovAdTypeTbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Ad Spend by Type failed to load.</td></tr>';
+      }
 
       // -- Trend: trailing 6 COMPLETED months, blended revenue across channels --
       // ROOT CAUSE of the blank chart: these revenue-history sheets use
@@ -27505,41 +28049,40 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
         return rows;
       }
 
-      const [amzRevCsv, webRevCsv, wmtRevCsv] = await Promise.all([
-        fetch(sheetCsvUrl(AMZ_REVENUE_SHEET_ID, AMZ_REVENUE_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        fetch(sheetCsvUrl(WEB_SHEET_ID, WEB_REVENUE_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
-        fetch(sheetCsvUrl(WMT_REVENUE_SHEET_ID, WMT_REVENUE_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => ''),
+      const [amzRevCsv, wmtRevCsv] = await Promise.all([
+        ovFetchText(AMZ_REVENUE_SHEET_ID, AMZ_REVENUE_GID),
+        ovFetchText(WMT_REVENUE_SHEET_ID, WMT_REVENUE_GID),
       ]);
       const amzRevRows = parseRevenueHistory(amzRevCsv);
-      const webRevRows = parseRevenueHistory(webRevCsv);
       const wmtRevRows = parseRevenueHistory(wmtRevCsv);
-      console.log('[HighOnLove][overview] revenue-history row counts -- amazon:', amzRevRows.length, 'web:', webRevRows.length, 'walmart:', wmtRevRows.length);
+      console.log('[HighOnLove][overview] revenue-history row counts -- amazon:', amzRevRows.length, 'walmart:', wmtRevRows.length);
 
       function monthlyRevenue(rows, y, m) {
         const row = rows.find(r => r.year === y && r.month === m);
         return row ? row.revenue : 0;
       }
-      const trendLabels = [], amzTrend = [], webTrend = [], wmtTrend = [];
-      let ty = refYear, tm = refMonth - 1; // FIXED 2026-08-28 for MTD/Last Month toggle — was always today's month
+      const trendLabels = [], amzTrend = [], wmtTrend = [];
+      let ty = now.getFullYear(), tm = now.getMonth();
       for (let i = 0; i < 6; i++) {
         tm -= 1; if (tm === 0) { tm = 12; ty--; }
         trendLabels.unshift(`${monthNames[tm - 1]} '${String(ty).slice(2)}`);
         amzTrend.unshift(monthlyRevenue(amzRevRows, ty, tm));
         wmtTrend.unshift(monthlyRevenue(wmtRevRows, ty, tm));
       }
-      // Website removed from this trend chart 2026-08-25 per Jaclyn —
-      // Amazon + Walmart lines only, same scope as every other blended
-      // metric on this page.
+      // FIXED 2026-09-14 per Jaclyn, same root cause and fix as the donut
+      // chart above (destroy-before-recreate) -- this one just never got
+      // far enough to actually throw yet, since the donut crash aborted
+      // the function before execution ever reached here on any call after
+      // the first.
+      if (window._ovTrendChart) { window._ovTrendChart.destroy(); window._ovTrendChart = null; }
       if ([...amzTrend, ...wmtTrend].some(v => v > 0)) {
-        // Same fix as the donut chart above — destroy any existing
-        // instance on this canvas before creating a new one.
-        if (window._ovTrendChart) window._ovTrendChart.destroy();
         window._ovTrendChart = new Chart(document.getElementById('chart-ov-trend'), {
           type: 'line',
           data: {
             labels: trendLabels,
             datasets: [
               { label: 'Amazon', data: amzTrend, borderColor: '#001f60', backgroundColor: 'transparent', borderWidth: 2.5, pointRadius: 3, tension: 0.3 },
+              { label: 'Walmart', data: wmtTrend, borderColor: '#6b7ba2', backgroundColor: 'transparent', borderWidth: 2.5, pointRadius: 3, tension: 0.3 },
             ]
           },
           options: {
