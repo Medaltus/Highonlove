@@ -1,10 +1,15 @@
 {
-  "outputDirectory": "Public",
   "functions": {
     "api/render-pdf.js": {
       "maxDuration": 60,
       "memory": 2048,
       "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
+    },
+    "api/upload-insight-image.js": {
+      "maxDuration": 60
+    },
+    "api/run-voc-themes.js": {
+      "maxDuration": 300
     }
   }
 }
