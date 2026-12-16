@@ -1617,6 +1617,17 @@ details.inci-toggle[open] summary::before{content:'▾ ';}
   .asn-grid{grid-template-columns:1fr;}
   .asn-meta-form-grid{grid-template-columns:1fr;}
 }
+
+/* ── External Events, read-only mode (2026-12-16) ── */
+.ev-locked-msg{display:none;}
+#page-events.ev-readonly .sheet-link-menu,
+#page-events.ev-readonly .btn-edit,
+#page-events.ev-readonly .insight-editor,
+#page-events.ev-readonly #events-approve-btn,
+#page-events.ev-readonly #events-report-status,
+#page-events.ev-readonly [data-placeholder]:empty{display:none !important;}
+#page-events.ev-readonly .channel-page:not(#ev-strategy):not(.ev-ok) > *:not(.ev-locked-msg){display:none !important;}
+#page-events.ev-readonly .channel-page:not(#ev-strategy):not(.ev-ok) > .ev-locked-msg{display:block;background:#fff;border:1px solid var(--border);border-radius:12px;padding:56px 24px;text-align:center;color:var(--muted);font-size:14px;font-weight:600;}
 </style>
 <link rel="icon" type="image/png" href="High%20On%20Love%20-%20favicon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -3280,6 +3291,9 @@ window.SVGCanvas=exports;})();
     <button class="nav-btn" onclick="showPage('marketing-external',this)">
       <svg viewBox="0 0 16 16"><path d="M2 10V6l5-4h2v12H7l-5-4z"/><path d="M9 5.5c1.5.5 3 1.5 3 2.5s-1.5 2-3 2.5"/><path d="M9 3c2.5.8 5 2.5 5 5s-2.5 4.2-5 5"/></svg>Marketing
     </button>
+    <button class="nav-btn" onclick="showPage('events-external',this)">
+      <svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="12" rx="1.2"/><path d="M1 7h14M5 1v4M11 1v4"/></svg>Events
+    </button>
 
     <div class="nav-section">Operations</div>
     <button class="nav-btn" onclick="showPage('inventory-external',this)">
@@ -3782,72 +3796,77 @@ window.SVGCanvas=exports;})();
   </div>
 
   <!-- ══ FULFILLMENT ══ -->
+  <!-- ══ FULFILLMENT (EXTERNAL) ══ -->
+  <!-- Rebuilt 2026-12-16 from internal Marketing > Fulfillment & CS (ids
+       mfc- → xff-), without the Customer Service cards. Same loaders, last
+       full month. Wired up by initFulfillmentPage(). -->
   <div class="page" id="page-fulfillment">
     <div class="page-hd">
-      <div><div class="page-title">Fulfillment</div><div class="page-sub">ShipStation · Processing performance</div></div>
+      <div><div class="page-title">Fulfillment</div><div class="page-sub" id="xff-page-sub">ShipStation · Processing performance</div></div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;">
-      <div class="kpi-card">
-        <div class="kpi-label">Shipped Website Orders • Last 30 Days</div>
-        <div class="kpi-value" id="ff-kpi-shipped30">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Our Fulfillment Promise · Last 7 Days</div>
-        <div class="kpi-value" style="color:#1db88a;">100%</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Same Day Fulfilled · weekday orders before 1p</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Avg Processing Time · Last 7 Days</div>
-        <div class="kpi-value" id="ff-kpi-proctime">—</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Business days · weekends excluded</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Avg Shipping Cost · Last 7 Days</div>
-        <div class="kpi-value" id="ff-kpi-shipcost">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Inventory Prepped</div>
-        <div class="kpi-value" id="ff-kpi-invprepped">—</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Units received this month</div>
-      </div>
-    </div>
 
-    <div class="ppc-card">
-      <div class="ppc-card-title">Website Orders Shipped by Date · Last 30 Days</div>
-      <div style="position:relative;height:320px;"><canvas id="ff-shipped-chart"></canvas></div>
-      <div class="ppc-note" id="ff-chart-footer">Loading…</div>
-    </div>
-
-    <div class="ppc-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div class="ppc-card-title" style="margin-bottom:0;">Website Orders by State · Last 30 Days</div>
-        <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);">
-          <span>Fewer</span>
-          <div style="width:80px;height:7px;border-radius:4px;background:linear-gradient(to right,#dce6f5,#001F60);"></div>
-          <span>More</span>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;">
+        <div class="kpi-card">
+          <div class="kpi-label" id="xff-lbl-shipped">Shipped Website Orders</div>
+          <div class="kpi-value" id="xff-kpi-shipped30">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Our Fulfillment Promise</div>
+          <div class="kpi-value" style="color:#1db88a;">100%</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Same Day Fulfilled · weekday orders before 1p</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Processing Time</div>
+          <div class="kpi-value" id="xff-kpi-proctime">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Business days · weekends excluded</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Shipping Cost</div>
+          <div class="kpi-value" id="xff-kpi-shipcost">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Inventory Prepped</div>
+          <div class="kpi-value" id="xff-kpi-invprepped">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="xff-lbl-invprepped">Units received</div>
         </div>
       </div>
-      <div style="position:relative;padding:8px 0;">
-        <div class="ff-map-tooltip" id="ff-map-tip"></div>
-        <svg id="ff-us-svg" viewBox="0 0 959 593" style="width:100%;height:auto;display:block;"></svg>
+
+      <div class="ppc-card">
+        <div class="ppc-card-title" id="xff-lbl-chart">Website Orders Shipped by Date</div>
+        <div style="position:relative;height:320px;"><canvas id="xff-shipped-chart"></canvas></div>
+        <div class="ppc-note" id="xff-chart-footer">Loading…</div>
       </div>
-      <div class="ppc-note" id="ff-map-footer">Loading…</div>
-      <div style="border-top:1px solid var(--border);margin-top:12px;overflow-y:auto;max-height:400px;">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>State</th><th>Orders</th>
-              <th>State</th><th>Orders</th>
-              <th>State</th><th>Orders</th>
-              <th>State</th><th>Orders</th>
-              <th>State</th><th>Orders</th>
-            </tr>
-          </thead>
-          <tbody id="ff-state-table-body"><tr><td colspan="10" style="color:var(--muted);">Loading…</td></tr></tbody>
-        </table>
+
+      <div class="ppc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="ppc-card-title" style="margin-bottom:0;">Website Orders by State · Last 30 Days</div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);">
+            <span>Fewer</span>
+            <div style="width:80px;height:7px;border-radius:4px;background:linear-gradient(to right,#dce6f5,#001F60);"></div>
+            <span>More</span>
+          </div>
+        </div>
+        <div style="position:relative;padding:8px 0;">
+          <div class="ff-map-tooltip" id="xff-map-tip"></div>
+          <svg id="xff-us-svg" viewBox="0 0 959 593" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+        <div class="ppc-note" id="xff-map-footer">Loading…</div>
+        <div style="border-top:1px solid var(--border);margin-top:12px;overflow-y:auto;max-height:400px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>State</th><th>Orders</th>
+                <th>State</th><th>Orders</th>
+                <th>State</th><th>Orders</th>
+                <th>State</th><th>Orders</th>
+                <th>State</th><th>Orders</th>
+              </tr>
+            </thead>
+            <tbody id="xff-state-table-body"><tr><td colspan="10" style="color:var(--muted);">Loading…</td></tr></tbody>
+          </table>
+        </div>
       </div>
-    </div>
   </div>
 
   <!-- ══ SALES ══ -->
@@ -4163,7 +4182,7 @@ window.SVGCanvas=exports;})();
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_FULFILLMENT_DAILY_SHIPMENTS.fileId+'/edit?gid=106183169#gid=106183169','_blank');return false;"><span class="sheet-link-icon">🚚</span>Fulfillment KPIs</a>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_CUSTOMER_SERVICE.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_CUSTOMER_SERVICE.gid+'#gid='+window.SHEET_CFG.SHEET_CUSTOMER_SERVICE.gid,'_blank');return false;"><span class="sheet-link-icon">🎧</span>Customer Service (Compliance + Reviews)</a>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_FULFILLMENT_STATES.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_FULFILLMENT_STATES.gid+'#gid='+window.SHEET_CFG.SHEET_FULFILLMENT_STATES.gid,'_blank');return false;"><span class="sheet-link-icon">🗺️</span>Fulfillment States (US Map)</a>
-        <a href="#" onclick="return false;" style="opacity:.5;cursor:not-allowed;"><span class="sheet-link-icon">📥</span>ASN Master Tracker — pending (no tracker sheet provisioned yet for just-bjorn)</a>
+        <a href="#" onclick="return false;" style="opacity:.5;cursor:not-allowed;"><span class="sheet-link-icon">📥</span>ASN Master Tracker — pending (no tracker sheet provisioned yet for high-on-love)</a>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_RETURNS.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_RETURNS.gid+'#gid='+window.SHEET_CFG.SHEET_RETURNS.gid,'_blank');return false;"><span class="sheet-link-icon">↩️</span>Amazon Returns</a>
         <div style="border-top:1px solid var(--border2);margin:6px 4px;"></div>
         <div style="border-top:1px solid var(--border2);margin:6px 4px;"></div>
@@ -4687,105 +4706,53 @@ window.SVGCanvas=exports;})();
   </div>
 
   <!-- ══ MARKETING (EXTERNAL REPLICA) ══ -->
-  <!-- Fulfillment & CS and Subscribe & Save show live/current data (same as
-       internal — these are rolling operational metrics, not month snapshots,
-       per Jaclyn 2026-07-22). Brand Stewardship and Future Opportunities lock
-       to the most recently Approved month, same mechanism as the Sales
-       replica. Wired up by initMarketingExternalPage(). -->
+  <!-- Updated 2026-12-16 (porting guide): tabs are Insights, Brand Stewardship,
+       Opportunities — all locked to the most recently Approved month. Insights
+       reuses initSns(opts) / renderCategorySalesChart(opts) with mx- ids and
+       its own chart vars; Opportunities matches the internal tab, read-only.
+       The Fulfillment & CS tab moved to the external Fulfillment page.
+       Wired up by initMarketingExternalPage(). -->
   <div class="page" id="page-marketing-external">
     <div class="page-hd">
-      <div><div class="page-title">Marketing</div><div class="page-sub">Brand stewardship · Growth opportunities</div></div>
+      <div><div class="page-title">Marketing</div><div class="page-sub">Insights · Brand stewardship · Growth opportunities</div></div>
     </div>
     <div class="channel-tabs">
-      <button class="ch-tab active" onclick="showChannel('marketing-external','mx-fulfillment-cs',this)">Fulfillment &amp; Customer Service</button>
+      <button class="ch-tab active" onclick="showChannel('marketing-external','mx-insights',this)">Insights</button>
       <button class="ch-tab" onclick="showChannel('marketing-external','mx-stewardship',this)">Brand Stewardship</button>
       <button class="ch-tab" onclick="showChannel('marketing-external','mx-opportunities',this)">Opportunities</button>
     </div>
 
-    <div class="channel-page active" id="mx-fulfillment-cs">
+    <div class="channel-page active" id="mx-insights">
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:14px;" id="mx-insights-date-note">Loading…</div>
 
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;">
-        <div class="kpi-card">
-          <div class="kpi-label">Shipped Orders · Last 30 Days</div>
-          <div class="kpi-value" id="mx-mfc-kpi-shipped30">—</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Our Fulfillment Promise · Last 7 Days</div>
-          <div class="kpi-value" style="color:#1db88a;">100%</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Same Day Fulfilled · weekday orders before 1p</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Avg Processing Time · Last 7 Days</div>
-          <div class="kpi-value" id="mx-mfc-kpi-proctime">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Business days · weekends excluded</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Avg Shipping Cost · Last 7 Days</div>
-          <div class="kpi-value" id="mx-mfc-kpi-shipcost">—</div>
-        </div>
-        <div class="kpi-card" style="opacity:.6;">
-          <div class="kpi-label">Inventory Prepped</div>
-          <div class="kpi-value" style="color:var(--muted);">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Coming soon</div>
-        </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">Unit Sales by Product Category</div>
+        <div style="position:relative;height:320px;"><canvas id="mx-chart-category-sales"></canvas></div>
       </div>
 
-      <div class="ppc-card">
-        <div class="ppc-card-title">Orders Shipped by Date · Last 30 Days</div>
-        <div style="position:relative;height:200px;"><canvas id="mx-mfc-shipped-chart"></canvas></div>
-        <div class="ppc-note" id="mx-mfc-chart-footer">Loading…</div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">Subscriptions</div>
+        <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px;">
+          <div class="kpi-card" id="mx-kpi-active-subs"><div class="kpi-label">Active Subscriptions</div><div class="kpi-value" style="font-size:36px;">—</div><div class="kpi-mom flat"></div></div>
+          <div class="kpi-card" id="mx-kpi-retention"><div class="kpi-label">Subscribe &amp; Save Retention (90 Days)</div><div class="kpi-value" style="font-size:36px;">—</div><div class="kpi-mom flat"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:11px;color:var(--muted);font-weight:600;">Active Subscriptions by Month</div>
+          <div id="mx-legend-sns" style="display:flex;align-items:center;"></div>
+        </div>
+        <div style="position:relative;height:260px;"><canvas id="mx-chart-sns"></canvas></div>
       </div>
 
-      <div class="section-label" style="margin-top:4px;">Customer Service</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;margin-top:4px;">
-        <div class="kpi-card">
-          <div class="kpi-label">Reviews Requested</div>
-          <div class="kpi-value" id="mx-mfc-kpi-reviews">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Helium 10 Follow Up</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Compliance Cases Resolved</div>
-          <div class="kpi-value" id="mx-mfc-kpi-compliance">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="mx-mfc-kpi-compliance-sub">Open Cases: —</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Returns Processed</div>
-          <div class="kpi-value" id="mx-mfc-kpi-returns">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="mx-mfc-kpi-returns-sub">Return rate: —</div>
-        </div>
+      <div class="card" id="mx-subsinsight-card" style="margin-bottom:20px;display:none;">
+        <div class="card-title" style="margin-bottom:14px;">Subscriptions Key Insight</div>
+        <div class="insight-text" id="mx-subsinsight-disp"></div>
       </div>
 
-      <div class="ppc-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div class="ppc-card-title" style="margin-bottom:0;">Orders by State · Last 30 Days</div>
-          <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);">
-            <span>Fewer</span>
-            <div style="width:80px;height:7px;border-radius:4px;background:linear-gradient(to right,#dce6f5,#001F60);"></div>
-            <span>More</span>
-          </div>
-        </div>
-        <div style="position:relative;padding:8px 0;">
-          <div class="ff-map-tooltip" id="mx-mfc-map-tip"></div>
-          <svg id="mx-mfc-us-svg" viewBox="0 0 959 593" style="width:100%;height:auto;display:block;"></svg>
-        </div>
-        <div class="ppc-note" id="mx-mfc-map-footer">Loading…</div>
-        <div style="border-top:1px solid var(--border);margin-top:12px;overflow-y:auto;max-height:400px;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>State</th><th>Orders</th>
-                <th>State</th><th>Orders</th>
-                <th>State</th><th>Orders</th>
-                <th>State</th><th>Orders</th>
-                <th>State</th><th>Orders</th>
-              </tr>
-            </thead>
-            <tbody id="mx-mfc-state-table-body"><tr><td colspan="10" style="color:var(--muted);">Loading…</td></tr></tbody>
-          </table>
-        </div>
+      <div class="card" id="mx-catinsight-card" style="margin-bottom:16px;display:none;">
+        <div class="card-title" style="margin-bottom:14px;">Key Insight</div>
+        <div class="insight-text" id="mx-catinsight-disp"></div>
       </div>
-
-    </div><!-- /mx-fulfillment-cs -->
+    </div><!-- /mx-insights -->
 
     <div class="channel-page" id="mx-stewardship">
 
@@ -4841,18 +4808,37 @@ window.SVGCanvas=exports;})();
 
     </div>
     <div class="channel-page" id="mx-opportunities">
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:14px;" id="mx-opportunities-date-note">Loading…</div>
 
-      <div class="section-label">Subscribe &amp; Save</div>
-      <div class="kpi-row" style="margin-bottom:20px;">
-        <div class="kpi-card" id="mx-kpi-active-subs"><div class="kpi-label">Active Subscriptions</div><div class="kpi-value" style="font-size:36px;">—</div><div class="kpi-mom flat">Loading…</div></div>
-        <div class="kpi-card" id="mx-kpi-retention"><div class="kpi-label">Subscribe &amp; Save Retention (90 Days)</div><div class="kpi-value" style="font-size:36px;">—</div><div class="kpi-mom flat">Loading…</div></div>
-      </div>
-      <div class="card" style="margin-bottom:20px;">
+      <div class="card" style="margin-bottom:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <div class="card-title" style="margin-bottom:0;">Active Subscriptions by Month</div>
-          <div id="legend-mx-sns" style="display:flex;align-items:center;"></div>
+          <div style="display:inline-block;background:rgba(0,31,96,.06);border:1px solid rgba(0,31,96,.15);border-radius:4px;padding:3px 10px;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);">What's Been Accomplished</div>
         </div>
-        <div style="position:relative;height:320px;"><canvas id="mx-chart-sns"></canvas></div>
+        <div class="insight-grid" id="mx-acc-grid">
+          <div class="opp-card" id="mx-acc-card-1" style="display:none;">
+            <div class="opp-title" id="mx-acc-title-1"></div>
+            <div class="opp-subtitle" id="mx-acc-subtitle-1"></div>
+            <div class="opp-body" id="mx-acc-body-1"></div>
+            <div class="opp-card-images" id="mx-acc1-images-disp" style="display:none;"></div>
+          </div>
+          <div class="opp-card" id="mx-acc-card-2" style="display:none;">
+            <div class="opp-title" id="mx-acc-title-2"></div>
+            <div class="opp-subtitle" id="mx-acc-subtitle-2"></div>
+            <div class="opp-body" id="mx-acc-body-2"></div>
+            <div class="opp-card-images" id="mx-acc2-images-disp" style="display:none;"></div>
+          </div>
+          <div class="opp-card" id="mx-acc-card-3" style="display:none;">
+            <div class="opp-title" id="mx-acc-title-3"></div>
+            <div class="opp-subtitle" id="mx-acc-subtitle-3"></div>
+            <div class="opp-body" id="mx-acc-body-3"></div>
+          </div>
+          <div class="opp-card" id="mx-acc-card-4" style="display:none;">
+            <div class="opp-title" id="mx-acc-title-4"></div>
+            <div class="opp-subtitle" id="mx-acc-subtitle-4"></div>
+            <div class="opp-body" id="mx-acc-body-4"></div>
+          </div>
+        </div>
+        <div id="mx-acc-empty-state" style="display:none;color:var(--muted);font-size:12px;font-style:italic;">Nothing added for this report.</div>
       </div>
 
       <div class="card" style="margin-bottom:16px;">
@@ -4881,7 +4867,7 @@ window.SVGCanvas=exports;})();
             <div class="opp-body" id="mx-opp-body-4"></div>
           </div>
         </div>
-        <div id="mx-opp-empty-state" style="display:none;color:var(--muted);font-size:12px;padding:8px 0;">No opportunities added yet.</div>
+        <div id="mx-opp-empty-state" style="display:none;color:var(--muted);font-size:12px;padding:8px 0;">No opportunities added for this report.</div>
       </div>
 
     </div>
@@ -5296,7 +5282,7 @@ window.SVGCanvas=exports;})();
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_BUSINESS_REPORT.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_BUSINESS_REPORT.gid+'#gid='+window.SHEET_CFG.SHEET_BUSINESS_REPORT.gid,'_blank');return false;"><span class="sheet-link-icon">📊</span>Business Report</a>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_ORDERS.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_ORDERS.gid+'#gid='+window.SHEET_CFG.SHEET_ORDERS.gid,'_blank');return false;"><span class="sheet-link-icon">📦</span>Amazon Orders</a>        <div style="border-top:1px solid var(--border2);margin:6px 4px;"></div>
         <a href="#" onclick="return false;" style="opacity:.5;cursor:not-allowed;"><span class="sheet-link-icon">🥇</span>Competitor Research (pending)</a>
-        <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.gid+'#gid='+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.gid,'_blank');return false;"><span class="sheet-link-icon">🔑</span>Keyword Tracker — just-bjorn (per-keyword)</a>
+        <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.gid+'#gid='+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.gid,'_blank');return false;"><span class="sheet-link-icon">🔑</span>Keyword Tracker — high-on-love (per-keyword)</a>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_MASTER_SKU_LIST.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_MASTER_SKU_LIST.gid+'#gid='+window.SHEET_CFG.SHEET_MASTER_SKU_LIST.gid,'_blank');return false;"><span class="sheet-link-icon">🏷️</span>Master SKU List</a>
         <div style="border-top:1px solid var(--border2);margin:6px 4px;"></div>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_SEARCH_QUERY_PERFORMANCE.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_SEARCH_QUERY_PERFORMANCE.gid+'#gid='+window.SHEET_CFG.SHEET_SEARCH_QUERY_PERFORMANCE.gid,'_blank');return false;"><span class="sheet-link-icon">🔍</span>Search Query Performance</a>
@@ -6812,7 +6798,7 @@ window.SVGCanvas=exports;})();
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_AD_SEARCH_TERMS.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_AD_SEARCH_TERMS.gid+'#gid='+window.SHEET_CFG.SHEET_AD_SEARCH_TERMS.gid,'_blank');return false;"><span class="sheet-link-icon">🔍</span>Ad Search Terms</a>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_BUSINESS_REPORT.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_BUSINESS_REPORT.gid+'#gid='+window.SHEET_CFG.SHEET_BUSINESS_REPORT.gid,'_blank');return false;"><span class="sheet-link-icon">📊</span>Business Report</a>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_PRODUCT_INVENTORY.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_PRODUCT_INVENTORY.gid+'#gid='+window.SHEET_CFG.SHEET_PRODUCT_INVENTORY.gid,'_blank');return false;"><span class="sheet-link-icon">📦</span>Amazon Products Cache</a>
-        <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.gid+'#gid='+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.gid,'_blank');return false;"><span class="sheet-link-icon">🔑</span>Keyword Tracker — just-bjorn (per-keyword)</a>
+        <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.fileId+'/edit?gid='+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.gid+'#gid='+window.SHEET_CFG.SHEET_KEYWORD_TRACKER.gid,'_blank');return false;"><span class="sheet-link-icon">🔑</span>Keyword Tracker — high-on-love (per-keyword)</a>
         <a href="#" onclick="window.open('https://docs.google.com/spreadsheets/d/'+window.SHEET_CFG.SHEET_INSIGHTS.fileId+'/edit?gid=1273080018#gid=1273080018','_blank');return false;"><span class="sheet-link-icon">📈</span>PPC Strategy (Run PPC Analysis output)</a>
       </div>
     </div>
@@ -7028,7 +7014,7 @@ window.SVGCanvas=exports;})();
     <div class="sheet-link-menu">
       <button class="sheet-link-btn" onclick="document.getElementById('organic-sheet-dropdown').classList.toggle('open')">🔗 Source Sheets <span style="font-size:9px;">▾</span></button>
       <div class="sheet-link-dropdown" id="organic-sheet-dropdown">
-        <a href="#" onclick="return false;" style="opacity:.5;cursor:not-allowed;"><span class="sheet-link-icon">🔑</span>Keyword Tracker — just-bjorn (per-keyword)</a>
+        <a href="#" onclick="return false;" style="opacity:.5;cursor:not-allowed;"><span class="sheet-link-icon">🔑</span>Keyword Tracker — high-on-love (per-keyword)</a>
         <a href="#" onclick="return false;" style="opacity:.5;cursor:not-allowed;"><span class="sheet-link-icon">📦</span>Amazon Products Cache (current listing content)</a>
         <a href="#" onclick="return false;" style="opacity:.5;cursor:not-allowed;"><span class="sheet-link-icon">🔍</span>Ad Search Terms</a>
         <a href="#" onclick="return false;" style="opacity:.5;cursor:not-allowed;"><span class="sheet-link-icon">📝</span>Insights Log (Run Analysis output)</a>
@@ -7835,11 +7821,52 @@ const pageTitles = {
   prb:'Prohibition Wellness',
   home:'Home — High On Love',
   overview:'Overview — High On Love',sales:'Sales — High On Love','sales-external':'Sales — High On Love',marketing:'Marketing — High On Love','marketing-external':'Marketing — High On Love',
-  events:'Events — High On Love',inventory:'Inventory — High On Love','inventory-external':'Inventory — High On Love',fulfillment:'Fulfillment — High On Love',
+  events:'Events — High On Love','events-external':'Events — High On Love',inventory:'Inventory — High On Love','inventory-external':'Inventory — High On Love',fulfillment:'Fulfillment — High On Love',
   insights:'Insights — High On Love',traffic:'Traffic — High On Love',listing:'Listing Audit — High On Love',ppc:'PPC — High On Love',organic:'Organic — High On Love'
 };
 
+// ── External Events approval lock (2026-12-16 porting guide) ─────────────
+// For each event tab: the event's newest year (same per-brand pick as the
+// reports), then that year's row on the high-on-love_events tab of Report
+// Insights. Approved → class ev-ok (report shows). Otherwise the tab shows
+// "<Event> data coming soon". Strategy has nothing to approve and always shows.
+window.applyEventsApprovalLock = function () {
+  if (window.__evLockPromise) return window.__evLockPromise;
+  const TABS = {
+    'ev-spring':   'Big Spring Sale',
+    'ev-primeday': 'Prime Day',
+    'ev-pbdd':     'Prime Big Deal Days',
+    'ev-bfcm':     'Black Friday & Cyber Monday',
+  };
+  window.__evLockPromise = Promise.all(Object.keys(TABS).map(async tabId => {
+    const name = TABS[tabId];
+    const tab = document.getElementById(tabId);
+    if (!tab) return;
+    let msg = tab.querySelector(':scope > .ev-locked-msg');
+    if (!msg) { msg = document.createElement('div'); msg.className = 'ev-locked-msg'; tab.insertBefore(msg, tab.firstChild); }
+    msg.textContent = 'Loading…';
+    let ok = false;
+    try {
+      const yr = typeof window.getLatestEventYear === 'function' ? await window.getLatestEventYear(name) : null;
+      if (yr && typeof window.reportInsightsFetchRow === 'function') {
+        const row = await window.reportInsightsFetchRow(window.DASH_BRAND.id + '_events', { event_name: name, event_year: String(yr) });
+        ok = !!row && String(row.status || '').trim() === 'Approved';
+      }
+    } catch (e) {
+      console.warn('[EventsExternal] approval check failed for', name, e.message);
+    }
+    tab.classList.toggle('ev-ok', ok);
+    msg.textContent = ok ? '' : `${name} data coming soon`;
+  }));
+  return window.__evLockPromise;
+};
+
 function showPage(id, btn) {
+  // External Events (2026-12-16): same #page-events, opened read-only. Event
+  // tabs show only once that event's newest year is Approved.
+  let eventsReadonly = false;
+  if (id === 'events-external') { eventsReadonly = true; id = 'events'; }
+  if (id === 'events') { const _evPg = document.getElementById('page-events'); if (_evPg) _evPg.classList.toggle('ev-readonly', eventsReadonly); }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
@@ -7865,12 +7892,18 @@ function showPage(id, btn) {
   const pdfBtn = document.getElementById('pdf-export-btn');
   if (pdfBtn) {
     const exportablePages = ['sales', 'marketing', 'events'];
-    pdfBtn.style.display = exportablePages.includes(id) ? 'flex' : 'none';
+    pdfBtn.style.display = (exportablePages.includes(id) && !eventsReadonly) ? 'flex' : 'none';
   }
   const pdfPicker = document.getElementById('pdf-events-picker');
   if (pdfPicker) {
     const exportablePages = ['sales', 'marketing', 'events'];
-    pdfPicker.style.display = exportablePages.includes(id) ? 'flex' : 'none';
+    pdfPicker.style.display = (exportablePages.includes(id) && !eventsReadonly) ? 'flex' : 'none';
+  }
+  if (eventsReadonly) {
+    if (typeof window.applyEventsApprovalLock === 'function') window.applyEventsApprovalLock();
+    const _evAc = document.querySelector('#page-events .channel-page.active');
+    const _evInit = { 'ev-spring': 'initBigSpringSaleReport', 'ev-primeday': 'initPrimeDayReport', 'ev-pbdd': 'initPBDDReport', 'ev-bfcm': 'initBFCMReport' }[_evAc && _evAc.id];
+    if (_evInit && typeof window[_evInit] === 'function') window[_evInit]();
   }
 
   // Auto-init first active channel when navigating to Sales or Marketing
@@ -8175,8 +8208,17 @@ function renderStewardshipCharts(investData, impressData) {
 // sheet from here — every fetch logs the actual column headers it found,
 // so if a guess is wrong it's immediately visible in the console rather
 // than requiring another blind round-trip. Per Jaclyn 2026-07-14.
-async function initSns() {
-  const canvas = document.getElementById('chart-sns');
+async function initSns(opts) {
+  // opts (added 2026-12-16, external Marketing > Insights): { ids: { canvas,
+  // subs, retention, legend }, chartVar, endKey:{year,month} }. No argument =
+  // exactly the old internal behaviour (chart-sns, the internal chart var, today).
+  opts = opts || {};
+  const _ids = Object.assign({ canvas: 'chart-sns', subs: 'kpi-active-subs', retention: 'kpi-retention', legend: 'legend-sns' }, opts.ids || {});
+  const _chartVar = opts.chartVar || '_snsChart';
+  const _endKey = opts.endKey || null;
+  // Reference "today": the month after endKey, so "last completed month" = endKey.
+  const _snsRef = _endKey ? new Date(_endKey.year, _endKey.month, 1) : new Date();
+  const canvas = document.getElementById(_ids.canvas);
   if (!canvas) return;
 
   function csvUrl(sheetId, gid) {
@@ -8236,8 +8278,8 @@ async function initSns() {
   // to the same safe, ID-based pattern retentionKpiEl already used below
   // — resolves correctly regardless of which page/container the card
   // lives in.
-  const subsKpiEl = document.querySelector('#kpi-active-subs .kpi-value') || null;
-  const retentionKpiEl = document.querySelector('#kpi-retention .kpi-value') || null;
+  const subsKpiEl = document.querySelector('#' + _ids.subs + ' .kpi-value') || null;
+  const retentionKpiEl = document.querySelector('#' + _ids.retention + ' .kpi-value') || null;
 
   try {
     const [totalsCsv, retentionCsv] = await Promise.all([
@@ -8275,7 +8317,7 @@ async function initSns() {
         // new month's row, the KPI showed this month (e.g. Nov 14, ▲ vs Oct)
         // while the chart ended at Oct (13). KPI + MOM now = last full month
         // vs the month before it, matching the chart.
-        { const _n = new Date(); if (!isNaN(x.y) && !isNaN(x.m) && (x.y * 12 + x.m) >= (_n.getFullYear() * 12 + _n.getMonth() + 1)) return; }
+        { const _n = _snsRef; if (!isNaN(x.y) && !isNaN(x.m) && (x.y * 12 + x.m) >= (_n.getFullYear() * 12 + _n.getMonth() + 1)) return; }
         const total = num(r.total_subscriptions ?? r.total_subs ?? r.subscriptions ?? r.active_subscriptions);
         if (total === null || total === 0) { skipped.push(x.y + '-' + x.m); return; }
         const label = (!isNaN(x.y) && !isNaN(x.m)) ? `${monthAbbr[x.m - 1]} '${String(x.y).slice(2)}` : (r.month_label || r.month || r.date || '');
@@ -8316,7 +8358,7 @@ async function initSns() {
           return 0;
         }
         function jbjYoyBuildDatasets(data) {
-          const now = new Date();
+          const now = _snsRef;
           const currentYear = now.getFullYear();
           const stopMonth = now.getMonth(); // 0-indexed — excludes the current (incomplete) month
           const datasets = [];
@@ -8354,9 +8396,9 @@ async function initSns() {
           }).join('');
         }
         const yoyDatasets = jbjYoyBuildDatasets(yoyRows);
-        if (window._snsChart) { window._snsChart.destroy(); window._snsChart = null; } // initSns() runs twice (Marketing + Sales Insights)
+        if (window[_chartVar]) { window[_chartVar].destroy(); window[_chartVar] = null; } // initSns() runs twice (Marketing + Sales Insights)
         { const _c = Chart.getChart(canvas); if (_c) _c.destroy(); }
-        window._snsChart = new Chart(canvas, {
+        window[_chartVar] = new Chart(canvas, {
           type: 'line',
           data: { labels: YOY_MONTHS, datasets: yoyDatasets },
           options: {
@@ -8375,7 +8417,7 @@ async function initSns() {
             },
           },
         });
-        jbjRenderYoyLegend(window._snsChart, 'legend-sns');
+        jbjRenderYoyLegend(window[_chartVar], _ids.legend);
         if (subsKpiEl) subsKpiEl.textContent = Math.round(values[values.length - 1]).toLocaleString();
         const subsMomEl = subsKpiEl ? subsKpiEl.nextElementSibling : null;
         if (subsMomEl) {
@@ -8412,7 +8454,8 @@ async function initSns() {
       // immediately instead of silently falling back to wrong data again.
       console.log('[HighOnLove][subscriptions] retention sheet — raw brand value per row:', JSON.stringify(rows.map(r => ({ year: r.year, month: r.month, brand: r.brand }))));
       const stripAccentsSns = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const useRows = rows.filter(r => stripAccentsSns(r.brand).toLowerCase().trim() === window.DASH_BRAND.id);
+      const useRows = rows.filter(r => stripAccentsSns(r.brand).toLowerCase().trim() === window.DASH_BRAND.id)
+        .filter(r => !_endKey || ((parseInt(r.year, 10) || 0) * 12 + (parseInt(r.month, 10) || 0)) <= _endKey.year * 12 + _endKey.month); // external: nothing after the approved month
       console.log('[HighOnLove][subscriptions] retention rows — total:', rows.length, '— after STRICT brand filter (no fallback):', useRows.length, '— raw year/month per row:', JSON.stringify(useRows.map(r => ({ year: r.year, month: r.month }))));
 
       // MOM only works if this sheet actually has more than one dated row
@@ -13024,431 +13067,11 @@ async function initSns() {
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════
-// MARKETING (EXTERNAL REPLICA) — Fulfillment & Customer Service
-// Deliberately NOT month-locked — per Jaclyn 2026-07-22, these are rolling/
-// current-state operational metrics (last 30/7 days, current open cases),
-// so this tab always shows live data identical to the internal page. Reuses
-// the same already-parameterized globals (ovCsvUrl, parseCsvToRows,
-// ffLoadStatesGeneric, ffFormatEst, the OV_* sheet ID consts) the internal
-// mfcLoad* functions use — only the non-parameterized ones needed a real
-// copy, retargeted at the mx- prefixed elements.
-// ══════════════════════════════════════════════════════════════════════════════
-let mxMfcShippedChartInstance = null;
-
-async function mxMfcLoadKpis() {
-  try {
-    const csv = await fetch(ovCsvUrl(OV_FULFILLMENT_DAILY_SHEET_ID, '106183169')).then(r => r.ok ? r.text() : '').catch(() => '');
-    const rows = parseCsvToRows(csv).filter(r => (r.brand || '') === window.DASH_BRAND.id);
-    const map = {};
-    rows.forEach(r => { if (r.metric) map[r.metric] = r.value; });
-
-    const shipped30 = document.getElementById('mx-mfc-kpi-shipped30');
-    const procTime  = document.getElementById('mx-mfc-kpi-proctime');
-    const shipCost  = document.getElementById('mx-mfc-kpi-shipcost');
-
-    if (shipped30) shipped30.textContent = map.shipped_orders_30d ? Number(map.shipped_orders_30d).toLocaleString() : '—';
-    if (procTime)  procTime.textContent  = map.avg_processing_time_7d ? `${map.avg_processing_time_7d} days` : '—';
-    if (shipCost)  shipCost.textContent  = map.avg_shipping_cost_7d ? `$${Number(map.avg_shipping_cost_7d).toFixed(2)}` : '—';
-  } catch (err) {
-    console.warn('[MarketingExternal/FulfillmentCS] KPI load failed:', err.message);
-  }
-}
-
-async function mxMfcLoadShippedChart() {
-  const footer = document.getElementById('mx-mfc-chart-footer');
-  try {
-    const csv = await fetch(ovCsvUrl(OV_FULFILLMENT_DAILY_SHEET_ID, window.SHEET_CFG.SHEET_FULFILLMENT_DAILY_SHIPMENTS.gid)).then(r => r.ok ? r.text() : '').catch(() => '');
-    const rows = parseCsvToRows(csv).filter(r => {
-      const day = new Date((r.date || '') + 'T12:00:00').getDay();
-      return day !== 0 && day !== 6;
-    });
-    if (!rows.length) { if (footer) footer.textContent = 'No data yet'; return; }
-
-    const sorted = [...rows].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-    const last30 = sorted.slice(-30);
-    const labels = last30.map(r => new Date(r.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
-    const totals = last30.map(r => parseInt(r.orders_shipped, 10) || 0);
-
-    const canvas = document.getElementById('mx-mfc-shipped-chart');
-    if (!canvas) return;
-
-    if (mxMfcShippedChartInstance) {
-      mxMfcShippedChartInstance.data.labels = labels;
-      mxMfcShippedChartInstance.data.datasets[0].data = totals;
-      mxMfcShippedChartInstance.update();
-    } else {
-      mxMfcShippedChartInstance = new Chart(canvas, {
-        type: 'line',
-        data: { labels, datasets: [{
-          label: 'Orders shipped', data: totals,
-          borderColor: '#001F60', backgroundColor: 'rgba(0,31,96,0.07)',
-          borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
-          pointHoverBackgroundColor: '#001F60', pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2,
-          fill: true, tension: 0.4,
-        }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#fff', borderColor: 'rgba(0,31,96,0.1)', borderWidth: 1,
-              titleColor: '#001F60', bodyColor: '#6B7BA2', padding: 12, boxWidth: 8, boxHeight: 8,
-              callbacks: { label: ctx => `  ${ctx.parsed.y.toLocaleString()} orders` },
-            },
-          },
-          scales: {
-            x: { border: { display: false }, ticks: { color: '#9ba8c0', maxTicksLimit: 10, maxRotation: 0 }, grid: { display: false } },
-            y: { beginAtZero: true, border: { display: false }, ticks: { color: '#9ba8c0' }, grid: { color: 'rgba(0,31,96,.04)' } },
-          },
-        },
-      });
-    }
-
-    const lastRow = sorted[sorted.length - 1];
-    if (footer) footer.textContent = lastRow ? `Last synced · ${ffFormatEst(lastRow.last_updated) || lastRow.date}` : '';
-  } catch (err) {
-    console.warn('[MarketingExternal/FulfillmentCS] chart load failed:', err.message);
-    if (footer) footer.textContent = 'Error loading';
-  }
-}
-
-async function mxMfcLoadStates() {
-  await ffLoadStatesGeneric(OV_FULFILLMENT_STATES_SHEET_ID, window.SHEET_CFG.SHEET_FULFILLMENT_STATES.gid, 'mx-mfc-us-svg', 'mx-mfc-map-tip', 'mx-mfc-state-table-body', 'mx-mfc-map-footer');
-}
-
-async function mxMfcLoadComplianceCases() {
-  const resolvedEl = document.getElementById('mx-mfc-kpi-compliance');
-  const subEl      = document.getElementById('mx-mfc-kpi-compliance-sub');
-  const reviewsEl  = document.getElementById('mx-mfc-kpi-reviews');
-  try {
-    const csv = await fetch(ovCsvUrl(OV_CUSTOMER_SERVICE_SHEET_ID, OV_CUSTOMER_SERVICE_EVOLIS_GID)).then(r => r.ok ? r.text() : '').catch(() => '');
-    const rows = parseCsvToRows(csv);
-    if (!rows.length) return;
-
-    const sorted = [...rows].sort((a, b) => {
-      const ay = parseInt(a.year, 10) || 0, am = parseInt(a.month, 10) || 0;
-      const by = parseInt(b.year, 10) || 0, bm = parseInt(b.month, 10) || 0;
-      return (ay - by) || (am - bm);
-    });
-    const latest = sorted[sorted.length - 1];
-    if (!latest) return;
-
-    if (resolvedEl) resolvedEl.textContent = latest.compliance_cases_resolved !== '' ? latest.compliance_cases_resolved : '—';
-    if (subEl) subEl.textContent = `Open Cases: ${latest.compliance_cases_open !== '' ? latest.compliance_cases_open : '—'}`;
-    if (reviewsEl) reviewsEl.textContent = latest.reviews_requested !== '' ? Number(latest.reviews_requested).toLocaleString() : '—';
-  } catch (err) {
-    console.warn('[MarketingExternal/FulfillmentCS] compliance cases load failed:', err.message);
-  }
-}
-
-async function mxMfcLoadReturns() {
-  const valEl = document.getElementById('mx-mfc-kpi-returns');
-  const subEl = document.getElementById('mx-mfc-kpi-returns-sub');
-  try {
-    const { year, month } = mfcGetLastFullMonth();
-    const prefix = `${year}-${String(month).padStart(2, '0')}`;
-    const [amzCsv, wmtCsv, webCsv, totalOrdersThisMonth] = await Promise.all([
-      fetch(ovCsvUrl(OV_RETURNS_SHEET_ID, OV_RETURNS_EVOLIS_GID)).then(r => r.ok ? r.text() : '').catch(() => ''),
-      fetch(ovCsvUrl(OV_WMT_RETURNS_SHEET_ID, OV_WMT_RETURNS_GID)).then(r => r.ok ? r.text() : '').catch(() => ''),
-      fetch(ovCsvUrl(OV_WEB_ORDERS_SHEET_ID, OV_WEB_RETURNS_GID)).then(r => r.ok ? r.text() : '').catch(() => ''),
-      getBlendedOrdersForMonth(year, month),
-    ]);
-
-    const stripAccents = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const isEvolis = r => stripAccents(r.brand || '').toLowerCase().trim() === window.DASH_BRAND.id;
-    function countReturnsForMonth(csv, dateField) {
-      return parseCsvToRows(csv).filter(isEvolis).filter(r => {
-        return mfcNormalizeDate(r[dateField]).substring(0, 7) === prefix;
-      }).length;
-    }
-    const amzReturnsThisMonth = countReturnsForMonth(amzCsv, 'return_date');
-    const wmtReturnsThisMonth = countReturnsForMonth(wmtCsv, 'return_date');
-    const webReturnsThisMonth = countReturnsForMonth(webCsv, 'refund_date');
-    const returnsThisMonth = amzReturnsThisMonth + wmtReturnsThisMonth + webReturnsThisMonth;
-
-    if (valEl) valEl.textContent = returnsThisMonth.toLocaleString();
-    if (subEl) subEl.textContent = totalOrdersThisMonth > 0 ? `Return rate: ${((returnsThisMonth / totalOrdersThisMonth) * 100).toFixed(1)}%` : 'Return rate: —';
-  } catch (err) {
-    console.warn('[MarketingExternal/FulfillmentCS] returns load failed:', err.message);
-  }
-}
-
-window.initMarketingFulfillmentCSExternal = async function() {
-  if (window._mfcExternalPromise) return window._mfcExternalPromise;
-  window._mfcExternalPromise = Promise.all([
-    mxMfcLoadKpis(), mxMfcLoadShippedChart(), mxMfcLoadStates(), mxMfcLoadReturns(), mxMfcLoadComplianceCases(),
-  ]);
-  return window._mfcExternalPromise;
-};
-
-async function initSnsExternal() {
-  const canvas = document.getElementById('mx-chart-sns');
-  if (!canvas) return;
-
-  function csvUrl(sheetId, gid) {
-    return `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
-  }
-  function looksLikeCsv(t) {
-    t = (t || '').trim();
-    return t.length > 0 && !t.startsWith('<') && !t.startsWith('{');
-  }
-  function splitCsvLine(line) {
-    const out = []; let cur = ''; let inQ = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (inQ) {
-        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-        else if (ch === '"') { inQ = false; }
-        else { cur += ch; }
-      } else {
-        if (ch === '"') inQ = true;
-        else if (ch === ',') { out.push(cur); cur = ''; }
-        else cur += ch;
-      }
-    }
-    out.push(cur);
-    return out;
-  }
-  function csvToRows(text) {
-    const lines = text.replace(/\r/g, '').split('\n').filter(l => l.length > 0);
-    if (lines.length < 2) return [];
-    const headers = splitCsvLine(lines[0]).map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
-    return lines.slice(1).map(line => {
-      const cells = splitCsvLine(line);
-      const row = {};
-      headers.forEach((h, i) => { row[h] = (cells[i] || '').trim(); });
-      return row;
-    });
-  }
-  function num(v) {
-    if (v === undefined || v === null || v === '') return null;
-    const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
-    return isNaN(n) ? null : n;
-  }
-  function isEvolisRow(row) {
-    const b = (row.brand || '').toLowerCase().trim();
-    return !row.brand || b === window.DASH_BRAND.id;
-  }
-
-  // Same spreadsheet as initStewardshipLive's SUMMARY_SHEET_ID, different tab.
-  const TOTALS_SHEET_ID = window.SHEET_CFG.SHEET_STEWARDSHIP_SUMMARY.fileId; // Stewardship Summary
-  const TOTALS_GID = window.SHEET_CFG.SHEET_STEWARDSHIP_SUMMARY.gid;                                   // évolis tab — corrected per Jaclyn 2026-07-14 (was 346552515, wrong tab)
-  const RETENTION_SHEET_ID = window.SHEET_CFG.SHEET_SUBSCRIPTIONS.fileId;  // Subscriptions cache — confirmed correct directly from Jaclyn's own URL text 2026-07-28 (my prior 'KR' correction was wrong — misread a screenshot; P and R look nearly identical in that font). The real bug was ONLY the gid below, which pointed at a tab with pbj's data instead of évolis's.
-  const RETENTION_GID = window.SHEET_CFG.SHEET_SUBSCRIPTIONS.gid;                                   // window.DASH_BRAND.id tab, confirmed directly from Jaclyn's screenshot 2026-07-28 (previous gid 1742224413 was also wrong — different tab in the wrong file entirely)
-
-  const kpiValues = document.querySelectorAll('#mx-opportunities .kpi-value');
-  const subsKpiEl = kpiValues[0] || null;
-  const retentionKpiEl = document.querySelector('#mx-kpi-retention .kpi-value') || null;
-
-  try {
-    const [totalsCsv, retentionCsv] = await Promise.all([
-      fetch(csvUrl(TOTALS_SHEET_ID, TOTALS_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : (console.warn('[HighOnLove][subscriptions] totals sheet fetch not ok:', r.status, r.url), '')).catch(e => (console.warn('[HighOnLove][subscriptions] totals sheet fetch error:', e.message), '')),
-      fetch(csvUrl(RETENTION_SHEET_ID, RETENTION_GID) + `&_cb=${Date.now()}`).then(r => r.ok ? r.text() : (console.warn('[HighOnLove][subscriptions] retention sheet fetch not ok:', r.status, r.url), '')).catch(e => (console.warn('[HighOnLove][subscriptions] retention sheet fetch error:', e.message), '')),
-    ]);
-
-    // ── Active Subscriptions: bar chart + KPI ───────────────────────────
-    if (looksLikeCsv(totalsCsv)) {
-      const rows = csvToRows(totalsCsv);
-      console.log('[HighOnLove][subscriptions] totals sheet columns:', rows.length ? Object.keys(rows[0]) : '(no rows)');
-      console.log('[HighOnLove][subscriptions] totals sheet total row count (before any filtering):', rows.length);
-
-      const brandRows = rows.filter(isEvolisRow);
-      const useRows = brandRows.length ? brandRows : rows;
-      console.log('[HighOnLove][subscriptions] rows after brand filter:', useRows.length, '(', rows.length - useRows.length, 'dropped by brand filter )');
-
-      const withDate = useRows.map(r => ({ row: r, y: parseInt(r.year, 10), m: parseInt(r.month, 10) }));
-      const sortable = withDate.length > 0 && withDate.every(x => !isNaN(x.y) && !isNaN(x.m));
-      if (sortable) withDate.sort((a, b) => (a.y - b.y) || (a.m - b.m));
-      if (withDate.length) {
-        console.log('[HighOnLove][subscriptions] full year/month range present in sheet (regardless of whether total_subscriptions is populated):',
-          withDate[0].y + '-' + withDate[0].m, 'to', withDate[withDate.length - 1].y + '-' + withDate[withDate.length - 1].m);
-      }
-
-      const monthAbbr = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const labels = [], values = [], years = [];
-      const skipped = [];
-      withDate.forEach(x => {
-        const r = x.row;
-        // FIXED 2026-11-24 per Jaclyn: skip the current (incomplete) month and
-        // anything later. The chart already stops at the last full month, but
-        // the KPI used the newest row in the sheet — so once the cron wrote the
-        // new month's row, the KPI showed this month (e.g. Nov 14, ▲ vs Oct)
-        // while the chart ended at Oct (13). KPI + MOM now = last full month
-        // vs the month before it, matching the chart.
-        { const _n = new Date(); if (!isNaN(x.y) && !isNaN(x.m) && (x.y * 12 + x.m) >= (_n.getFullYear() * 12 + _n.getMonth() + 1)) return; }
-        const total = num(r.total_subscriptions ?? r.total_subs ?? r.subscriptions ?? r.active_subscriptions);
-        if (total === null || total === 0) { skipped.push(x.y + '-' + x.m); return; }
-        const label = (!isNaN(x.y) && !isNaN(x.m)) ? `${monthAbbr[x.m - 1]} '${String(x.y).slice(2)}` : (r.month_label || r.month || r.date || '');
-        labels.push(label);
-        values.push(total);
-        years.push(x.y);
-      });
-      if (skipped.length) {
-        console.warn('[HighOnLove][subscriptions] skipped', skipped.length, 'row(s) with no usable total_subscriptions value — these months are NOT in the chart:', skipped.join(', '));
-      }
-
-      // Trailing 13 months only — chronologically sorted already, so this
-      // is just "keep the last 13 of however many months made it through
-      // the filtering above." Confirmed 2026-07-21.
-      const TRAILING_MONTHS = 13;
-      const trimmedLabels = labels.slice(-TRAILING_MONTHS);
-      const trimmedValues = values.slice(-TRAILING_MONTHS);
-      const trimmedYears  = years.slice(-TRAILING_MONTHS);
-
-      console.log('[HighOnLove][subscriptions] months actually plotted on the chart (trailing', TRAILING_MONTHS, 'of', labels.length, 'available):', trimmedLabels.join(', '));
-
-      if (values.length) {
-        // Color by calendar year: 2024 sand, 2025 slate, 2026 navy. Falls
-        // back gracefully for any other year (older -> sand-ish, newer ->
-        // navy) so this doesn't quietly break once 2027 data shows up.
-        const YEAR_COLORS = { 2024: '#f4dfd0', 2025: '#6b7ba2', 2026: '#001f60' };
-        const distinctYears = [...new Set(trimmedYears)].sort((a, b) => a - b);
-        const bg = trimmedYears.map(y => {
-          if (YEAR_COLORS[y]) return YEAR_COLORS[y];
-          const idx = distinctYears.indexOf(y);
-          return idx <= 0 ? '#f4dfd0' : (idx === distinctYears.length - 1 ? '#001f60' : '#6b7ba2');
-        });
-        window._snsChartExternal = new Chart(canvas, {
-          type: 'bar',
-          data: { labels: trimmedLabels, datasets: [{ label: 'Active Subscriptions', data: trimmedValues, backgroundColor: bg }] },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(0,0,0,0.04)' }, beginAtZero: true } }
-          }
-        });
-        if (subsKpiEl) subsKpiEl.textContent = Math.round(values[values.length - 1]).toLocaleString();
-        const subsMomEl = subsKpiEl ? subsKpiEl.nextElementSibling : null;
-        if (subsMomEl) {
-          if (values.length >= 2 && values[values.length - 2]) {
-            const p = Math.round(((values[values.length - 1] - values[values.length - 2]) / values[values.length - 2]) * 100);
-            const cls = p === 0 ? 'flat' : p > 0 ? 'up' : 'dn';
-            const arrow = p === 0 ? '' : p > 0 ? '▲ ' : '▼ ';
-            subsMomEl.className = 'kpi-mom ' + cls;
-            subsMomEl.textContent = `${arrow}${Math.abs(p)}% MOM`;
-          } else {
-            subsMomEl.className = 'kpi-mom flat';
-            subsMomEl.textContent = '—';
-          }
-        }
-      } else {
-        console.warn('[HighOnLove][subscriptions] no total_subscriptions values matched in totals sheet — check TOTALS_GID/column name. Available columns:', rows.length ? Object.keys(rows[0]) : '(none)');
-      }
-    } else {
-      console.warn('[HighOnLove][subscriptions] totals sheet did not return CSV (check it is published/shared, and TOTALS_GID is correct).');
-    }
-
-    // ── Subscribe & Save Retention KPI ───────────────────────────────────
-    if (looksLikeCsv(retentionCsv)) {
-      const rows = csvToRows(retentionCsv);
-      console.log('[HighOnLove][subscriptions] retention sheet columns:', rows.length ? Object.keys(rows[0]) : '(no rows)');
-      // Strict, explicit brand match on this sheet's own 'brand' column —
-      // NOT the shared isEvolisRow() helper, and deliberately NO fallback
-      // to "use all rows" if zero match. Confirmed 2026-07-28: this sheet
-      // is shared across multiple brands (a real row came back with
-      // brand:"pbj"), and the old fallback silently showed that other
-      // brand's retention value as if it were évolis's own — worse than
-      // showing nothing. Logging every row's actual brand value so a
-      // future mismatch (e.g. a casing/accent variant) is visible
-      // immediately instead of silently falling back to wrong data again.
-      console.log('[HighOnLove][subscriptions] retention sheet — raw brand value per row:', JSON.stringify(rows.map(r => ({ year: r.year, month: r.month, brand: r.brand }))));
-      const stripAccentsSns = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const useRows = rows.filter(r => stripAccentsSns(r.brand).toLowerCase().trim() === window.DASH_BRAND.id);
-      console.log('[HighOnLove][subscriptions] retention rows — total:', rows.length, '— after STRICT brand filter (no fallback):', useRows.length, '— raw year/month per row:', JSON.stringify(useRows.map(r => ({ year: r.year, month: r.month }))));
-
-      // MOM only works if this sheet actually has more than one dated row
-      // per brand (i.e. it's historical, not a single current snapshot).
-      // Detecting that rather than assuming it, so this doesn't silently
-      // show a fabricated MOM if the sheet turns out to be snapshot-only.
-      const withDateR = useRows.map(r => ({ row: r, y: parseInt(r.year, 10), m: parseInt(r.month, 10) }));
-      const hasHistory = withDateR.length > 1 && withDateR.every(x => !isNaN(x.y) && !isNaN(x.m));
-      if (!hasHistory) {
-        console.warn('[HighOnLove][subscriptions] hasHistory=false — reason:', withDateR.length <= 1 ? ('only ' + withDateR.length + ' row(s) after brand filter, need 2+') : 'year/month not parsing as numbers on every row — check column names/values above');
-      }
-      if (hasHistory) withDateR.sort((a, b) => (a.y - b.y) || (a.m - b.m));
-
-      function readRetention(r) {
-        if (!r) return null;
-        let v = num(r.retention_90_day ?? r.retention_90 ?? r.retention ?? r.retention_rate ?? r.subscribe_save_retention);
-        if (v !== null && v > 0 && v <= 1) v = v * 100;
-        return v;
-      }
-
-      // Walk backward from the most recent dated row to find the latest
-      // one that actually HAS a retention value — the current calendar
-      // month's row can exist (year/month populated) with retention still
-      // blank if this month isn't finished computing yet. Picking strictly
-      // "the last row by date" regardless of blankness was the actual bug
-      // here: 2026-07's row exists but is blank, while 2026-03 through
-      // 2026-06 all have real 70.4 values. Confirmed via Jaclyn's sheet
-      // screenshot, 2026-07-28.
-      let brandRow = null, prevBrandRow = null;
-      if (hasHistory) {
-        for (let i = withDateR.length - 1; i >= 0; i--) {
-          if (readRetention(withDateR[i].row) === null) continue;
-          brandRow = withDateR[i].row;
-          for (let j = i - 1; j >= 0; j--) {
-            if (readRetention(withDateR[j].row) === null) continue;
-            prevBrandRow = withDateR[j].row;
-            break;
-          }
-          break;
-        }
-      }
-      if (!brandRow) brandRow = useRows[0] || rows[0];
-
-      let retentionVal = readRetention(brandRow);
-      const retentionPrevVal = readRetention(prevBrandRow);
-
-      if (retentionVal !== null) {
-        console.log('[HighOnLove][subscriptions] raw retention value:', retentionVal, '— history available for MOM:', hasHistory); console.log('[HighOnLove][subscriptions] DEBUG brandRow:', JSON.stringify(brandRow), '— prevBrandRow:', JSON.stringify(prevBrandRow), '— all rows w/ y/m/retention:', JSON.stringify(withDateR.map(x => ({y:x.y, m:x.m, retention_90_day: x.row.retention_90_day}))));
-        if (retentionKpiEl) retentionKpiEl.textContent = Math.round(retentionVal) + '%';
-        // 2026-07-16: was a fragile CSS positional selector
-        // ('#m-opportunities .kpi-row .kpi-card:nth-child(2) .kpi-mom') that
-        // silently returned null if anything about the surrounding markup
-        // didn't match exactly — leaving the static "Loading…" placeholder
-        // untouched forever, with no error anywhere to flag it. Deriving it
-        // from retentionKpiEl.nextElementSibling instead — since that same
-        // reference already correctly resolves (confirmed: the value itself
-        // displays correctly), its next sibling in the same .kpi-card is
-        // guaranteed to be the .kpi-mom div by construction, not by a
-        // selector string that has to happen to still match. Per Jaclyn
-        // 2026-07-16.
-        const retMomEl = retentionKpiEl ? retentionKpiEl.nextElementSibling : null;
-        if (retMomEl) {
-          if (retentionPrevVal) {
-            const ppDiff = Math.round(retentionVal - retentionPrevVal);
-            const cls = ppDiff === 0 ? 'flat' : ppDiff > 0 ? 'up' : 'dn';
-            const arrow = ppDiff === 0 ? '' : ppDiff > 0 ? '▲ ' : '▼ ';
-            retMomEl.className = 'kpi-mom ' + cls;
-            retMomEl.textContent = `${arrow}${Math.abs(ppDiff)}% MOM`;
-          } else {
-            retMomEl.className = 'kpi-mom flat';
-            retMomEl.textContent = '—';
-            if (!hasHistory) console.warn('[HighOnLove][subscriptions] retention sheet appears to be a single current-value snapshot (no year/month history per brand) — MOM left blank rather than fabricated.');
-          }
-        } else {
-          console.warn('[HighOnLove][subscriptions] retMomEl not found — retentionKpiEl has no nextElementSibling, check #kpi-retention markup.');
-        }
-      } else {
-        if (retentionKpiEl) { retentionKpiEl.textContent = '—'; if (retentionKpiEl.nextElementSibling) { retentionKpiEl.nextElementSibling.className = 'kpi-mom flat'; retentionKpiEl.nextElementSibling.textContent = 'No retention data yet'; } }
-        console.warn('[HighOnLove][subscriptions] no retention value matched in retention sheet — check RETENTION_GID/column name. Available columns:', rows.length ? Object.keys(rows[0]) : '(none)');
-      }
-    } else {
-      console.warn('[HighOnLove][subscriptions] retention sheet did not return CSV (check it is published/shared, and RETENTION_GID is correct).');
-    }
-  } catch (err) {
-    console.error('[HighOnLove][subscriptions] fetch/parse failed:', err);
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
 // MARKETING PAGE (EXTERNAL REPLICA) — orchestrator
-// Brand Stewardship and the Future Opportunities cards lock to the same
+// Insights, Brand Stewardship and Opportunities all lock to the same
 // Approved month Sales does (shared resolver — no second fetch if Sales was
-// already visited this session). Fulfillment & CS and Subscribe & Save are
-// deliberately left live/current — see Jaclyn 2026-07-22.
+// already visited this session). Updated 2026-12-16 per the porting guide:
+// Fulfillment & CS moved to the external Fulfillment page.
 // ══════════════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
@@ -13460,37 +13083,80 @@ async function initSnsExternal() {
     else { el.style.display = 'none'; }
   }
 
-  async function renderFutureOpportunitiesExternal(key) {
-    const emptyEl = document.getElementById('mx-opp-empty-state');
-    if (!key || typeof window.reportInsightsFetchRow !== 'function') {
-      [1,2,3,4].forEach(n => { const c = document.getElementById(`mx-opp-card-${n}`); if (c) c.style.display = 'none'; });
-      if (emptyEl) { emptyEl.textContent = 'No approved report available yet.'; emptyEl.style.display = 'block'; }
+  function escHtml(v) {
+    const d = document.createElement('div');
+    d.textContent = String(v == null ? '' : v);
+    return d.innerHTML;
+  }
+
+  // Same read-only rules as the internal Marketing > Opportunities tab, from
+  // the approved month's Report Insights row (2026-12-16 porting guide).
+  function renderOpportunitiesExternal(key, row) {
+    const accEmpty = document.getElementById('mx-acc-empty-state');
+    const oppEmpty = document.getElementById('mx-opp-empty-state');
+    const hideAll = () => [1, 2, 3, 4].forEach(n => {
+      ['mx-acc-card-', 'mx-opp-card-'].forEach(p => { const c = document.getElementById(p + n); if (c) c.style.display = 'none'; });
+    });
+    if (!key) {
+      hideAll();
+      [accEmpty, oppEmpty].forEach(el => { if (el) { el.textContent = 'No approved report available yet.'; el.style.display = 'block'; } });
       return;
     }
-    try {
-      const row = await window.reportInsightsFetchRow(window.DASH_BRAND.id, { year: String(key.year), month: String(key.month) });
-      let anyVisible = false;
-      [1,2,3,4].forEach(n => {
-        const title    = row ? (row[`opp${n}_title`]    || '') : '';
-        const subtitle = row ? (row[`opp${n}_subtitle`] || '') : '';
-        const body     = row ? (row[`opp${n}_body`]     || '') : '';
-        const card = document.getElementById(`mx-opp-card-${n}`);
-        if (!card) return;
-        if (title) {
-          anyVisible = true;
-          card.style.display = '';
-          document.getElementById(`mx-opp-title-${n}`).textContent = title;
-          const subEl = document.getElementById(`mx-opp-subtitle-${n}`);
-          if (subtitle) { subEl.textContent = subtitle; subEl.style.display = ''; }
-          else { subEl.textContent = ''; subEl.style.display = 'none'; }
-          document.getElementById(`mx-opp-body-${n}`).textContent = body;
-        } else {
-          card.style.display = 'none';
-        }
-      });
-      if (emptyEl) { emptyEl.textContent = 'No opportunities added for this report.'; emptyEl.style.display = anyVisible ? 'none' : 'block'; }
-    } catch (e) {
-      console.warn('[MarketingExternal] Future Opportunities fetch failed:', e.message);
+    const get = k => (row ? String(row[k] || '').trim() : '');
+
+    // What's Been Accomplished — a card shows when any of its fields is filled.
+    let anyAcc = false;
+    [1, 2, 3, 4].forEach(n => {
+      const card = document.getElementById(`mx-acc-card-${n}`);
+      if (!card) return;
+      const title = get(`accomplished${n}_title`);
+      const subtitle = get(`accomplished${n}_subtitle`);
+      const body = get(`accomplished${n}_body`);
+      const imgs = n <= 2 ? [1, 2, 3, 4, 5, 6].map(i => get(`accomplished${n}_image${i}`)).filter(Boolean) : [];
+      if (!(title || subtitle || body || imgs.length)) { card.style.display = 'none'; return; }
+      anyAcc = true;
+      card.style.display = '';
+      document.getElementById(`mx-acc-title-${n}`).textContent = title;
+      const subEl = document.getElementById(`mx-acc-subtitle-${n}`);
+      subEl.textContent = subtitle; subEl.style.display = subtitle ? '' : 'none';
+      document.getElementById(`mx-acc-body-${n}`).textContent = body;
+      const imgEl = document.getElementById(`mx-acc${n}-images-disp`);
+      if (imgEl) {
+        if (imgs.length) {
+          imgEl.style.display = 'flex';
+          imgEl.innerHTML = imgs.map(u => `<img src="${escHtml(u)}" class="opp-card-img" alt="" onerror="this.style.display='none'">`).join('');
+        } else { imgEl.innerHTML = ''; imgEl.style.display = 'none'; }
+      }
+    });
+    if (accEmpty) { accEmpty.textContent = 'Nothing added for this report.'; accEmpty.style.display = anyAcc ? 'none' : 'block'; }
+
+    // Future Opportunities — a card shows only when its title is filled.
+    let anyOpp = false;
+    [1, 2, 3, 4].forEach(n => {
+      const card = document.getElementById(`mx-opp-card-${n}`);
+      if (!card) return;
+      const title = get(`opp${n}_title`);
+      if (!title) { card.style.display = 'none'; return; }
+      anyOpp = true;
+      card.style.display = '';
+      document.getElementById(`mx-opp-title-${n}`).textContent = title;
+      const subtitle = get(`opp${n}_subtitle`);
+      const subEl = document.getElementById(`mx-opp-subtitle-${n}`);
+      subEl.textContent = subtitle; subEl.style.display = subtitle ? '' : 'none';
+      document.getElementById(`mx-opp-body-${n}`).textContent = get(`opp${n}_body`);
+    });
+    if (oppEmpty) { oppEmpty.textContent = 'No opportunities added for this report.'; oppEmpty.style.display = anyOpp ? 'none' : 'block'; }
+  }
+
+  // Key Insight cards on external Insights — hidden outright when blank.
+  function setInsightCard(cardId, dispId, val) {
+    const card = document.getElementById(cardId);
+    const disp = document.getElementById(dispId);
+    if (val) {
+      if (disp) disp.innerHTML = escHtml(val).replace(/\n/g, '<br>');
+      if (card) card.style.display = '';
+    } else if (card) {
+      card.style.display = 'none';
     }
   }
 
@@ -13500,25 +13166,41 @@ async function initSnsExternal() {
       const key = await window.resolveApprovedMonth();
 
       const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      const dateNoteEl = document.getElementById('mx-stewardship-date-note');
-      if (dateNoteEl) {
-        dateNoteEl.textContent = key
-          ? `Showing ${monthNames[key.month-1]} ${key.year} · most recently approved report`
-          : 'No approved report available yet.';
-      }
+      const note = key
+        ? `Showing ${monthNames[key.month-1]} ${key.year} · most recently approved report`
+        : 'No approved report available yet.';
+      ['mx-stewardship-date-note', 'mx-insights-date-note', 'mx-opportunities-date-note'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = note;
+      });
 
-      // Stewardship + Future Opportunities — locked to the Approved month.
       window.__approvedReportMonth = key;
-      if (key && typeof window.initStewardshipExternal === 'function') {
-        await window.initStewardshipExternal();
-      }
-      await renderFutureOpportunitiesExternal(key);
 
-      // Fulfillment & CS + Subscribe & Save — always live/current, regardless
-      // of whether anything has ever been approved.
+      // One fetch of the approved row feeds Insights' Key Insights and Opportunities.
+      let row = null;
+      if (key && typeof window.reportInsightsFetchRow === 'function') {
+        try {
+          row = await window.reportInsightsFetchRow(window.DASH_BRAND.id, { year: String(key.year), month: String(key.month) });
+        } catch (e) {
+          console.warn('[MarketingExternal] report row fetch failed:', e.message);
+        }
+      }
+      setInsightCard('mx-subsinsight-card', 'mx-subsinsight-disp', row && row.subscriptions_key_insight);
+      setInsightCard('mx-catinsight-card', 'mx-catinsight-disp', row && row.category_key_insight);
+      renderOpportunitiesExternal(key, row);
+
+      if (!key) return;
+      // External charts get their own window vars — the PDF export reads
+      // window._snsChart / window._categorySalesChart (internal only).
       await Promise.all([
-        typeof window.initMarketingFulfillmentCSExternal === 'function' ? window.initMarketingFulfillmentCSExternal() : null,
-        typeof initSnsExternal === 'function' ? initSnsExternal() : null,
+        typeof window.initStewardshipExternal === 'function' ? window.initStewardshipExternal() : null,
+        typeof initSns === 'function' ? initSns({
+          ids: { canvas: 'mx-chart-sns', subs: 'mx-kpi-active-subs', retention: 'mx-kpi-retention', legend: 'mx-legend-sns' },
+          chartVar: '_mxSnsChart', endKey: key,
+        }) : null,
+        typeof window.renderCategorySalesChart === 'function' ? window.renderCategorySalesChart({
+          canvasId: 'mx-chart-category-sales', chartVar: '_mxCategorySalesChart', endKey: key,
+        }) : null,
       ]);
     })();
     return window.__marketingExternalPromise;
@@ -13640,54 +13322,37 @@ async function initSnsExternal() {
   window.loadStockLevelsExternal = async function () {
     const tbody = document.getElementById('ix-stock-tbody');
     try {
-      const [consignCsv, productsCsv] = await Promise.all([
-        fetch(fileCsvUrl(CONSIGNMENT_SHEET_ID, CONSIGNMENT_GID)).then(r => r.ok ? r.text() : '').catch(() => ''),
-        // Added 2026-08-03 per Jaclyn — see comment block below for why.
-        fetch(ovCsvUrl(OV_PRODUCTS_CACHE_SHEET_ID, OV_PRODUCTS_CACHE_GID)).then(r => r.ok ? r.text() : '').catch(() => ''),
-      ]);
+      // REWRITTEN 2026-12-16 (porting guide Edit 4, Products only — no
+      // Packaging Materials table for High On Love per Jaclyn). The SKU list
+      // used to come from the Products Cache, whose multi-line listing-copy
+      // cells broke this page's line-based CSV parser, so Stock Levels showed
+      // 1 SKU. It now reads the brand's Consignment Inventory tab directly:
+      // strip an optional C- prefix, sum on_hand / available per SKU, and keep
+      // the rows that are products — on the master sheet's Product Short Name
+      // tab with SKU Type not BUNDLE or PACKAGING. Everything else (bundles,
+      // inserts, unlisted SKUs) is left off. To add an item, list it on the
+      // Product Short Name tab.
+      const consignCsv = await fetch(fileCsvUrl(CONSIGNMENT_SHEET_ID, CONSIGNMENT_GID)).then(r => r.ok ? r.text() : '').catch(() => '');
       if (!Object.keys(_skuNameMap).length) await loadSkuNameMap();
 
-      // REWRITTEN 2026-08-03 per Jaclyn: this page's row list used to be
-      // built directly from the Consignment sheet's own rows — meaning any
-      // SKU with no Cin7-tracked consignment line item simply never
-      // appeared here at all, regardless of whether it's a real, live
-      // product. That silently dropped all 6 travel-size SKUs (EVO0014-
-      // EVO0019), which have no consignment entries. Same root-cause
-      // pattern as the Home page's Total SKUs KPI before its fix earlier
-      // today: Products Cache is now the source of truth for WHICH SKUs
-      // are real (latest daily snapshot, cross-referenced with Product
-      // Short Name's Status column for discontinued handling); Consignment
-      // is consulted only for the on-hand/available NUMBER per SKU, and
-      // simply shows 0 for any live SKU it has no data for — an honest
-      // "no consignment stock" rather than an invisible SKU.
       const consignRows = isCsv(consignCsv) ? parseCsvRows(consignCsv) : [];
       const consignMap = {};
       consignRows.forEach(r => {
-        const sku = (r.sku || '').trim().toUpperCase().replace(/^C-/, '');
+        const sku = (r.sku || '').trim().toUpperCase().replace(/^C-/, '').replace(/-SF$/i, '');
         if (!sku) return;
-        consignMap[sku] = {
-          onHand: parseFloat(r.on_hand ?? r.onhand) || 0,
-          available: parseFloat(r.available) || 0,
-          lastUpdated: r.last_updated || r.lastupdated || '',
-        };
+        const c = consignMap[sku] || (consignMap[sku] = { onHand: 0, available: 0, lastUpdated: '' });
+        c.onHand += parseFloat(r.on_hand ?? r.onhand) || 0;
+        c.available += parseFloat(r.available) || 0;
+        const lu = r.last_updated || r.lastupdated || '';
+        if (lu > c.lastUpdated) c.lastUpdated = lu;
       });
 
-      const productRows = isCsv(productsCsv) ? parseCsvRows(productsCsv) : [];
-      const latestDate = productRows.reduce((max, r) => ((r.date || '') > max ? r.date : max), '');
-      // FIXED 2026-08-10 per Jaclyn — same fix as the Home page's Total
-      // SKUs KPI: bundle SKUs are present in Products Cache (confirmed —
-      // sync-products.js has no bundle exclusion), and this page's
-      // Total SKUs count/table was including them alongside real catalog
-      // products. Now excludes SKU Type = BUNDLE, same as loadHomeTotalSkus.
-      const skuSet = new Set(
-        productRows.filter(r => r.date === latestDate)
-          .map(r => (r.sku || '').trim().toUpperCase().replace(/-SF$/i, ''))
-          .filter(sku => sku && _skuTypeMap[sku] !== 'BUNDLE')
-      );
-      console.log('[InventoryExternal][qa]', skuSet.size, 'catalog SKUs in Stock Levels — bundles excluded via SKU Type.');
+      const isProduct = sku => !!_skuNameMap[sku] && !['BUNDLE', 'PACKAGING'].includes(_skuTypeMap[sku] || '');
+      const skuList = Object.keys(consignMap).filter(isProduct);
+      console.log('[InventoryExternal][qa]', skuList.length, 'products in Stock Levels (from', Object.keys(consignMap).length, 'consignment SKUs; bundles / unlisted items left off).');
 
-      _stockRows = [...skuSet].map(sku => {
-        const c = consignMap[sku] || { onHand: 0, available: 0, lastUpdated: '' };
+      _stockRows = skuList.map(sku => {
+        const c = consignMap[sku];
         return {
           sku,
           name: _skuNameMap[sku] || '',
@@ -16385,8 +16050,18 @@ window.bmRenderMomentumCards = function () {
 // Subscriptions card, moved here from Marketing > Opportunities.
 window.initSalesInsights = async function () {
   initSns(); // Subscriptions card — moved here, function itself unchanged
+  return window.renderCategorySalesChart();
+};
 
-  const canvas = document.getElementById('chart-category-sales');
+// Split out of initSalesInsights 2026-12-16 so external Marketing > Insights
+// can reuse it. opts: { canvasId, chartVar, endKey:{year,month} }. No argument
+// = the internal chart (chart-category-sales and its usual window var,
+// through last completed month), which the PDF export reads.
+window.renderCategorySalesChart = async function (opts) {
+  opts = opts || {};
+  const _chartVar = opts.chartVar || '_categorySalesChart';
+  const _endKey = opts.endKey || null;
+  const canvas = document.getElementById(opts.canvasId || 'chart-category-sales');
   if (!canvas) return;
   try {
     function isCsv(t) { return !!t && t.trim().length > 0 && !t.trim().startsWith('<'); }
@@ -16466,7 +16141,7 @@ window.initSalesInsights = async function () {
       m = d.match(/^(\d{1,2})\/\d{1,2}\/(\d{4})/); if (m) return m[2] + '-' + m[1].padStart(2, '0');
       return '';
     };
-    const _now = new Date();
+    const _now = _endKey ? new Date(_endKey.year, _endKey.month, 1) : new Date(); // endKey = last month shown
     const _lastDone = new Date(_now.getFullYear(), _now.getMonth() - 1, 1);
     const lastCompletedKey = _lastDone.getFullYear() + '-' + String(_lastDone.getMonth() + 1).padStart(2, '0');
     try {
@@ -16530,8 +16205,9 @@ window.initSalesInsights = async function () {
       backgroundColor: COLORS[i % COLORS.length],
     }));
 
-    if (window._categorySalesChart) { window._categorySalesChart.destroy(); window._categorySalesChart = null; }
-    window._categorySalesChart = new Chart(canvas, {
+    if (window[_chartVar]) { window[_chartVar].destroy(); window[_chartVar] = null; }
+    { const _c = Chart.getChart(canvas); if (_c) _c.destroy(); }
+    window[_chartVar] = new Chart(canvas, {
       type: 'bar',
       data: { labels, datasets },
       options: {
@@ -22076,7 +21752,6 @@ const FF_SL = {
 };
 
 
-let ffShippedChartInstance = null;
 
 // Formats an ISO UTC timestamp as "MM-DD-YYYY 4p EST" — simplified,
 // Eastern time, single-letter am/pm. Returns '' for anything unparseable
@@ -22095,103 +21770,7 @@ function ffFormatEst(isoString) {
   return `${p.month}-${p.day}-${p.year} ${p.hour}${ampm} EST`;
 }
 
-async function ffLoadKpis() {
-  try {
-    const csv = await fetch(ovCsvUrl(OV_FULFILLMENT_DAILY_SHEET_ID, '106183169')).then(r => r.ok ? r.text() : '').catch(() => '');
-    const rows = parseCsvToRows(csv).filter(r => (r.brand || '') === window.DASH_BRAND.id);
-    const map = {};
-    rows.forEach(r => { if (r.metric) map[r.metric] = r.value; });
 
-    const shipped30 = document.getElementById('ff-kpi-shipped30');
-    const procTime  = document.getElementById('ff-kpi-proctime');
-    const shipCost   = document.getElementById('ff-kpi-shipcost');
-
-    if (shipped30) shipped30.textContent = map.shipped_orders_30d ? Number(map.shipped_orders_30d).toLocaleString() : '—';
-    if (procTime)   procTime.textContent  = map.avg_processing_time_7d ? `${map.avg_processing_time_7d} days` : '—';
-    if (shipCost)    shipCost.textContent  = map.avg_shipping_cost_7d ? `$${Number(map.avg_shipping_cost_7d).toFixed(2)}` : '—';
-  } catch (err) {
-    console.warn('[Fulfillment] KPI load failed:', err.message);
-  }
-}
-
-async function ffLoadShippedChart() {
-  const footer = document.getElementById('ff-chart-footer');
-  try {
-    const csv = await fetch(ovCsvUrl(OV_FULFILLMENT_DAILY_SHEET_ID, window.SHEET_CFG.SHEET_FULFILLMENT_DAILY_SHIPMENTS.gid)).then(r => r.ok ? r.text() : '').catch(() => '');
-    const rows = parseCsvToRows(csv).filter(r => {
-      const day = new Date((r.date || '') + 'T12:00:00').getDay();
-      return day !== 0 && day !== 6; // weekends filtered defensively — the cron no longer writes them going forward, but old rows may still exist
-    });
-    if (!rows.length) { if (footer) footer.textContent = 'No data yet'; return; }
-
-    const sorted = [...rows].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-    const last30 = sorted.slice(-30);
-    const labels = last30.map(r => {
-      const d = new Date(r.date + 'T00:00:00');
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    });
-    const totals = last30.map(r => parseInt(r.orders_shipped, 10) || 0);
-
-    const canvas = document.getElementById('ff-shipped-chart');
-    if (!canvas) return;
-
-    if (ffShippedChartInstance) {
-      ffShippedChartInstance.data.labels = labels;
-      ffShippedChartInstance.data.datasets[0].data = totals;
-      ffShippedChartInstance.update();
-    } else {
-      ffShippedChartInstance = window.ffShippedChartInstance = new Chart(canvas, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Orders shipped',
-            data: totals,
-            borderColor: '#001F60',
-            backgroundColor: 'rgba(0,31,96,0.07)',
-            borderWidth: 2,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-            pointHoverBackgroundColor: '#001F60',
-            pointHoverBorderColor: '#fff',
-            pointHoverBorderWidth: 2,
-            fill: true,
-            tension: 0.4,
-          }],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#fff',
-              borderColor: 'rgba(0,31,96,0.1)',
-              borderWidth: 1,
-              titleColor: '#001F60',
-              bodyColor: '#6B7BA2',
-              padding: 12,
-              boxWidth: 8,
-              boxHeight: 8,
-              callbacks: { label: ctx => `  ${ctx.parsed.y.toLocaleString()} orders` },
-            },
-          },
-          scales: {
-            x: { border: { display: false }, ticks: { color: '#9ba8c0', maxTicksLimit: 10, maxRotation: 0 }, grid: { display: false } },
-            y: { beginAtZero: true, border: { display: false }, ticks: { color: '#9ba8c0' }, grid: { color: 'rgba(0,31,96,.04)' } },
-          },
-        },
-      });
-    }
-
-    const lastRow = sorted[sorted.length - 1];
-    if (footer) footer.textContent = lastRow ? `Last synced · ${ffFormatEst(lastRow.last_updated) || lastRow.date}` : '';
-  } catch (err) {
-    console.warn('[Fulfillment] chart load failed:', err.message);
-    if (footer) footer.textContent = 'Error loading';
-  }
-}
 
 function ffStateColorFor(val, stateData) {
   if (!val || val === 0) return '#eef1f8';
@@ -22290,44 +21869,18 @@ async function ffLoadStatesGeneric(sheetId, gid, svgId, tipId, tbodyId, footerId
   }
 }
 
-async function ffLoadStates() {
-  await ffLoadStatesGeneric(OV_FULFILLMENT_STATES_SHEET_ID, window.SHEET_CFG.SHEET_FULFILLMENT_STATES.gid, 'ff-us-svg', 'ff-map-tip', 'ff-state-table-body', 'ff-map-footer');
-}
 
-window.initFulfillmentPage = async function() {
-  // Independent fetches — no reason to wait on each other one at a time.
-  // Was sequential before; that added up as a real, perceptible delay
-  // once this page had 3 fetches of its own, on top of every other
-  // page's own eagerly-loaded fetches at initial page load.
-  await Promise.all([ffLoadKpis(), ffLoadShippedChart(), ffLoadStates(), ffLoadInventoryPrepped()]);
+// External Fulfillment page (rewritten 2026-12-16, porting guide Edit 5):
+// runs the internal Marketing > Fulfillment & CS loaders with the 'xff-'
+// id prefix — same numbers, last full month — minus the Customer Service cards.
+window.initFulfillmentPage = function() {
+  if (window._xffPromise) return window._xffPromise;
+  window._xffPromise = Promise.all([
+    mfcLoadKpis('xff-'), mfcLoadShippedChart('xff-'), mfcLoadStates('xff-'), mfcLoadInventoryPrepped('xff-'),
+  ]);
+  return window._xffPromise;
 };
 
-// Reuses the same self-contained mfc* helpers (mfcGvizCsvUrl, mfcIsCsv,
-// mfcParseCsvRows, mfcSumReceivedQtyForAsn, MFC_ASN_TRACKER_SHEET_ID/TAB)
-// built for the Marketing > Fulfillment & Customer Service tab — same
-// tracker sheet, same calculation, just a different target element ID.
-async function ffLoadInventoryPrepped() {
-  const el = document.getElementById('ff-kpi-invprepped');
-  if (!el) return;
-  try {
-    const csv = await fetch(mfcGvizCsvUrl(MFC_ASN_TRACKER_SHEET_ID, MFC_ASN_TRACKER_TAB)).then(r => r.ok ? r.text() : '').catch(() => '');
-    const rows = mfcIsCsv(csv) ? mfcParseCsvRows(csv) : [];
-
-    const now = new Date();
-    const thisMonthReceived = rows.filter(r => {
-      if (!r.shipmentid) return false;
-      if ((r.status || '').trim() !== 'Received') return false;
-      const d = new Date((r.receiveddate || '') + 'T00:00:00');
-      return !isNaN(d) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-    });
-    if (!thisMonthReceived.length) { el.textContent = '0'; return; }
-
-    const sums = await Promise.all(thisMonthReceived.map(r => mfcSumReceivedQtyForAsn(r.driveurl)));
-    el.textContent = sums.reduce((a, b) => a + b, 0).toLocaleString();
-  } catch (err) {
-    console.warn('[FulfillmentPage] Inventory Prepped load failed:', err.message);
-  }
-}
 
 // ═══════════════════════════════════════════════════════════════════
 // MARKETING > FULFILLMENT & CUSTOMER SERVICE — same KPI/chart/map as
@@ -22364,16 +21917,16 @@ function mfcMonthLabel(year, month) {
   return new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
-async function mfcLoadKpis() {
+async function mfcLoadKpis(P = 'mfc-') {
   try {
     const { year, month, } = mfcGetLastFullMonth();
     const monthLabel = mfcMonthLabel(year, month);
-    const lblShipped = document.getElementById('mfc-lbl-shipped');
+    const lblShipped = document.getElementById(P + 'lbl-shipped');
     if (lblShipped) lblShipped.textContent = `Shipped Website Orders • ${monthLabel}`;
 
     // Date-range subtitle, same format as the Sales page's own page-sub
     // ("Jun 1 – Jun 30, 2026 · Last full month").
-    const subEl = document.getElementById('mfc-page-sub');
+    const subEl = document.getElementById(P + 'page-sub');
     if (subEl) {
       const monthNamesShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const lastDay = new Date(year, month, 0).getDate();
@@ -22393,7 +21946,7 @@ async function mfcLoadKpis() {
       return day !== 0 && day !== 6 && d.getFullYear() === year && (d.getMonth() + 1) === month;
     });
     const shippedTotal = dailyRows.reduce((s, r) => s + (parseInt(r.orders_shipped, 10) || 0), 0);
-    const shipped30El = document.getElementById('mfc-kpi-shipped30');
+    const shipped30El = document.getElementById(P + 'kpi-shipped30');
     if (shipped30El) shipped30El.textContent = shippedTotal.toLocaleString();
 
     // Avg Processing Time / Avg Shipping Cost: the _kpis tab this reads
@@ -22407,8 +21960,8 @@ async function mfcLoadKpis() {
     const kpiRows = parseCsvToRows(kpisCsv).filter(r => (r.brand || '') === window.DASH_BRAND.id);
     const map = {};
     kpiRows.forEach(r => { if (r.metric) map[r.metric] = r.value; });
-    const procTime = document.getElementById('mfc-kpi-proctime');
-    const shipCost  = document.getElementById('mfc-kpi-shipcost');
+    const procTime = document.getElementById(P + 'kpi-proctime');
+    const shipCost  = document.getElementById(P + 'kpi-shipcost');
     if (procTime) procTime.textContent = map.avg_processing_time_7d ? `${map.avg_processing_time_7d} days` : '—';
     if (shipCost)  shipCost.textContent  = map.avg_shipping_cost_7d ? `$${Number(map.avg_shipping_cost_7d).toFixed(2)}` : '—';
   } catch (err) {
@@ -22416,12 +21969,12 @@ async function mfcLoadKpis() {
   }
 }
 
-async function mfcLoadShippedChart() {
-  const footer = document.getElementById('mfc-chart-footer');
+async function mfcLoadShippedChart(P = 'mfc-') {
+  const footer = document.getElementById(P + 'chart-footer');
   try {
     const { year, month } = mfcGetLastFullMonth();
     const monthLabel = mfcMonthLabel(year, month);
-    const lblChart = document.getElementById('mfc-lbl-chart');
+    const lblChart = document.getElementById(P + 'lbl-chart');
     if (lblChart) lblChart.textContent = `Website Orders Shipped by Date • ${monthLabel}`;
 
     const csv = await fetch(ovCsvUrl(OV_FULFILLMENT_DAILY_SHEET_ID, window.SHEET_CFG.SHEET_FULFILLMENT_DAILY_SHIPMENTS.gid)).then(r => r.ok ? r.text() : '').catch(() => '');
@@ -22437,7 +21990,7 @@ async function mfcLoadShippedChart() {
     const labels = sorted.map(r => new Date(r.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
     const totals = sorted.map(r => parseInt(r.orders_shipped, 10) || 0);
 
-    const canvas = document.getElementById('mfc-shipped-chart');
+    const canvas = document.getElementById(P + 'shipped-chart');
     if (!canvas) return;
 
     // CONFIRMED FIX 2026-07-22 — update in place instead of destroy()+
@@ -22454,12 +22007,18 @@ async function mfcLoadShippedChart() {
     // after three other theories were disproven with real console data,
     // this eliminates the repeated-reuse pattern entirely rather than
     // trying to explain why it might matter.
-    if (mfcShippedChartInstance) {
-      mfcShippedChartInstance.data.labels = labels;
-      mfcShippedChartInstance.data.datasets[0].data = totals;
-      mfcShippedChartInstance.update();
+    // One chart per prefix (2026-12-16): the internal 'mfc-' chart stays in
+    // mfcShippedChartInstance / window.mfcShippedChartInstance (the PDF reads
+    // it); any other prefix (external 'xff-') lives in window._mfcChartByPrefix.
+    window._mfcChartByPrefix = window._mfcChartByPrefix || {};
+    const _isInternal = P === 'mfc-';
+    const _existing = _isInternal ? mfcShippedChartInstance : window._mfcChartByPrefix[P];
+    if (_existing) {
+      _existing.data.labels = labels;
+      _existing.data.datasets[0].data = totals;
+      _existing.update();
     } else {
-      mfcShippedChartInstance = window.mfcShippedChartInstance = new Chart(canvas, {
+      const _chart = new Chart(canvas, {
         type: 'line',
         data: { labels, datasets: [{
           label: 'Orders shipped', data: totals,
@@ -22485,6 +22044,8 @@ async function mfcLoadShippedChart() {
           },
         },
       });
+      if (_isInternal) mfcShippedChartInstance = window.mfcShippedChartInstance = _chart;
+      else window._mfcChartByPrefix[P] = _chart;
     }
 
     const lastRow = sorted[sorted.length - 1];
@@ -22495,8 +22056,8 @@ async function mfcLoadShippedChart() {
   }
 }
 
-async function mfcLoadStates() {
-  await ffLoadStatesGeneric(OV_FULFILLMENT_STATES_SHEET_ID, window.SHEET_CFG.SHEET_FULFILLMENT_STATES.gid, 'mfc-us-svg', 'mfc-map-tip', 'mfc-state-table-body', 'mfc-map-footer');
+async function mfcLoadStates(P = 'mfc-') {
+  await ffLoadStatesGeneric(OV_FULFILLMENT_STATES_SHEET_ID, window.SHEET_CFG.SHEET_FULFILLMENT_STATES.gid, P + 'us-svg', P + 'map-tip', P + 'state-table-body', P + 'map-footer');
 }
 
 // Returns Processed + return rate. Rate = returns in the last 30 days ÷
@@ -22727,12 +22288,12 @@ async function mfcSumReceivedQtyForAsn(driveUrl) {
   return sum;
 }
 
-async function mfcLoadInventoryPrepped() {
-  const el = document.getElementById('mfc-kpi-invprepped');
+async function mfcLoadInventoryPrepped(P = 'mfc-') {
+  const el = document.getElementById(P + 'kpi-invprepped');
   if (!el) return;
   try {
     const { year, month } = mfcGetLastFullMonth();
-    const lbl = document.getElementById('mfc-lbl-invprepped');
+    const lbl = document.getElementById(P + 'lbl-invprepped');
     if (lbl) lbl.textContent = `Units received in ${mfcMonthLabel(year, month)}`;
 
     const csv = await fetch(mfcGvizCsvUrl(MFC_ASN_TRACKER_SHEET_ID, MFC_ASN_TRACKER_TAB)).then(r => r.ok ? r.text() : '').catch(() => '');
