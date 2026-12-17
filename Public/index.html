@@ -1144,6 +1144,102 @@ details.inci-toggle[open] summary::before{content:'▾ ';}
 .ppc-metric-lbl{color:var(--muted);}
 .ppc-metric-val{font-weight:600;color:var(--navy);}
 .ppc-note{font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px solid var(--border2);line-height:1.65;}
+/* ── Ads Insights + Ads ↔ Brand Team (PPC page) — added 2026-12-17 ── */
+#ppc-insights,#ppc-team,#ppc-creatives{--ai-strong-bg:#dff5ec;--ai-strong-fg:#11684a;--ai-opp-bg:#fff1df;--ai-opp-fg:#7a4a00;--ai-gray-bg:#e8ebf3;--ai-gray-fg:#2a3557;--ai-good:#167a56;--ai-low:#a3540f;}
+#ppc-creatives .cr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:14px;}
+#ppc-creatives .cr-card{background:#fff;border:1px solid var(--border,#e4e8ef);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;}
+#ppc-creatives .cr-media{display:block;width:100%;height:210px;object-fit:contain;background:#f3f5f9;border-bottom:1px solid var(--border,#e4e8ef);}
+#ppc-creatives .cr-mock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;}
+#ppc-creatives .cr-mock img{max-height:44px;max-width:60%;object-fit:contain;}
+#ppc-creatives .cr-mock-h{font-family:Georgia,serif;font-size:19px;line-height:1.25;color:var(--navy);max-width:90%;}
+#ppc-creatives .cr-mock-n{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+#ppc-creatives .cr-body{padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px;flex:1;}
+#ppc-creatives .cr-badges{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+#ppc-creatives .cr-type{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);}
+#ppc-creatives .cr-type-sbv,#ppc-creatives .cr-type-sb{color:#5a3fa0;}
+#ppc-creatives .cr-type-sd{color:#0f6e56;}
+#ppc-creatives .cr-title{font-family:Georgia,serif;font-size:18px;line-height:1.25;color:var(--navy);word-break:break-word;margin-top:-2px;}
+#ppc-creatives .cr-meta{font-size:11.5px;color:var(--muted);margin-top:-6px;word-break:break-word;}
+#ppc-creatives .cr-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#f6f8fb;border-radius:10px;padding:12px 12px 10px;}
+#ppc-creatives .cr-big{font-size:16px;font-weight:700;color:var(--navy);line-height:1.15;}
+#ppc-creatives .cr-lbl{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3;}
+#ppc-creatives .cr-sub{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:-4px;}
+#ppc-creatives .cr-sub b{color:var(--navy);}
+#ppc-creatives .cr-empty-res{background:#f6f8fb;border-radius:10px;padding:14px 12px;font-size:12px;color:var(--muted);}
+#ppc-creatives .cr-sec{display:flex;flex-direction:column;gap:4px;}
+#ppc-creatives .cr-k{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;}
+#ppc-creatives .cr-list{margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--navy);line-height:1.45;}
+#ppc-creatives .cr-list li+li{margin-top:3px;}
+#ppc-creatives .cr-ag{display:block;font-size:11px;color:var(--muted);}
+#ppc-creatives .cr-pills{display:flex;flex-wrap:wrap;gap:5px;}
+#ppc-creatives .cr-pill{font-size:11px;background:#eef1f7;color:var(--navy);border-radius:999px;padding:2px 9px;}
+#ppc-creatives .cr-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--border,#e4e8ef);padding:10px 16px;font-size:12px;color:var(--muted);background:#fbfcfe;}
+#ppc-creatives .cr-foot b{color:var(--navy);font-weight:600;}
+#ppc-creatives .cr-link{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+#ppc-creatives .cr-link:hover{background:var(--navy);color:#fff;}
+#ppc-creatives .cr-hero2{border-top:1px solid #e4e8ef;padding-top:8px;}
+#ppc-creatives .cr-mid{font-size:16px;font-weight:700;color:var(--navy);line-height:1.15;}
+#ppc-creatives .cr-tgt li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;}
+#ppc-creatives .cr-tgt-t{min-width:0;word-break:break-word;}
+#ppc-creatives .cr-tgt-n{font-size:11px;color:var(--muted);white-space:nowrap;}
+#cr-modal.cr-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,20,60,.45);align-items:flex-start;justify-content:center;padding:6vh 16px;overflow-y:auto;}
+#cr-modal.cr-modal.open{display:flex;}
+#cr-modal .cr-modal-box{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:20px 22px 22px;box-shadow:0 10px 40px rgba(0,20,60,.25);}
+#cr-modal .cr-modal-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;}
+.ai-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:16px;}
+.ai-filter{display:flex;flex-direction:column;gap:6px;}
+.ai-flabel{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.ai-select{font:inherit;font-size:12.5px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-height:38px;background:var(--white);color:var(--navy);min-width:200px;}
+.ai-pills{display:flex;flex-wrap:wrap;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:3px;}
+.ai-pill{border:none;background:transparent;color:var(--navy);border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer;min-height:34px;}
+.ai-pill.active{background:var(--navy);color:var(--white);}
+.ai-hero{background:var(--navy);color:#fff;border-radius:var(--radius);padding:24px 26px;margin-bottom:16px;}
+.ai-hero-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9fe9cf;margin-bottom:12px;}
+.ai-hero-top span:last-child{text-transform:none;letter-spacing:0;color:#b9c4e4;}
+.ai-hero-main{font-family:Georgia,serif;font-size:22px;line-height:1.35;max-width:900px;}
+.ai-hero-sub{font-size:13px;line-height:1.6;color:#d5dcf0;margin-top:10px;max-width:900px;}
+.ai-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ai-hero-chips span{background:#173579;border-radius:999px;padding:6px 12px;font-size:12px;}
+.ai-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;white-space:nowrap;}
+.ai-chip.strong{background:var(--ai-strong-bg);color:var(--ai-strong-fg);}
+.ai-chip.opp{background:var(--ai-opp-bg);color:var(--ai-opp-fg);}
+.ai-chip.early,.ai-chip.nodata,.ai-chip.untagged{background:var(--ai-gray-bg);color:var(--ai-gray-fg);}
+.ai-good{color:var(--ai-good);font-weight:700;}
+.ai-low{color:var(--ai-low);font-weight:700;}
+.ai-h2{font-family:Georgia,serif;font-size:19px;font-weight:400;color:var(--navy);margin:0 0 4px;}
+.ai-intro{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:14px;max-width:880px;}
+.ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
+.ai-box{border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;}
+.ai-big{font-size:28px;font-weight:600;letter-spacing:-.5px;line-height:1.1;}
+.ai-small{font-size:11.5px;color:var(--muted);line-height:1.45;}
+.ai-bar{height:8px;background:var(--bg2);border-radius:4px;flex:1;min-width:60px;}
+.ai-bar>div{height:8px;border-radius:4px;background:var(--navy);}
+.ai-bar.opp>div{background:#c2551a;}
+.ai-bar.good>div{background:#1c9a6c;}
+.ai-callout{border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.55;margin-top:12px;}
+.ai-callout.good{background:#eaf6f0;color:#0f4d36;}
+.ai-callout.opp{background:#fff6ea;color:#5a3a00;}
+.ai-callout.info{background:var(--bg);color:var(--navy);}
+.ai-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;}
+.ai-kpi{background:var(--white);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:var(--radius);padding:16px;}
+.ai-kpi .ai-small{margin-top:6px;}
+.ai-twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;}
+.ai-run{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;}
+.ai-btn{border:1px solid var(--navy);background:var(--white);color:var(--navy);border-radius:8px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;min-height:38px;}
+.ai-btn.primary{background:var(--navy);color:var(--white);}
+.ai-btn:disabled{opacity:.55;cursor:default;}
+.ai-input,.ai-textarea{font:inherit;font-size:12.5px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--white);color:var(--navy);box-sizing:border-box;width:100%;}
+.ai-textarea{min-height:76px;resize:vertical;line-height:1.5;}
+.ai-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
+.ai-form label{display:flex;flex-direction:column;gap:5px;font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.ai-steps{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;}
+.ai-step{flex:1 1 200px;border:2px solid var(--navy);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:5px;}
+.ai-arrow{display:flex;align-items:center;color:var(--muted);font-size:20px;}
+.ai-q{border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;}
+.ai-details summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:13px;}
+.ai-dim{opacity:.5;}
+.ai-month-chart{height:220px;position:relative;}
+@media (max-width:700px){.ai-hero-main{font-size:18px;}.ai-arrow{display:none;}}
 .inv-status-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;text-align:center;}
 .inv-status-card .kpi-value{font-size:26px;}
 .inv-status-card.oos{background:rgba(0,31,96,.07);border-color:rgba(0,31,96,.25);}
@@ -6809,13 +6905,41 @@ window.SVGCanvas=exports;})();
 
     <!-- Top-level tabs -->
     <div class="channel-tabs">
-      <button class="ch-tab active" onclick="showChannel('ppc','ppc-context',this)">Blended Context</button>
+      <button class="ch-tab active" onclick="showChannel('ppc','ppc-insights',this)">Ads Insights</button>
+      <button class="ch-tab" onclick="showChannel('ppc','ppc-creatives',this)">Creatives</button>
+      <button class="ch-tab" onclick="showChannel('ppc','ppc-team',this)">Ads ↔ Brand Team</button>
+      <button class="ch-tab" onclick="showChannel('ppc','ppc-context',this)">Blended Context</button>
       <button class="ch-tab" onclick="showChannel('ppc','ppc-strategy',this)">Strategy by Product</button>
       <button class="ch-tab" onclick="showChannel('ppc','ppc-opportunities',this)">Opportunities</button>
     </div>
 
     <!-- ── BLENDED PPC CONTEXT ── -->
-    <div class="channel-page active" id="ppc-context">
+
+    <!-- ── ADS INSIGHTS (added 2026-12-17 per Jaclyn, ported from Just Bjorn / évolis) ──
+         Plain-English ads view for brand managers. Every number is worked
+         out on page load from the nightly sheets (Ads Detail Cache,
+         Ad Search Terms, Advertising Cache, Daily Business Report).
+         Rendered by window.initAdsInsights(). -->
+    <div class="channel-page active" id="ppc-insights">
+      <div id="ai-root"><div class="ppc-card" style="color:var(--muted);">Loading ads data…</div></div>
+    </div>
+
+    <!-- ── ADS ↔ BRAND TEAM (added 2026-12-17 per Jaclyn, ported from Just Bjorn / évolis) ──
+         Weekly ads update, test log, creative tracker, questions & ideas.
+         Saved through /api/ppc-collab (append-only). Rendered by
+         window.initAdsTeam(). -->
+    <!-- ── CREATIVES (added 2026-12-17 per Jaclyn, ported from Just Bjorn / évolis) — every
+         Sponsored Brands / Display video or image running in ads, from the
+         nightly creatives pull, with results. Rendered by window.initAdsCreatives(). -->
+    <div class="channel-page" id="ppc-creatives">
+      <div id="cr-root"><div class="ppc-card" style="color:var(--muted);">Loading…</div></div>
+    </div>
+
+    <div class="channel-page" id="ppc-team">
+      <div id="at-root"><div class="ppc-card" style="color:var(--muted);">Loading…</div></div>
+    </div>
+
+    <div class="channel-page" id="ppc-context">
 
       <div class="ppc-alert">
         <span class="ppc-alert-icon">📊</span>
@@ -7877,6 +8001,7 @@ function showPage(id, btn) {
   if (_mainTopbar) _mainTopbar.style.display = id === 'prb' ? 'none' : '';
 
   if (id === 'overview' && !window._overviewLiveInit && typeof window.initOverviewLive === 'function') window.initOverviewLive();
+  if (id === 'ppc' && typeof window.initAdsInsights === 'function') window.initAdsInsights(); // Ads Insights is the PPC page's first tab (ported 2026-12-17)
   if (id === 'events' && typeof window.initEventStrategyHeader === 'function') window.initEventStrategyHeader();
   // Fastest Path to Page 1 lives on the default "Insights" sub-tab of
   // each category, shown immediately on navigating here — load the
@@ -7932,6 +8057,9 @@ function showChannel(page, channelId, btn) {
   parent.querySelectorAll('.ch-tab').forEach(b => b.classList.remove('active'));
   document.getElementById(channelId).classList.add('active');
   btn.classList.add('active');
+    if (channelId === 'ppc-insights' && window.initAdsInsights) window.initAdsInsights();
+    if (channelId === 'ppc-team' && window.initAdsTeam) window.initAdsTeam();
+    if (channelId === 'ppc-creatives' && window.initAdsCreatives) window.initAdsCreatives();
 
     // lazy init evolis data — each initXLive() is now idempotent (caches its
     // own in-flight promise), so calling it again on repeat tab visits is
@@ -27973,6 +28101,1298 @@ if (window.DASH_EMBED) {
     showPage(p, null);
   });
 }
+</script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// PPC › ADS INSIGHTS + ADS ↔ BRAND TEAM — added 2026-12-17 per Jaclyn.
+//
+// Built for brand managers who aren't ads specialists, and to keep the
+// ads, creative and brand teams working from the same facts. Rules that
+// keep it accurate as data changes:
+//   • Every number is worked out here on page load from the nightly
+//     sheets. Nothing is typed in by hand, and each section shows the
+//     dates it covers.
+//   • Labels come from one fixed list (Strong / Opportunity / Too early to
+//     tell / No data yet) and fixed rules (AI_RULES below), measured
+//     against THIS brand's own averages, and compared like for like:
+//     campaign types against the same type, products against their own
+//     listing. So a brand converting ads at 12% and one at 5% each get
+//     labels that fit them.
+//   • Small samples never get a label ("Too early to tell").
+//   • Wording is neutral, team-voice: what's working, where the room to
+//     grow is. No blame words.
+//   • The PPC analysis (run-ppc-strategy-analysis.js, Anthropic API) stays
+//     a MANUAL button on purpose (Jaclyn, 2026-12-17: accountability sits
+//     with the brand manager). Each run is logged (date only, no names —
+//     Jaclyn 2026-12-17) through /api/ppc-collab; after
+//     AI_RULES.analysisFreshDays the card shows "Due for a refresh" and
+//     dims the old text. No internal/how-it-works notes on the page itself.
+// Sources: Ads Detail Cache (placement / asin / purchased tabs, refreshed
+// nightly, last 31 days re-pulled), Ad Search Terms, Advertising Cache,
+// Daily Business Report, Product Short Name sheet, ppc_strategy tab.
+// ═══════════════════════════════════════════════════════════════════
+(function () {
+  'use strict';
+  const BRAND = 'high-on-love';
+  const BRAND_LABEL = 'High On Love';
+  const ADS_DETAIL_ID = '1IqWkD-bmRktYLmOTBZyW3MWF0Ujo9754eRbHMLpb23c';
+  const ADS_DETAIL_GID = { placement: '426066662', asin: '89768097', purchased: '703418131', creatives: '1399683497' }; // high-on-love tabs
+  const ADV_CACHE = { id: '13cN301QZxkEGy6-8LfdzB8zmsHhUKwZqz6lsXKUJcnI', gid: '1118713332' }; // high-on-love tab
+  const DAILY_BR = { id: '1QLjUvYg-JR6jQmdFlykypkNarqsZvTCOgA3bFagDlVg', gid: '1012999791' }; // high-on-love tab
+  const MASTER = { id: '1NNRTRQxQl2r4XivAvH700CC39p49GD2xfZlyRNqahGA', gid: '164358627' };
+  const PPC_STRATEGY = { id: '1FPy4Upzf8-S8TovDwPEPul2CHxzK8MGOYtRPOohTPwg', gid: '1273080018' };
+  const ST_ID = '1N1OwnBLJ_KUZrz1kq5itQO9qKG0KaXhMmY6FFfdBo3o'; // Ad Search Terms — set here, not from the page's sheet config (High On Love's config pointed at another brand's tab, Dec 2026) // Ad Search Terms
+  const ST_GID = '1160542454'; // high-on-love tab
+
+  const AI_RULES = {
+    strongX: 1.5,          // Strong: converts at 1.5× the comparison average or better
+    oppX: 0.5,             // Opportunity: converts below half the comparison average
+    oppSpendShare: 0.20,   // …and (for placements / search groups) uses 20%+ of spend
+    minClicks: 10,         // no label under 10 clicks
+    minClicksTerm: 5,      // a single search: no label under 5 clicks
+    productOppX: 1 / 3,    // product ads under a third of that product's listing
+    analysisFreshDays: 7,  // PPC analysis "Up to date" window
+    dataStaleHours: 36,    // ads data older than this → "Data may be behind"
+  };
+  const TYPE_LABEL = { auto: 'Auto', kw: 'Manual · keywords', pt: 'Manual · product targeting', manual: 'Manual · mixed', display: 'Display', untagged: 'Untagged' };
+  const TYPE_HINT = { auto: 'Amazon picks the searches', kw: 'We choose the search words', pt: 'Ads on chosen product pages', manual: 'Keywords and product targeting', display: 'Sponsored Display', untagged: 'Not sorted yet' };
+  // Search kinds. "Branded" (per Jaclyn 2026-12-17) = searches with the brand or a product name AND ads on our own
+  // product pages; they're shown as two columns so a click from a brand search isn't mixed up with one from our own page.
+  const KINDS = ['branded', 'ownpages', 'nonbranded', 'pages'];
+  const KIND_LABEL = { branded: 'Searched our brand', ownpages: 'On our own product pages', nonbranded: 'Generic searches', pages: 'On other brands’ pages' };
+  const KIND_HINT = { branded: 'typed ' + BRAND_LABEL + ' (any spelling)', ownpages: 'our ad on a ' + BRAND_LABEL + ' listing', nonbranded: 'e.g. “massage oil”', pages: 'our ad on another product’s listing' };
+  const KIND_DESC = { branded: 'shoppers who search for ' + BRAND_LABEL, ownpages: 'ads on our own product pages', nonbranded: 'generic, non-branded searches', pages: 'ads on other brands’ product pages' };
+  const PLACE_ORDER = ['Top of search', 'Rest of search', 'Product pages', 'Off Amazon'];
+  const PLACE_DESC = { 'Top of search': 'top of search results', 'Rest of search': 'further down search results', 'Product pages': 'ads on product pages', 'Off Amazon': 'off-Amazon placements' };
+
+  // ── small helpers ──
+  const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[$,%\s]/g, '')); return isNaN(n) ? 0 : n; };
+  const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pct = (v, d) => (v == null || !isFinite(v)) ? '—' : (v >= 99.95 && d === undefined ? '100' : v.toFixed(d === undefined ? (v < 10 ? 1 : 0) : d)) + '%';
+  const money = v => '$' + (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money0 = v => '$' + Math.round(v || 0).toLocaleString('en-US');
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const parseYmd = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  const nice = s => { const d = parseYmd(s); return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'; };
+  const normDate = v => {
+    const s = String(v || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.substring(0, 10);
+    const p = s.split('/'); if (p.length === 3) return `${p[2].length === 2 ? '20' + p[2] : p[2].substring(0, 4)}-${p[0].padStart(2, '0')}-${p[1].padStart(2, '0')}`;
+    return '';
+  };
+  const nOrders = n => `${Math.round(n).toLocaleString()} order${Math.round(n) === 1 ? '' : 's'}`;
+  const nClicks = n => `${Math.round(n).toLocaleString()} click${Math.round(n) === 1 ? '' : 's'}`;
+  const chip = (cls, text) => `<span class="ai-chip ${cls}">${escH(text)}</span>`;
+  const LABEL_CHIP = { strong: chip('strong', 'Strong'), opp: chip('opp', 'Opportunity'), early: chip('early', 'Too early to tell'), nodata: chip('nodata', 'No data yet'), inline: '<span class="ai-small">In line</span>', '': '' };
+  const cvrClass = l => l === 'strong' ? 'ai-good' : (l === 'opp' ? 'ai-low' : '');
+  function getName() { try { return localStorage.getItem('ppcTeamName') || ''; } catch (e) { return ''; } }
+  function setName(v) { try { localStorage.setItem('ppcTeamName', v); } catch (e) { /* private window: name just isn't remembered */ } }
+  async function csv(id, gid) {
+    try { const r = await fetch(ovCsvUrl(id, gid)); if (!r.ok) return []; const t = await r.text(); return /^\s*</.test(t) ? [] : parseCsvToRows(t); }
+    catch (e) { console.warn('[ads-insights] fetch failed', id, gid, e.message); return []; }
+  }
+  async function adsTab(tab) { // new Ads Detail tabs read by name through the API (no gid needed)
+    try { const r = await fetch('/api/ads-detail-tab?brand=' + encodeURIComponent(BRAND) + '&tab=' + encodeURIComponent(tab)); if (!r.ok) return []; const j = await r.json(); return Array.isArray(j.rows) ? j.rows : []; }
+    catch (e) { return []; }
+  }
+  async function collabGet() {
+    try { const r = await fetch('/api/ppc-collab?brand=' + BRAND); if (!r.ok) return null; return await r.json(); }
+    catch (e) { return null; }
+  }
+  async function collabPost(kind, data) {
+    const r = await fetch('/api/ppc-collab', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: BRAND, kind, data }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('Save failed (' + r.status + ')'));
+    return j;
+  }
+
+  // ── labels (the fixed rules) ──
+  function groupLabel(cvr, clicks, spendShare, avg) {
+    if (!clicks) return 'nodata';
+    if (clicks < AI_RULES.minClicks) return 'early';
+    if (avg > 0 && cvr >= avg * AI_RULES.strongX) return 'strong';
+    if (avg > 0 && cvr < avg * AI_RULES.oppX && spendShare >= AI_RULES.oppSpendShare) return 'opp';
+    return '';
+  }
+  function cellLabel(cvr, clicks, avg) { // matrix cells, campaigns: same-type comparison, no spend-share rule
+    if (!clicks) return 'nodata';
+    if (clicks < AI_RULES.minClicks) return 'early';
+    if (avg > 0 && cvr >= avg * AI_RULES.strongX) return 'strong';
+    if (avg > 0 && cvr < avg * AI_RULES.oppX) return 'opp';
+    return '';
+  }
+  function termLabel(cvr, clicks, avg) {
+    if (clicks < AI_RULES.minClicksTerm) return 'early';
+    if (avg > 0 && cvr >= avg * AI_RULES.strongX) return 'strong';
+    if (clicks >= AI_RULES.minClicks && avg > 0 && cvr < avg * AI_RULES.oppX) return 'opp';
+    return '';
+  }
+  function productLabel(adConv, listConv, clicks) {
+    if (!clicks) return 'nodata';
+    if (clicks < AI_RULES.minClicks) return 'early';
+    if (listConv == null) return '';
+    if (adConv > 0 && adConv >= listConv) return 'strong';
+    if (adConv < listConv * AI_RULES.productOppX) return 'opp';
+    return 'inline';
+  }
+
+  // ── state ──
+  const S = { data: null, filters: { period: 'last30', product: 'all', ctype: 'all', skind: 'all' }, collab: null, loading: null };
+
+  async function loadAll() {
+    const [placement, asin, purchased, st, adv, br, master, strat, collab, sbRaw, sbvRaw, crRaw, sbAdsRaw, sdCrRaw, tgtRaw] = await Promise.all([
+      csv(ADS_DETAIL_ID, ADS_DETAIL_GID.placement), csv(ADS_DETAIL_ID, ADS_DETAIL_GID.asin), (ADS_DETAIL_GID.purchased ? csv(ADS_DETAIL_ID, ADS_DETAIL_GID.purchased) : Promise.resolve([])),
+      csv(ST_ID, ST_GID), csv(ADV_CACHE.id, ADV_CACHE.gid), csv(DAILY_BR.id, DAILY_BR.gid), csv(MASTER.id, MASTER.gid),
+      csv(PPC_STRATEGY.id, PPC_STRATEGY.gid), collabGet(), adsTab('sb'), adsTab('sbvideo'),
+      ADS_DETAIL_GID.creatives ? csv(ADS_DETAIL_ID, ADS_DETAIL_GID.creatives) : Promise.resolve([]),
+      adsTab('sb ads'), adsTab('sd creatives'), adsTab('targeting'),
+    ]);
+    // Brand words: every spelling of High On Love shoppers type (taken from the
+    // brand's own Ad Search Terms tab). Product short names are NOT added:
+    // they are generic (“Massage Oil”, “Dry Body Oil”, “Body Paint”), so they would wrongly count
+    // generic searches as brand searches.
+    const nameByAsin = {}, nameBySku = {}, ownAsins = new Set();
+    const brandWords = new Set(['high on love', 'highonlove', 'high-on-love']);
+    const ADD_PRODUCT_NAMES_AS_BRAND_WORDS = false;
+    master.forEach(r => {
+      const b = String(r.brand || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+      if (b !== 'high on love') return;
+      const asinV = String(r.asin || '').trim().toUpperCase(), sku = String(r.sku || '').trim().toUpperCase();
+      const name = String(r['product short name'] || r.name || '').trim();
+      if (asinV) { ownAsins.add(asinV.toLowerCase()); if (name && !nameByAsin[asinV]) nameByAsin[asinV] = name; }
+      if (sku && name) nameBySku[sku] = name;
+      const base = name.replace(/\(.*?\)/g, '').trim().toLowerCase();
+      if (ADD_PRODUCT_NAMES_AS_BRAND_WORDS && base.length >= 8) brandWords.add(base);
+    });
+    const norm = rows => rows.map(r => Object.assign(r, { date: normDate(r.date) })).filter(r => r.date);
+    const P = norm(placement), A = norm(asin), H = norm(purchased), T = norm(st);
+    const SB = norm(sbRaw).filter(r => String(r.ad_type || '').toLowerCase() === 'sb');
+    const SBV = norm(sbvRaw).filter(r => String(r.ad_type || '').toLowerCase() === 'sb');
+    const B = br.map(r => ({ date: normDate(r.date), asin: String(r.asin || '').trim().toUpperCase(), sessions: num(r.sessions), units: num(r.units_ordered) })).filter(r => r.date);
+    const dataThrough = [P, A].reduce((m, rows) => rows.reduce((mm, r) => r.date > mm ? r.date : mm, m), '');
+
+    // Campaign types, from how each campaign targets (search-term match types), then name, then overrides.
+    const flags = {};
+    T.forEach(r => {
+      const c = String(r.campaign_name || '').trim().toLowerCase(); if (!c) return;
+      const f = flags[c] = flags[c] || {};
+      const mt = String(r.match_type || '').toUpperCase();
+      if (mt === 'TARGETING_EXPRESSION_PREDEFINED') f.auto = true;
+      else if (mt === 'TARGETING_EXPRESSION') f.pt = true;
+      else if (mt) f.kw = true;
+    });
+    const tagRows = (collab && collab.tag) || [];
+    const overrides = {};
+    tagRows.forEach(t => { const k = String(t.campaign_name || '').trim().toLowerCase(); if (k) overrides[k] = t; });
+    function campaignType(name, adType) {
+      const c = String(name || '').trim().toLowerCase();
+      const o = overrides[c];
+      if (o && TYPE_LABEL[o.campaign_type]) return o.campaign_type;
+      if (String(adType || '').toLowerCase() === 'sd') return 'display';
+      const f = flags[c];
+      if (f) { if (f.auto) return 'auto'; if (f.kw && f.pt) return 'manual'; if (f.pt) return 'pt'; if (f.kw) return 'kw'; }
+      if (/\bauto\b/i.test(name || '')) return 'auto';
+      return 'untagged';
+    }
+    function searchKind(term) {
+      const t = String(term || '').trim().toLowerCase();
+      if (/^b0[0-9a-z]{8}$/.test(t)) return ownAsins.has(t) ? 'ownpages' : 'pages';
+      for (const w of brandWords) if (t.includes(w)) return 'branded';
+      return 'nonbranded';
+    }
+    const rowKind = mt => { mt = String(mt || '').toUpperCase(); return mt === 'TARGETING_EXPRESSION_PREDEFINED' ? 'auto' : (mt === 'TARGETING_EXPRESSION' ? 'pt' : 'kw'); };
+    T.forEach(r => { r._kind = searchKind(r.search_term); r._rowType = rowKind(r.match_type); r._ctype = campaignType(r.campaign_name, r.ad_type); });
+    P.forEach(r => { r._ctype = campaignType(r.campaign_name, r.ad_type); });
+    A.forEach(r => { r._ctype = campaignType(r.campaign_name, r.ad_type); r._asin = String(r.asin || '').trim().toUpperCase(); });
+    H.forEach(r => { r._ctype = campaignType(r.campaign_name, 'sp'); });
+    const SBADS = norm(sbAdsRaw || []), SDCR = norm(sdCrRaw || []), TGT = norm(tgtRaw || []);
+    return { P, A, H, T, B, SB, SBV, CR: crRaw || [], SBADS, SDCR, TGT, adv, strat, collab, nameByAsin, nameBySku, dataThrough, overrides };
+  }
+
+  function windowFor(period, dataThrough) {
+    const end = parseYmd(dataThrough) || new Date();
+    if (period === 'mtd') return { start: ymd(new Date(end.getFullYear(), end.getMonth(), 1)), end: ymd(end), label: 'This month' };
+    if (period === 'lastmonth') {
+      const s = new Date(end.getFullYear(), end.getMonth() - 1, 1), e = new Date(end.getFullYear(), end.getMonth(), 0);
+      return { start: ymd(s), end: ymd(e), label: 'Last month' };
+    }
+    const s = new Date(end); s.setDate(s.getDate() - 29);
+    return { start: ymd(s), end: ymd(end), label: 'Last 30 days' };
+  }
+
+  function sum(rows, f) { let t = 0; rows.forEach(r => { t += num(r[f]); }); return t; }
+
+  function compute() {
+    const D = S.data, F = S.filters;
+    const W = windowFor(F.period, D.dataThrough);
+    const inW = r => r.date >= W.start && r.date <= W.end;
+    const okType = r => F.ctype === 'all' || r._ctype === F.ctype;
+    const okProd = asinV => F.product === 'all' || asinV === F.product;
+    const A = D.A.filter(r => inW(r) && okType(r) && okProd(r._asin));
+    const P = D.P.filter(r => inW(r) && okType(r));
+    const T = D.T.filter(r => inW(r) && okType(r) && (F.skind === 'all' || r._kind === F.skind || (F.skind === 'anybrand' && (r._kind === 'branded' || r._kind === 'ownpages'))));
+    const H = D.H.filter(r => inW(r) && okType(r) && okProd(String(r.advertised_asin || '').trim().toUpperCase()));
+    const B = D.B.filter(r => inW(r) && okProd(r.asin));
+
+    const k = { spend: sum(A, 'spend'), sales: sum(A, 'sales'), clicks: sum(A, 'clicks'), orders: sum(A, 'orders'), units: sum(A, 'units') };
+    k.cvr = k.clicks ? k.orders / k.clicks * 100 : null; k.acos = k.sales ? k.spend / k.sales * 100 : null; k.cpc = k.clicks ? k.spend / k.clicks : null;
+    const br = { sessions: sum(B, 'sessions'), units: sum(B, 'units') };
+    br.conv = br.sessions ? br.units / br.sessions * 100 : null;
+    const nonAdSessions = br.sessions - k.clicks, nonAdUnits = br.units - k.units;
+    br.nonAdConv = (nonAdSessions > 0 && nonAdUnits >= 0) ? nonAdUnits / nonAdSessions * 100 : null;
+
+    // Search kinds (search-term data)
+    const stTot = { clicks: sum(T, 'clicks'), cost: sum(T, 'cost'), purch: sum(T, 'purchases'), sales: sum(T, 'sales') };
+    const stAvg = stTot.clicks ? stTot.purch / stTot.clicks * 100 : 0;
+    const kinds = KINDS.map(key => {
+      const rows = T.filter(r => r._kind === key);
+      const g = { key, clicks: sum(rows, 'clicks'), cost: sum(rows, 'cost'), purch: sum(rows, 'purchases'), sales: sum(rows, 'sales') };
+      g.cvr = g.clicks ? g.purch / g.clicks * 100 : null; g.acos = g.sales ? g.cost / g.sales * 100 : null;
+      g.spendShare = stTot.cost ? g.cost / stTot.cost : 0; g.orderShare = stTot.purch ? g.purch / stTot.purch : 0;
+      g.label = groupLabel(g.cvr || 0, g.clicks, g.spendShare, stAvg);
+      return g;
+    });
+
+    // Placements
+    const plTot = { clicks: sum(P, 'clicks'), spend: sum(P, 'spend'), orders: sum(P, 'orders'), sales: sum(P, 'sales') };
+    const plAvg = plTot.clicks ? plTot.orders / plTot.clicks * 100 : 0;
+    const placeNames = Array.from(new Set(P.map(r => String(r.placement || '').trim()).filter(Boolean)))
+      .sort((a, b) => (PLACE_ORDER.indexOf(a) + 99 * (PLACE_ORDER.indexOf(a) < 0)) - (PLACE_ORDER.indexOf(b) + 99 * (PLACE_ORDER.indexOf(b) < 0)));
+    const places = placeNames.map(name => {
+      const rows = P.filter(r => String(r.placement || '').trim() === name);
+      const g = { name, clicks: sum(rows, 'clicks'), spend: sum(rows, 'spend'), orders: sum(rows, 'orders'), sales: sum(rows, 'sales') };
+      g.cvr = g.clicks ? g.orders / g.clicks * 100 : null; g.acos = g.sales ? g.spend / g.sales * 100 : null;
+      g.spendShare = plTot.spend ? g.spend / plTot.spend : 0; g.clickShare = plTot.clicks ? g.clicks / plTot.clicks : 0;
+      g.label = groupLabel(g.cvr || 0, g.clicks, g.spendShare, plAvg);
+      return g;
+    });
+
+    // Like for like matrix: row = how the ad targeted, column = what the shopper searched
+    const matrix = ['auto', 'kw', 'pt'].map(rt => {
+      const rows = T.filter(r => r._rowType === rt);
+      const row = { type: rt, clicks: sum(rows, 'clicks'), cost: sum(rows, 'cost'), purch: sum(rows, 'purchases'), sales: sum(rows, 'sales') };
+      row.cvr = row.clicks ? row.purch / row.clicks * 100 : null;
+      row.cells = KINDS.map(kk => {
+        const cr = rows.filter(r => r._kind === kk);
+        const c = { kind: kk, clicks: sum(cr, 'clicks'), cost: sum(cr, 'cost'), purch: sum(cr, 'purchases'), sales: sum(cr, 'sales') };
+        c.cvr = c.clicks ? c.purch / c.clicks * 100 : null; c.acos = c.sales ? c.cost / c.sales * 100 : null;
+        c.share = row.cost ? c.cost / row.cost : 0;
+        return c;
+      });
+      return row;
+    }).filter(r => r.clicks > 0);
+    // Each cell is compared with the same shoppers reached by the OTHER campaign types (its column), so
+    // brand searches are only ever compared with brand searches. No label when only one type reached them.
+    const matrixCols = KINDS.map((kk, i) => {
+      const cl = matrix.reduce((t, r) => t + r.cells[i].clicks, 0), pu = matrix.reduce((t, r) => t + r.cells[i].purch, 0), co = matrix.reduce((t, r) => t + r.cells[i].cost, 0);
+      return { kind: kk, clicks: cl, purch: pu, cost: co, cvr: cl ? pu / cl * 100 : null, typesWithClicks: matrix.filter(r => r.cells[i].clicks > 0).length };
+    });
+    matrix.forEach(r => r.cells.forEach((c, i) => { const col = matrixCols[i]; c.label = col.typesWithClicks < 2 ? (c.clicks && c.clicks < AI_RULES.minClicks ? 'early' : '') : cellLabel(c.cvr || 0, c.clicks, col.cvr || 0); }));
+
+    // Search terms (top by spend)
+    const termMap = {};
+    T.forEach(r => {
+      const key = String(r.search_term || '').toLowerCase() + '||' + String(r.campaign_name || '');
+      const g = termMap[key] = termMap[key] || { term: r.search_term, campaign: r.campaign_name, kind: r._kind, clicks: 0, cost: 0, purch: 0, sales: 0 };
+      g.clicks += num(r.clicks); g.cost += num(r.cost); g.purch += num(r.purchases); g.sales += num(r.sales);
+    });
+    const terms = Object.values(termMap).sort((a, b) => b.cost - a.cost).slice(0, 12).map(g => {
+      g.cvr = g.clicks ? g.purch / g.clicks * 100 : 0; g.label = termLabel(g.cvr, g.clicks, stAvg); return g;
+    });
+
+    // Campaigns (asin tab: SP + SD), compared with the same campaign type
+    const campMap = {};
+    A.forEach(r => {
+      const key = String(r.campaign_name || '').trim();
+      const g = campMap[key] = campMap[key] || { name: key, type: r._ctype, clicks: 0, spend: 0, orders: 0, sales: 0 };
+      g.clicks += num(r.clicks); g.spend += num(r.spend); g.orders += num(r.orders); g.sales += num(r.sales);
+    });
+    const typeAvg = {};
+    Object.values(campMap).forEach(g => { const t = typeAvg[g.type] = typeAvg[g.type] || { c: 0, o: 0 }; t.c += g.clicks; t.o += g.orders; });
+    const campaigns = Object.values(campMap).filter(g => g.clicks > 0 || g.spend > 0).sort((a, b) => b.spend - a.spend).map(g => {
+      g.cvr = g.clicks ? g.orders / g.clicks * 100 : null; g.acos = g.sales ? g.spend / g.sales * 100 : null;
+      const t = typeAvg[g.type]; g.typeAvg = t && t.c ? t.o / t.c * 100 : null;
+      g.label = cellLabel(g.cvr || 0, g.clicks, g.typeAvg || 0);
+      const o = D.overrides[g.name.toLowerCase()]; g.goal = o ? o.goal : '';
+      return g;
+    });
+
+    // By product: ads vs. that product's own listing (both in units per click/visit, Amazon's way)
+    const prodMap = {};
+    A.forEach(r => {
+      const g = prodMap[r._asin] = prodMap[r._asin] || { asin: r._asin, clicks: 0, spend: 0, units: 0, orders: 0, sameOrders: 0, sales: 0 };
+      g.clicks += num(r.clicks); g.spend += num(r.spend); g.units += num(r.units); g.orders += num(r.orders); g.sameOrders += num(r.same_sku_orders); g.sales += num(r.sales);
+    });
+    const brByAsin = {};
+    B.forEach(r => { const g = brByAsin[r.asin] = brByAsin[r.asin] || { s: 0, u: 0 }; g.s += r.sessions; g.u += r.units; });
+    const products = Object.values(prodMap).filter(g => g.asin && (g.clicks > 0 || g.spend > 0)).sort((a, b) => b.spend - a.spend).map(g => {
+      g.name = D.nameByAsin[g.asin] || g.asin;
+      // Ads: orders of the ADVERTISED product per click (same_sku_orders), so another product bought from the ad (bonus sales) doesn't inflate it.
+      g.adConv = g.clicks ? g.sameOrders / g.clicks * 100 : null;
+      const b = brByAsin[g.asin]; g.listConv = b && b.s >= AI_RULES.minClicks ? b.u / b.s * 100 : null;
+      g.spendShare = k.spend ? g.spend / k.spend : 0;
+      g.label = productLabel(g.adConv || 0, g.listConv, g.clicks);
+      return g;
+    });
+
+    // Bonus (halo) sales: shopper clicked one product's ad, bought another
+    const halo = H.filter(r => String(r.purchased_asin || '').trim().toUpperCase() !== String(r.advertised_asin || '').trim().toUpperCase());
+    const haloOrders = sum(halo, 'orders'), haloSales = sum(halo, 'sales');
+    const pairMap = {};
+    halo.forEach(r => {
+      if (!num(r.orders)) return;
+      const a = String(r.advertised_asin || '').trim().toUpperCase(), p = String(r.purchased_asin || '').trim().toUpperCase();
+      const key = a + '>' + p; pairMap[key] = pairMap[key] || { a, p, orders: 0 }; pairMap[key].orders += num(r.orders);
+    });
+    const pairs = Object.values(pairMap).sort((x, y) => y.orders - x.orders).slice(0, 3);
+
+    // Video (Sponsored Brands) spend in the months this window touches
+    const months = new Set(); { const s = parseYmd(W.start), e = parseYmd(W.end); for (let d = new Date(s.getFullYear(), s.getMonth(), 1); d <= e; d.setMonth(d.getMonth() + 1)) months.add(d.getFullYear() + '-' + (d.getMonth() + 1)); }
+    let sbSpend = 0, advRowsInWindow = 0;
+    D.adv.forEach(r => { const key = parseInt(String(r.year).replace(/,/g, ''), 10) + '-' + parseInt(r.month, 10); if (months.has(key)) { advRowsInWindow++; sbSpend += num(r.sb_spend); } });
+
+    // Highlights (filled from the labels — nothing hand-written)
+    const strongC = [], oppC = [];
+    kinds.forEach(g => { const c = { desc: KIND_DESC[g.key], short: KIND_DESC[g.key], cvr: g.cvr, orders: g.purch, spend: g.cost, share: g.spendShare }; if (g.label === 'strong') strongC.push(c); if (g.label === 'opp') oppC.push(c); });
+    places.forEach(g => { const c = { desc: PLACE_DESC[g.name] || g.name.toLowerCase(), short: g.name.toLowerCase(), cvr: g.cvr, orders: g.orders, spend: g.spend, share: g.spendShare }; if (g.label === 'strong') strongC.push(c); if (g.label === 'opp') oppC.push(c); });
+    strongC.sort((a, b) => b.orders - a.orders); oppC.sort((a, b) => b.spend - a.spend);
+
+    return { W, k, br, kinds, stTot, stAvg, places, plTot, plAvg, matrix, terms, campaigns, products, haloOrders, haloSales, pairs, sbSpend, advRowsInWindow, strongC, oppC, typeAvg, matrixCols };
+  }
+
+  // ── rendering ──
+  function filtersHtml() {
+    const D = S.data, F = S.filters;
+    const prods = Array.from(new Set(D.A.map(r => r._asin).filter(Boolean))).map(a => ({ a, n: D.nameByAsin[a] || a })).sort((x, y) => x.n.localeCompare(y.n));
+    const types = Array.from(new Set(D.A.map(r => r._ctype).concat(D.T.map(r => r._ctype)))).filter(t => t && t !== 'untagged');
+    const typeOrder = ['auto', 'kw', 'pt', 'manual', 'display'];
+    const pills = (key, opts) => `<div class="ai-pills" role="group">` + opts.map(o => `<button type="button" class="ai-pill${F[key] === o.v ? ' active' : ''}" onclick="window._aiSet('${key}','${o.v}')">${escH(o.l)}</button>`).join('') + `</div>`;
+    return `<div class="ai-filters">
+      <div class="ai-filter"><span class="ai-flabel">Period</span>${pills('period', [{ v: 'mtd', l: 'This month' }, { v: 'last30', l: 'Last 30 days' }, { v: 'lastmonth', l: 'Last month' }])}</div>
+      <div class="ai-filter"><label class="ai-flabel" for="ai-prod">Product</label><select id="ai-prod" class="ai-select" onchange="window._aiSet('product',this.value)"><option value="all">All products</option>${prods.map(p => `<option value="${p.a}"${F.product === p.a ? ' selected' : ''}>${escH(p.n)}</option>`).join('')}</select></div>
+      <div class="ai-filter"><span class="ai-flabel">Campaign type</span>${pills('ctype', [{ v: 'all', l: 'All' }].concat(typeOrder.filter(t => types.includes(t)).map(t => ({ v: t, l: TYPE_LABEL[t] }))))}</div>
+      <div class="ai-filter"><span class="ai-flabel">Shopper searched</span>${pills('skind', [{ v: 'all', l: 'All' }, { v: 'anybrand', l: 'Branded (both)' }, { v: 'branded', l: 'Our brand' }, { v: 'ownpages', l: 'Our pages' }, { v: 'nonbranded', l: 'Generic' }, { v: 'pages', l: 'Other brands’ pages' }])}</div>
+    </div>`;
+  }
+
+  function heroHtml(R) {
+    const D = S.data, s = R.strongC[0], o = R.oppC[0];
+    let main;
+    if (s && o) main = `Ads are converting best with ${escH(s.desc)} (<b style="color:#24e9a3">${pct(s.cvr)}</b>). The biggest room to grow is ${escH(o.desc)}, which used <b>${pct(o.share * 100, 0)} of ad spend</b> and converted at <b style="color:#ffd3a8">${pct(o.cvr)}</b>.`;
+    else if (s) main = `Ads are converting best with ${escH(s.desc)} (<b style="color:#24e9a3">${pct(s.cvr)}</b>). Nothing else stands out against ${BRAND_LABEL}’s averages this period.`;
+    else if (o) main = `The biggest room to grow is ${escH(o.desc)}, which used <b>${pct(o.share * 100, 0)} of ad spend</b> and converted at <b style="color:#ffd3a8">${pct(o.cvr)}</b>.`;
+    else main = `Nothing stands out this period; results are in line with ${BRAND_LABEL}’s averages.`;
+    const brand = R.kinds.find(g => g.key === 'branded'), top = R.places.find(g => g.name === 'Top of search');
+    const bits = [];
+    if (brand && brand.clicks >= AI_RULES.minClicks) bits.push(`${pct(brand.cvr)} from brand searches`);
+    if (top && top.clicks >= AI_RULES.minClicks) bits.push(`${pct(top.cvr)} from top of search`);
+    let sub = bits.length ? `Shoppers already looking for us convert well on the current listing (${bits.join(', ')}).` : '';
+    if (o && s) sub += ' Shifting more of the budget toward what’s working is usually the quickest way to lift ad conversion.';
+    const chips = [];
+    if (R.strongC.length) chips.push('Strong: ' + R.strongC.map(c => c.short).join(' · '));
+    if (R.oppC.length) chips.push('Opportunity: ' + R.oppC.map(c => c.short).join(' · '));
+    if (R.advRowsInWindow) chips.push(R.sbSpend > 0 ? `Video ads: ${money0(R.sbSpend)} spent this period` : 'Video ads: none running this period, so no creative results yet');
+    return `<div class="ai-hero">
+      <div class="ai-hero-top"><span>Highlights this period</span><span>Worked out automatically from ${nice(R.W.start)} – ${nice(R.W.end)} data · compared with ${BRAND_LABEL}’s own averages</span></div>
+      <div class="ai-hero-main">${main}</div>${sub ? `<div class="ai-hero-sub">${sub}</div>` : ''}
+      <div class="ai-hero-chips">${chips.map(c => `<span>${escH(c)}</span>`).join('')}</div>
+    </div>`;
+  }
+
+  function analysisHtml() {
+    const D = S.data;
+    const rows = D.strat.filter(r => String(r.brand || '').toLowerCase() === BRAND);
+    const latestDate = rows.reduce((m, r) => { const d = normDate(r.date); return d > m ? d : m; }, '');
+    const latest = rows.filter(r => normDate(r.date) === latestDate);
+    const runs = (S.collab && S.collab.run) || [];
+    const lastRun = runs.find(r => r.status === 'ok') || null;
+    const lastIso = lastRun ? lastRun.saved_at : (latestDate ? latestDate + 'T12:00:00' : '');
+    const ageDays = lastIso ? (Date.now() - new Date(lastIso).getTime()) / 86400000 : Infinity;
+    const fresh = ageDays <= AI_RULES.analysisFreshDays;
+    const status = !lastIso ? chip('nodata', 'Not run yet') : (fresh ? chip('strong', 'Up to date') : chip('opp', 'Due for a refresh'));
+    const who = lastRun ? `Last run ${nice(lastRun.saved_at.substring(0, 10))}` : (latestDate ? `Last run ${nice(latestDate)}` : 'Not run yet');
+    const due = lastIso ? `next run due ${nice(ymd(new Date(new Date(lastIso).getTime() + AI_RULES.analysisFreshDays * 86400000)))}` : '';
+    const heads = latest.filter(r => r.headline).slice(0, 4).map(r => `<li><b>${escH(D.nameBySku[String(r.sku || '').toUpperCase()] || r.sku)}:</b> ${escH(r.headline)}${r.status_badge ? ' <span class="ai-small">(' + escH(r.status_badge) + ')</span>' : ''}</li>`).join('');
+    return `<div class="ppc-card" id="ai-analysis-card">
+      <div class="ai-run">
+        <div style="display:flex;align-items:center;gap:10px;"><span class="ppc-card-title" style="margin:0;">PPC analysis</span>${status}</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="ai-small">${who}${due ? ' · ' + due : ''}</span>
+          <button type="button" class="ai-btn primary" id="ai-run-btn" onclick="window._aiRunAnalysis()">Run analysis</button>
+        </div>
+      </div>
+      <div class="${fresh ? '' : 'ai-dim'}" style="margin-top:12px;">${heads ? `<ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.6;">${heads}</ul><div class="ai-small" style="margin-top:6px;">From the latest run, one line per product. Full recommendations are on the Strategy by Product tab.</div>` : '<div class="ai-small">No analysis saved yet for this brand.</div>'}</div>
+      ${lastRun && lastRun.note ? `<div class="ai-small" style="margin-top:8px;">${/^Number check passed/.test(lastRun.note) ? '✓ ' : ''}${escH(lastRun.note)}</div>` : ''}
+      <div class="ai-small" id="ai-run-status" style="margin-top:8px;"></div>
+    </div>`;
+  }
+
+  function kpisHtml(R) {
+    const k = R.k, br = R.br;
+    const tile = (label, val, sub, color) => `<div class="ai-kpi"${color ? ` style="border-top-color:${color}"` : ''}><div class="kpi-label" style="margin-bottom:6px;">${label}</div><div class="kpi-value" style="font-size:26px;">${val}</div><div class="ai-small">${sub}</div></div>`;
+    return `<div class="ai-kpis">
+      ${tile('Ad spend', money0(k.spend), k.clicks ? `What we paid for ${Math.round(k.clicks).toLocaleString()} ad clicks (about ${Math.round((k.cpc || 0) * 100)}¢ each).` : 'No ad clicks this period.')}
+      ${tile('Ad sales', money0(k.sales), `${Math.round(k.orders).toLocaleString()} orders Amazon credits to an ad click within 7 days.`)}
+      ${tile('ACoS', pct(k.acos), k.acos != null ? `For every $1 of ad sales, ${Math.round(k.acos)}¢ went to ads. Lower is better.` : 'Needs ad sales to work out.')}
+      ${tile('Ad conversion', pct(k.cvr), k.cvr != null ? `Out of 100 ad clicks, about ${Math.round(k.cvr)} became an order.` : 'No ad clicks this period.', '#c2551a')}
+      ${tile('Listing conversion', pct(br.conv), br.conv != null ? `Units per 100 sessions, all visits (Business Report, ${nice(R.W.start)} – ${nice(R.W.end)}).${br.nonAdConv != null ? ` Visits not from an ad: about ${pct(br.nonAdConv)}.` : ''}` : 'No business report data for this period.', '#1c9a6c')}
+    </div>`;
+  }
+
+  function sectionWrap(title, intro, body, note) {
+    return `<div class="ppc-card"><h3 class="ai-h2">${title}</h3>${intro ? `<div class="ai-intro">${intro}</div>` : ''}${body}${note ? `<div class="ppc-note">${note}</div>` : ''}</div>`;
+  }
+  const productNote = () => S.filters.product !== 'all' ? 'This data isn’t split by product, so it shows all products.' : '';
+
+  function kindsHtml(R) {
+    if (!R.stTot.clicks) return sectionWrap('1. Who the ads are reaching', '', LABEL_CHIP.nodata + ' <span class="ai-small">No search-term data for this period.</span>');
+    const boxes = R.kinds.map(g => `<div class="ai-box">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;"><b>${KIND_LABEL[g.key]}</b><div class="ai-small">${KIND_HINT[g.key]}</div>${LABEL_CHIP[g.label]}</div>
+      <div class="ai-big ${cvrClass(g.label)}">${pct(g.cvr)}</div>
+      <div class="ai-small">convert · ${Math.round(g.clicks)} clicks → ${Math.round(g.purch)} orders${g.acos != null ? ' · ACoS ' + Math.round(g.acos) + '%' : ''}</div>
+      <div style="display:flex;align-items:center;gap:8px;"><div class="ai-bar ${g.label === 'opp' ? 'opp' : (g.label === 'strong' ? 'good' : '')}"><div style="width:${Math.round(g.spendShare * 100)}%"></div></div></div>
+      <div class="ai-small">${Math.round(g.spendShare * 100)}% of spend · ${Math.round(g.orderShare * 100)}% of orders</div>
+    </div>`).join('');
+    const talk = `<div class="ai-callout info"><b>Talking points for the next ads sync:</b> What are the broad searches meant to do for us (new customers, ranking, awareness)? What result would tell us they’re working? Is there anything on the listing side that would help them convert?</div>`;
+    return sectionWrap('1. Who the ads are reaching', 'Every ad click starts with what the shopper typed (or which product page they were on). Grouping those searches shows which shoppers buy. Branded covers the first two: shoppers who typed ' + BRAND_LABEL + ' (any spelling), and our ads shown on our own product pages.', `<div class="ai-grid">${boxes}</div>${talk}`, [productNote(), `Labels compare each group with ${BRAND_LABEL}’s average ad conversion for these searches (${pct(R.stAvg)}).`].filter(Boolean).join(' '));
+  }
+
+  function placesHtml(R) {
+    if (!R.plTot.clicks) return sectionWrap('2. Where the ads showed', '', LABEL_CHIP.nodata + ' <span class="ai-small">No placement data for this period.</span>');
+    const rows = R.places.map(g => `<tr><td><b>${escH(g.name)}</b></td><td><div style="display:flex;align-items:center;gap:8px;"><div class="ai-bar ${g.label === 'opp' ? 'opp' : ''}"><div style="width:${Math.round(g.spendShare * 100)}%"></div></div><span>${Math.round(g.spendShare * 100)}%</span></div></td><td>${Math.round(g.clicks)}</td><td>${money(g.spend)}</td><td>${Math.round(g.orders)}</td><td class="${cvrClass(g.label)}">${pct(g.cvr)}</td><td>${g.acos != null ? Math.round(g.acos) + '%' : '—'}</td><td>${LABEL_CHIP[g.label]}</td></tr>`).join('');
+    const tot = `<tr style="background:var(--bg2);font-weight:700;"><td>All placements</td><td>100%</td><td>${Math.round(R.plTot.clicks)}</td><td>${money(R.plTot.spend)}</td><td>${Math.round(R.plTot.orders)}</td><td>${pct(R.plAvg)}</td><td>${R.plTot.sales ? Math.round(R.plTot.spend / R.plTot.sales * 100) + '%' : '—'}</td><td></td></tr>`;
+    const best = R.places.filter(g => g.label === 'strong').sort((a, b) => b.orders - a.orders)[0];
+    const opp = R.places.filter(g => g.label === 'opp').sort((a, b) => b.spend - a.spend)[0];
+    let call = '';
+    if (opp) call += `<div class="ai-callout opp"><b>Opportunity:</b> ${escH(opp.name)} used ${Math.round(opp.spendShare * 100)}% of spend and brought ${Math.round(opp.clickShare * 100)}% of clicks, converting at ${pct(opp.cvr)}. It’s the placement with the most room to improve ad conversion overall.</div>`;
+    if (best) {
+      const rest = R.places.filter(g => g !== opp); const rc = rest.reduce((t, g) => t + g.clicks, 0), ro = rest.reduce((t, g) => t + g.orders, 0);
+      call += `<div class="ai-callout good"><b>What’s working:</b> ${escH(best.name)} converts at ${pct(best.cvr)}${best.acos != null ? ' at ' + Math.round(best.acos) + '% ACoS' : ''}.${opp && rc ? ` Leaving out ${escH(opp.name)}, ad clicks convert at about ${pct(ro / rc * 100)}.` : ''}</div>`;
+    }
+    return sectionWrap('2. Where the ads showed', 'Amazon places the same ad in different spots. <b>Off Amazon</b> means outside Amazon’s own site (other apps and websites), where shoppers usually aren’t searching for body oils at that moment. Sponsored Products only.',
+      `<div style="overflow-x:auto;"><table class="data-table" style="min-width:760px;"><thead><tr><th>Placement</th><th>Share of spend</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Conversion</th><th>ACoS</th><th>Label</th></tr></thead><tbody>${rows}${tot}</tbody></table></div>${call}`, productNote());
+  }
+
+  function matrixHtml(R) {
+    const title = '3. Which campaign types work for which shoppers';
+    if (!R.matrix.length) return sectionWrap(title, '', LABEL_CHIP.nodata);
+    const cellH = c => !c.clicks ? '<td><span class="ai-small">—</span></td>' : `<td><div class="${cvrClass(c.label)}" style="font-size:16px;font-weight:700;">${pct(c.cvr)}</div><div class="ai-small">${nOrders(c.purch)} from ${nClicks(c.clicks)}</div>${c.label && c.label !== 'nodata' ? '<div style="margin-top:4px;">' + LABEL_CHIP[c.label] + '</div>' : ''}</td>`;
+    const rows = R.matrix.map(r => `<tr><td><b>${TYPE_LABEL[r.type]}</b><div class="ai-small">${TYPE_HINT[r.type]}</div></td>${r.cells.map(cellH).join('')}<td style="background:var(--bg2);"><div style="font-size:16px;font-weight:700;">${pct(r.cvr)}</div><div class="ai-small">${nOrders(r.purch)} from ${nClicks(r.clicks)} · ${money0(r.cost)}</div></td></tr>`).join('');
+    const totRow = `<tr style="background:var(--bg2);"><td><b>All campaign types</b></td>${R.matrixCols.map(c => `<td>${c.clicks ? `<div style="font-size:16px;font-weight:700;">${pct(c.cvr)}</div><div class="ai-small">${nOrders(c.purch)} from ${nClicks(c.clicks)}</div>` : '<span class="ai-small">—</span>'}</td>`).join('')}<td><div style="font-size:16px;font-weight:700;">${pct(R.stAvg)}</div><div class="ai-small">${nOrders(R.stTot.purch)} from ${nClicks(R.stTot.clicks)}</div></td></tr>`;
+    const head = `<tr><th rowspan="2" style="vertical-align:bottom;">How the campaign targets</th><th colspan="2" style="text-align:center;border-bottom:1px solid rgba(255,255,255,.25);">Branded</th><th colspan="2" style="text-align:center;border-bottom:1px solid rgba(255,255,255,.25);">Not branded</th><th rowspan="2" style="vertical-align:bottom;">All shoppers</th></tr><tr>${KINDS.map(k => `<th>${KIND_LABEL[k]}<div style="font-weight:400;text-transform:none;letter-spacing:0;opacity:.8;">${KIND_HINT[k]}</div></th>`).join('')}</tr>`;
+    // Plain-language takeaways, written from the numbers
+    const lines = [];
+    R.matrix.forEach(r => r.cells.forEach((c, i) => {
+      const col = R.matrixCols[i];
+      if (c.label === 'strong') lines.push(['good', `<b>${TYPE_LABEL[r.type]}</b> converts ${KIND_DESC[c.kind]} at ${pct(c.cvr)} (${Math.round(c.purch)} of ${Math.round(c.clicks)} clicks), above the ${pct(col.cvr)} these shoppers convert at across all campaign types.`]);
+      if (c.label === 'opp') lines.push(['opp', `<b>${TYPE_LABEL[r.type]}</b> reaches ${KIND_DESC[c.kind]} at ${pct(c.cvr)} (${Math.round(c.purch)} of ${Math.round(c.clicks)} clicks, ${money0(c.cost)}), below the ${pct(col.cvr)} the same shoppers convert at through other campaign types. Worth a look together: the targets, the bids, or whether this is the right job for this campaign type.`]);
+    }));
+    const call = lines.length ? lines.map(([cls, t]) => `<div class="ai-callout ${cls}">${t}</div>`).join('') : '<div class="ai-callout info">No cell stands out from the others reaching the same shoppers this period.</div>';
+    const intro = `Every ad click comes from a <b>kind of shopper</b> (the columns) reached by a <b>kind of campaign</b> (the rows). Each number is ad conversion: out of every 100 ad clicks, how many became an order. <b>Read down a column</b> to compare campaign types reaching the same shoppers: that’s the fair comparison, because shoppers who already know ${BRAND_LABEL} always convert far higher than generic shoppers. Labels compare a cell with its column’s “All campaign types” number and need ${AI_RULES.minClicks}+ clicks.`;
+    return sectionWrap(title, intro,
+      `<div style="overflow-x:auto;"><table class="data-table" style="min-width:900px;"><thead>${head}</thead><tbody>${rows}${totRow}</tbody></table></div>${call}`,
+      [productNote(), 'Campaign types come from how each campaign targets (Amazon’s search-term report). The ads manager can correct a type below the campaigns table.'].filter(Boolean).join(' '));
+  }
+
+  function sameListingHtml(R) {
+    const kinds = R.kinds.filter(g => g.clicks);
+    const places = R.places.filter(g => g.clicks);
+    if (!kinds.length && !places.length && R.br.conv == null) return '';
+    const card = (label, sub, val, lab, foot, kpi) => `<div class="ai-box" style="background:${lab === 'opp' ? '#fff6ea' : 'var(--bg)'};border:none;"><div class="ai-flabel">${escH(label)}</div>${sub ? `<div class="ai-small" style="margin-top:-2px;">${escH(sub)}</div>` : ''}<div class="ai-big ${cvrClass(lab)}">${pct(val)}</div><div class="ai-small" style="font-weight:600;">${kpi}</div><div class="ai-small">${foot}</div></div>`;
+    const AD = 'Ad conversion rate', LS = 'Conversion rate (units per session)';
+    const kindCards = kinds.map(g => card(KIND_LABEL[g.key], KIND_HINT[g.key], g.cvr, g.label, `${nOrders(g.purch)} from ${Math.round(g.clicks)} ad clicks`, AD)).join('');
+    const placeCards = places.map(g => card(g.name, 'where the ad appeared', g.cvr, g.label, `${nOrders(g.orders)} from ${Math.round(g.clicks)} ad clicks`, AD)).join('');
+    const br = R.br, k = R.k;
+    const adUnitConv = k.clicks ? k.units / k.clicks * 100 : null;
+    const brCards = (br.conv != null ? card('All visits', 'every session in the Business Report', br.conv, '', `${Math.round(br.units).toLocaleString()} units from ${Math.round(br.sessions).toLocaleString()} sessions`, LS) : '')
+      + (adUnitConv != null ? card('Visits from an ad', 'ad clicks', adUnitConv, '', `${Math.round(k.units).toLocaleString()} units from ${Math.round(k.clicks).toLocaleString()} ad clicks`, LS) : '')
+      + (br.nonAdConv != null ? card('Visits not from an ad', 'all sessions minus ad clicks', br.nonAdConv, '', `about ${Math.round(br.units - k.units).toLocaleString()} units from ${Math.round(br.sessions - k.clicks).toLocaleString()} sessions`, LS) : '');
+    const grp = (t, d, html) => html ? `<div style="margin-top:14px;"><div class="ai-flabel" style="color:var(--navy);">${t}</div><div class="ai-small" style="margin-bottom:8px;">${d}</div><div class="ai-grid">${html}</div></div>` : '';
+    return sectionWrap('4. Same product pages, different shoppers',
+      `<b>Every number here is a conversion rate</b>: out of every 100 visits to ${BRAND_LABEL}’s product pages, how many turned into a purchase. The pages are the same in every card; what changes is how the shopper got there. If the pages convert well for one group and poorly for another, the pages are usually fine and the question is who is being sent to them. ${escH(R.W.label)}, ${nice(R.W.start)} – ${nice(R.W.end)}.`,
+      grp('Ad visits, by what the shopper searched', 'Ad conversion rate: orders per 100 ad clicks.', kindCards)
+      + grp('Ad visits, by where the ad appeared', 'Ad conversion rate: orders per 100 ad clicks.', placeCards)
+      + grp('All visits vs. ad visits vs. other visits', `Conversion rate: units per 100 sessions, Amazon’s Business Report measure, the same one as the Overview page. The Overview shows calendar months; pick “This month” or “Last month” above to line up with it.`, brCards),
+      'The first two rows count orders per ad click. The last row counts units per session for all three cards, so they compare evenly with each other.');
+  }
+
+  function termsHtml(R) {
+    if (!R.terms.length) return '';
+    const rows = R.terms.map(g => `<tr><td><b>${escH(g.term)}</b>${g.kind === 'branded' && /^b0/i.test(g.term) ? ' <span class="ai-small">(our own product page)</span>' : ''}</td><td>${escH(g.campaign)}</td><td>${Math.round(g.clicks)}</td><td>${money(g.cost)}</td><td>${Math.round(g.purch)}</td><td class="${cvrClass(g.label)}">${pct(g.cvr)}</td><td>${LABEL_CHIP[g.label]}</td></tr>`).join('');
+    return sectionWrap('5. Searches that cost the most', `Sorted by spend. Labels compare each search with ${BRAND_LABEL}’s average ad conversion (Strong at 1.5× or more, Opportunity under half with 10+ clicks); searches with fewer than 5 clicks show “Too early to tell.”`,
+      `<div style="overflow-x:auto;"><table class="data-table" style="min-width:820px;"><thead><tr><th>What the shopper searched</th><th>Campaign</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Conversion</th><th>Compared with average</th></tr></thead><tbody>${rows}</tbody></table></div>`, productNote());
+  }
+
+  function campaignsHtml(R) {
+    if (!R.campaigns.length) return '';
+    const rows = R.campaigns.map(g => `<tr><td><b>${escH(g.name)}</b></td><td>${g.type === 'untagged' ? chip('untagged', 'Untagged') : escH(TYPE_LABEL[g.type])}</td><td>${g.goal ? escH(g.goal) : '<span class="ai-small">Not set yet</span>'}</td><td>${Math.round(g.clicks)}</td><td>${money(g.spend)}</td><td>${Math.round(g.orders)}</td><td class="${cvrClass(g.label)}">${pct(g.cvr)}</td><td>${g.acos != null ? Math.round(g.acos) + '%' : '—'}</td><td>${LABEL_CHIP[g.label] || ''}</td></tr>`).join('');
+    const opts = R.campaigns.map(g => `<option value="${escH(g.name)}">${escH(g.name)}</option>`).join('');
+    const editor = `<details class="ai-details" style="margin-top:12px;"><summary>Set a campaign’s type or goal</summary>
+      <div class="ai-form" style="margin-top:10px;">
+        <label>Campaign<select id="ai-tag-camp" class="ai-input">${opts}</select></label>
+        <label>Type<select id="ai-tag-type" class="ai-input">${['auto', 'kw', 'pt', 'manual', 'display'].map(t => `<option value="${t}">${TYPE_LABEL[t]}</option>`).join('')}</select></label>
+        <label>What it’s for<input id="ai-tag-goal" class="ai-input" placeholder="e.g. protect brand searches"></label>
+        <label>Your name<input id="ai-tag-name" class="ai-input" value="${escH(getName())}" autocomplete="name"></label>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:10px;"><button type="button" class="ai-btn primary" onclick="window._aiSaveTag()">Save</button><span class="ai-small" id="ai-tag-status"></span></div>
+    </details>`;
+    return sectionWrap('6. Campaigns at a glance', 'Each campaign is compared with campaigns of the same type. “What it’s for” is set by the ads manager, so results are read against what each campaign is meant to do.',
+      `<div style="overflow-x:auto;"><table class="data-table" style="min-width:900px;"><thead><tr><th>Campaign</th><th>Type</th><th>What it’s for</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Conversion</th><th>ACoS</th><th>Label</th></tr></thead><tbody>${rows}</tbody></table></div>${editor}`, 'Sponsored Products and Display.');
+  }
+
+  function productsHtml(R) {
+    if (!R.products.length) return '';
+    const maxV = Math.max(1, ...R.products.map(g => Math.max(g.adConv || 0, g.listConv || 0)));
+    const bar = (v, color) => `<div style="height:7px;width:${v == null ? 2 : Math.max(2, Math.round(v / maxV * 140))}px;background:${color};border-radius:4px;"></div>`;
+    const rows = R.products.slice(0, 15).map(g => `<tr><td><b>${escH(g.name)}</b></td><td><div style="display:flex;flex-direction:column;gap:4px;"><div style="display:flex;align-items:center;gap:6px;">${bar(g.listConv, 'var(--navy)')}<span style="font-size:11.5px;">${pct(g.listConv)} listing</span></div><div style="display:flex;align-items:center;gap:6px;">${bar(g.adConv, '#24e9a3')}<span style="font-size:11.5px;">${pct(g.adConv)} ads</span></div></div></td><td>${Math.round(g.clicks)}</td><td>${money(g.spend)}</td><td>${Math.round(g.spendShare * 100)}%</td><td>${LABEL_CHIP[g.label]}</td></tr>`).join('');
+    return sectionWrap('7. By product: ads vs. the same listing', 'Each product’s ads are compared with that product’s own listing conversion, since a travel size and an activator naturally convert differently. Ads count orders of the advertised product per ad click; the listing is Amazon’s units per visit across all traffic, so read the comparison as “about.”',
+      `<div style="overflow-x:auto;"><table class="data-table" style="min-width:720px;"><thead><tr><th>Product</th><th>Listing vs. ads</th><th>Ad clicks</th><th>Ad spend</th><th>Share of spend</th><th>Label</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+      'Strong when ads match or beat the listing; Opportunity when ads convert under a third of the listing (10+ clicks).');
+  }
+
+  function haloHtml(R) {
+    const D = S.data;
+    if (!R.haloOrders) return sectionWrap('8. Bonus sales from ads', 'Sometimes a shopper clicks an ad for one product and buys a different one.', '<span class="ai-small">None this period.</span>');
+    const share = R.k.sales ? R.haloSales / R.k.sales : 0;
+    const pairs = R.pairs.map(p => `${escH(D.nameByAsin[p.a] || p.a)} → ${escH(D.nameByAsin[p.p] || p.p)} (${Math.round(p.orders)})`).join('; ');
+    return sectionWrap('8. Bonus sales from ads', 'Sometimes a shopper clicks an ad for one product and buys a different one. Amazon counts it as ad sales; here it’s shown separately.',
+      `<div style="display:flex;align-items:baseline;gap:10px;"><span class="ai-big" style="color:var(--navy);">${money0(R.haloSales)}</span><span class="ai-small">${Math.round(R.haloOrders)} orders · about ${Math.round(share * 100)}% of ad sales</span></div>
+      <div style="height:12px;background:var(--bg2);border-radius:6px;display:flex;overflow:hidden;margin:10px 0;"><div style="width:${Math.round((1 - share) * 100)}%;background:var(--navy);"></div><div style="width:${Math.round(share * 100)}%;background:#24e9a3;"></div></div>
+      <div class="ai-small">Navy: bought the advertised product · Green: bought something else</div>
+      ${pairs ? `<div class="ai-callout info"><b>Most common:</b> ${pairs}. A “complete the routine” or bundle test could build on this.</div>` : ''}`);
+  }
+
+  function monthsHtml() {
+    return sectionWrap('9. Ad spend vs. ad sales by month', '', `<div class="ai-month-chart"><canvas id="ai-month-chart" aria-label="Monthly ad spend and ad sales" role="img"></canvas></div>`, 'Amazon ads (Sponsored Products, Brands and Display) from the Advertising Cache. The current month is month to date.');
+  }
+
+  function howHtml() {
+    return `<div class="ppc-card"><details class="ai-details"><summary>What the labels mean</summary>
+      <div class="ai-small" style="margin-top:10px;line-height:1.7;">
+        <b>Strong:</b> converts at ${AI_RULES.strongX}× the comparison or better. <b>Opportunity:</b> under half of it. <b>Too early to tell:</b> fewer than ${AI_RULES.minClicks} clicks so far. <b>No data yet:</b> nothing has run in this period.<br>
+        <b>Branded:</b> shoppers who searched ${BRAND_LABEL} (any spelling), plus our ads shown on our own product pages.<br>
+        <b>Ad conversion:</b> orders per 100 ad clicks. <b>Listing conversion:</b> units per 100 sessions, from Amazon’s Business Report.
+      </div></details></div>`;
+  }
+
+  function drawMonthChart() {
+    const D = S.data; const el = document.getElementById('ai-month-chart');
+    if (!el || typeof Chart === 'undefined') return;
+    const end = parseYmd(D.dataThrough) || new Date();
+    const labels = [], spend = [], sales = [];
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(end.getFullYear(), end.getMonth() - i, 1);
+      const rows = D.adv.filter(r => parseInt(String(r.year).replace(/,/g, ''), 10) === d.getFullYear() && parseInt(r.month, 10) === d.getMonth() + 1);
+      labels.push(d.toLocaleDateString('en-US', { month: 'short' }) + (i === 0 ? '*' : '') + (d.getMonth() === 0 || i === 11 ? ' ' + String(d.getFullYear()).slice(2) : ''));
+      spend.push(rows.length ? num(rows[rows.length - 1].spend) : 0); sales.push(rows.length ? num(rows[rows.length - 1].sales) : 0);
+    }
+    if (window._aiMonthChart) window._aiMonthChart.destroy();
+    window._aiMonthChart = new Chart(el, {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'Ad spend', data: spend, backgroundColor: '#001F60' }, { label: 'Ad sales', data: sales, backgroundColor: '#24E9A3' }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'end' }, tooltip: { callbacks: { label: c => c.dataset.label + ': $' + Math.round(c.raw).toLocaleString() } } }, scales: { y: { ticks: { callback: v => '$' + Number(v).toLocaleString() } } } },
+    });
+  }
+
+  function render() {
+    const root = document.getElementById('ai-root'); if (!root || !S.data) return;
+    const R = compute(); S.last = R;
+    const D = S.data;
+    const hoursOld = D.dataThrough ? (Date.now() - (parseYmd(D.dataThrough).getTime() + 86400000)) / 3600000 : Infinity;
+    const fresh = hoursOld <= AI_RULES.dataStaleHours;
+    root.innerHTML = `
+      <div class="ai-small" style="margin-bottom:10px;">${BRAND_LABEL} · Amazon ads · ${escH(R.W.label)} (${nice(R.W.start)} – ${nice(R.W.end)}) · ${D.dataThrough ? (fresh ? `<span style="color:var(--ai-good);font-weight:600;">● Ads data through ${nice(D.dataThrough)}</span>` : `<span style="color:var(--ai-low);font-weight:600;">● Data may be behind (through ${nice(D.dataThrough)})</span>`) : chip('nodata', 'No ads data yet')}</div>
+      ${filtersHtml()}
+      ${heroHtml(R)}
+      ${analysisHtml()}
+      ${kpisHtml(R)}
+      ${kindsHtml(R)}
+      ${placesHtml(R)}
+      ${matrixHtml(R)}
+      ${sameListingHtml(R)}
+      ${termsHtml(R)}
+      ${campaignsHtml(R)}
+      ${productsHtml(R)}
+      ${haloHtml(R)}
+      ${monthsHtml()}
+      ${howHtml()}`;
+    drawMonthChart();
+    console.log('[ads-insights][qa]', R.W, 'kpis', R.k, 'listing', R.br, 'kinds', R.kinds.map(g => g.key + ':' + g.clicks + '/' + g.purch + '/' + g.label), 'places', R.places.map(g => g.name + ':' + g.clicks + '/' + g.orders + '/' + g.label));
+  }
+
+  window._aiSet = function (key, val) { S.filters[key] = val; render(); };
+
+  window._aiRunAnalysis = async function () {
+    const btn = document.getElementById('ai-run-btn'), st = document.getElementById('ai-run-status');
+    const name = 'Brand manager';
+    btn.disabled = true; st.textContent = 'Running the PPC analysis… this can take a couple of minutes.';
+    try {
+      const res = await fetch('/api/run-ppc-strategy-analysis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: typeof INSIGHTS_BRAND_TAB !== 'undefined' ? INSIGHTS_BRAND_TAB : BRAND }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ('Request failed: ' + res.status));
+      const nc = data.number_check;
+      const ncNote = !nc ? '' : (nc.passed ? `Number check passed: all ${nc.lines_checked} lines match the data.`
+        : `Number check: ${nc.lines_checked} lines checked; ${nc.lines_removed} bullet${nc.lines_removed === 1 ? '' : 's'} removed${nc.headlines_cleared ? ' and ' + nc.headlines_cleared + ' headline' + (nc.headlines_cleared === 1 ? '' : 's') + ' left blank' : ''} because a number in it isn’t in the data.`);
+      await collabPost('run', { run_by: name, author: name, data_through: S.data.dataThrough, sku_count: data.sku_count || '', status: 'ok', note: ncNote });
+      st.textContent = '✓ Done. Reloading…';
+      S.data = null; S.loading = null; await window.initAdsInsights(true);
+    } catch (e) {
+      st.textContent = 'Couldn’t finish: ' + e.message;
+      collabPost('run', { run_by: name, author: name, data_through: S.data && S.data.dataThrough, status: 'failed', note: e.message }).catch(() => {});
+      btn.disabled = false;
+    }
+  };
+
+  window._aiSaveTag = async function () {
+    const st = document.getElementById('ai-tag-status');
+    const name = document.getElementById('ai-tag-name').value.trim();
+    if (!name) { st.textContent = 'Add your name first.'; return; }
+    setName(name);
+    const camp = document.getElementById('ai-tag-camp').value;
+    const existing = S.data.overrides[camp.toLowerCase()];
+    try {
+      st.textContent = 'Saving…';
+      await collabPost('tag', { id: existing ? existing.id : '', campaign_name: camp, campaign_type: document.getElementById('ai-tag-type').value, goal: document.getElementById('ai-tag-goal').value.trim(), author: name });
+      st.textContent = '✓ Saved. Reloading…';
+      S.data = null; S.loading = null; await window.initAdsInsights(true);
+    } catch (e) { st.textContent = 'Couldn’t save: ' + e.message; }
+  };
+
+  window.initAdsInsights = function (force) {
+    if (S.loading && !force) return S.loading;
+    S.loading = (async () => {
+      try {
+        const d = await loadAll();
+        S.data = d; S.collab = d.collab;
+        render();
+        if (window._atRenderPending) window.initAdsTeam(true);
+        if (window._crRenderPending) window.initAdsCreatives(true);
+      } catch (e) {
+        console.error('[ads-insights]', e);
+        const root = document.getElementById('ai-root'); if (root) root.innerHTML = `<div class="ppc-card">Couldn’t load ads data: ${escH(e.message)}</div>`;
+      }
+    })();
+    return S.loading;
+  };
+
+  // ═══════════════════ ADS ↔ BRAND TEAM ═══════════════════
+  const TEST_STATUSES = ['Planned', 'Running', 'Going well', 'Check-in due', 'Wrapped up'];
+  function mondayOf(d) { const x = new Date(d); const day = (x.getDay() + 6) % 7; x.setDate(x.getDate() - day); return ymd(x); }
+
+  function testResults(campaign) {
+    if (!campaign || !S.data) return null;
+    const W = windowFor('last30', S.data.dataThrough);
+    const rows = S.data.A.filter(r => r.date >= W.start && r.date <= W.end && String(r.campaign_name || '').trim() === campaign);
+    if (!rows.length) return null;
+    const c = sum(rows, 'clicks'), sp = sum(rows, 'spend'), o = sum(rows, 'orders');
+    return `${Math.round(c)} clicks · ${money(sp)} · ${Math.round(o)} orders${c ? ' · ' + pct(o / c * 100) : ''}`;
+  }
+
+  function stepsHtml() {
+    const R = S.last; if (!R) return '';
+    const anyOpp = arr => arr.some(g => g.label === 'opp'), anyStrong = arr => arr.some(g => g.label === 'strong');
+    const st = arr => anyOpp(arr) ? chip('opp', 'Opportunity') : (anyStrong(arr) ? chip('strong', 'Looks strong') : (arr.some(g => g.clicks) ? chip('early', 'In line') : chip('nodata', 'No data yet')));
+    const br = R.kinds.find(g => g.key === 'branded'), top = R.places.find(g => g.name === 'Top of search');
+    const kindTxt = R.kinds.filter(g => g.clicks).map(g => `${KIND_LABEL[g.key].toLowerCase()} ${pct(g.cvr)}`).join(', ');
+    const placeTxt = R.places.filter(g => g.clicks).map(g => `${g.name.toLowerCase()} ${pct(g.cvr)}`).join(', ');
+    const pageGood = (br && br.label === 'strong') || (top && top.label === 'strong');
+    const liveCreatives = (((S.collab || {}).creative) || []).filter(c => c.status === 'Live in ads').length;
+    const step = (n, title, q, txt, chipH) => `<div class="ai-step"><div class="ai-flabel" style="color:var(--navy);">Step ${n} · ${title}</div><b>${q}</b><div class="ai-small">${txt}</div><div>${chipH}</div></div>`;
+    return `<div class="ppc-card"><h3 class="ai-h2">Where to look together when ad conversion dips</h3><div class="ai-intro">A shared checklist, worked out from the last 30 days of data on every page load. Each step matches a section on the Ads Insights tab.</div>
+      <div class="ai-steps">
+        ${step(1, 'Audience', 'Who clicked?', kindTxt || 'No search data this period.', st(R.kinds))}<div class="ai-arrow" aria-hidden="true">→</div>
+        ${step(2, 'Placement', 'Where did it show?', placeTxt || 'No placement data this period.', st(R.places))}<div class="ai-arrow" aria-hidden="true">→</div>
+        ${step(3, 'Product page', 'Does the page convert interested shoppers?', [br && br.clicks ? `brand searches ${pct(br.cvr)}` : '', top && top.clicks ? `top of search ${pct(top.cvr)}` : ''].filter(Boolean).join(', ') || 'Not enough data yet.', pageGood ? chip('strong', 'Looks strong') : chip('early', 'Look together'))}<div class="ai-arrow" aria-hidden="true">→</div>
+        ${step(4, 'Creative', 'Is the ad itself pulling clicks?', (R.sbSpend > 0 ? `Video and brand ads ran this period (${money0(R.sbSpend)}).` : 'Results appear once a video runs as an ad. None running this period.') + ` ${liveCreatives} creative${liveCreatives === 1 ? '' : 's'} live in ads in the Creative tracker below.`, R.sbSpend > 0 ? chip('strong', 'Running') : chip('nodata', 'No data yet'))}
+      </div></div>`;
+  }
+
+  function updateHtml(C) {
+    const u = (C.update || [])[0];
+    const v = f => escH(u ? u[f] : '');
+    const hist = (C.update || []).slice(0, 6).map(x => `<li>Week of ${nice(x.week_of)} · ${escH(x.author)} · saved ${nice(String(x.saved_at).substring(0, 10))}</li>`).join('');
+    return `<div class="ppc-card"><div class="ai-run"><h3 class="ai-h2">This week’s ads update</h3><span class="ai-small">${u ? `Last saved by ${escH(u.author)} on ${nice(String(u.saved_at).substring(0, 10))} (week of ${nice(u.week_of)})` : 'Nothing saved yet'} · filled in by the ads manager every Monday</span></div>
+      <div class="ai-form" style="margin-top:12px;">
+        <label>What changed in the account<textarea class="ai-textarea" id="at-u-changed" placeholder="Bids, budgets, new or paused campaigns, keywords added or removed">${v('changed')}</textarea></label>
+        <label>What we’re testing and why<textarea class="ai-textarea" id="at-u-testing" placeholder="The question each test answers, and what result would make us keep it">${v('testing')}</textarea></label>
+        <label>What’s working<textarea class="ai-textarea" id="at-u-working" placeholder="Results so far, in plain words">${v('working')}</textarea></label>
+        <label>How the brand or creative team can help<textarea class="ai-textarea" id="at-u-help" placeholder="Listing changes, new images or video, promotions, inventory questions">${v('help_needed')}</textarea></label>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:10px;"><button type="button" class="ai-btn primary" onclick="window._atSaveUpdate()">Save update</button><span class="ai-small" id="at-u-status"></span></div>
+      ${hist ? `<details class="ai-details" style="margin-top:12px;"><summary>Earlier updates</summary><ul class="ai-small" style="margin:8px 0 0;padding-left:18px;">${hist}</ul></details>` : ''}
+    </div>`;
+  }
+
+  function testsHtml(C) {
+    const today = ymd(new Date());
+    const tests = (C.test || []);
+    const rows = tests.map(t => {
+      let status = t.status || 'Planned';
+      if (t.decision_date && t.decision_date < today && status !== 'Wrapped up') status = 'Check-in due';
+      const cls = status === 'Going well' ? 'strong' : (status === 'Check-in due' ? 'opp' : 'early');
+      const res = testResults(t.campaign);
+      return `<tr><td><b>${escH(t.test_name)}</b><div class="ai-small">${escH(t.test_kind || 'Campaign')}${t.campaign ? ' · ' + escH(t.campaign) : ''}</div></td><td>${escH(t.question)}</td><td>${escH(t.success_looks_like)}</td><td>${res ? escH(res) : '<span class="ai-small">' + (t.campaign ? 'No ad data in the last 30 days' : 'Not tied to a campaign') + '</span>'}${t.result_note ? '<div class="ai-small">' + escH(t.result_note) + '</div>' : ''}</td><td>${t.decision_date ? nice(t.decision_date) : '—'}</td><td>${chip(cls, status)}<div class="ai-small">${escH(t.owner || t.author)}</div></td><td><button type="button" class="ai-btn" onclick="window._atEditTest('${escH(t.id)}')">Edit</button></td></tr>`;
+    }).join('');
+    const camps = S.data ? Array.from(new Set(S.data.A.map(r => String(r.campaign_name || '').trim()).filter(Boolean))).sort() : [];
+    return `<div class="ppc-card"><h3 class="ai-h2">Test log</h3><div class="ai-intro">Every campaign, creative or listing test gets a row before it starts: the question it answers, what success looks like, and when we’ll decide. Results fill in from the ads data for the linked campaign.</div>
+      ${rows ? `<div style="overflow-x:auto;"><table class="data-table" style="min-width:960px;"><thead><tr><th>Test</th><th>Question it answers</th><th>Success looks like</th><th>Results (last 30 days)</th><th>Decision date</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="ai-small">No tests logged yet.</div>'}
+      <details class="ai-details" id="at-t-details" style="margin-top:12px;"><summary id="at-t-summary">Add a test</summary>
+        <input type="hidden" id="at-t-id">
+        <div class="ai-form" style="margin-top:10px;">
+          <label>Kind<select id="at-t-kind" class="ai-input"><option>Campaign</option><option>Creative</option><option>Listing</option></select></label>
+          <label>Test name<input id="at-t-name" class="ai-input" placeholder="e.g. New Promote video as Sponsored Brands ad"></label>
+          <label>Linked campaign<select id="at-t-camp" class="ai-input"><option value="">None yet</option>${camps.map(c => `<option>${escH(c)}</option>`).join('')}</select></label>
+          <label>Question it answers<input id="at-t-q" class="ai-input" placeholder="e.g. Does video lift clicks on broad searches?"></label>
+          <label>Success looks like<input id="at-t-s" class="ai-input" placeholder="e.g. conversion above 5% after 100 clicks"></label>
+          <label>Decision date<input id="at-t-date" type="date" class="ai-input"></label>
+          <label>Status<select id="at-t-status" class="ai-input">${TEST_STATUSES.map(s => `<option>${s}</option>`).join('')}</select></label>
+          <label>Owner<input id="at-t-owner" class="ai-input" placeholder="Who’s running it"></label>
+          <label>Result note<input id="at-t-note" class="ai-input" placeholder="Optional"></label>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:10px;"><button type="button" class="ai-btn primary" onclick="window._atSaveTest()">Save test</button><span class="ai-small" id="at-t-status-msg"></span></div>
+      </details></div>`;
+  }
+
+
+  // ── Creative tracker (sheet: Newderm - Ads Creative Tracker, one tab per brand) ──
+  const CREATIVE_STATUSES = ['Delivered · not in ads yet', 'Live in ads', 'Paused', 'Retired'];
+  const CREATIVE_FORMATS = ['Video', 'Image', 'Custom image (Sponsored Brands)', 'Listing video', 'Other'];
+  const CREATIVE_AD_TYPES = { sbv: 'Sponsored Brands video', sb: 'Sponsored Brands', sd: 'Sponsored Display', sp: 'Sponsored Products', none: 'Not in ads (listing, social, other)' };
+  const CREATIVE_RULES = { minImpressions: 1000 };
+  const splitCamps = v => String(v || '').split('|').map(x => x.trim()).filter(Boolean);
+
+  function adRowsFor(adType) {
+    const D = S.data; if (!D) return [];
+    if (adType === 'sb' || adType === 'sbv') return D.SB;
+    if (adType === 'sd') return D.A.filter(r => String(r.ad_type || '').toLowerCase() === 'sd');
+    if (adType === 'sp') return D.A.filter(r => String(r.ad_type || '').toLowerCase() === 'sp');
+    return [];
+  }
+  function creativeResults(c) {
+    const D = S.data; if (!D) return null;
+    const camps = splitCamps(c.campaigns); if (!camps.length || c.ad_type === 'none') return { state: 'unlinked' };
+    const start = normDate(c.live_date) || normDate(c.delivered_date) || '0000-00-00';
+    const pool = adRowsFor(c.ad_type).filter(r => r.date >= start);
+    const set = new Set(camps.map(x => x.toLowerCase()));
+    const mine = pool.filter(r => set.has(String(r.campaign_name || '').trim().toLowerCase()));
+    if (!mine.length) return { state: 'nodata', start };
+    const t = rows => ({ imp: sum(rows, 'impressions'), clicks: sum(rows, 'clicks'), spend: sum(rows, 'spend'), orders: sum(rows, 'orders'), sales: sum(rows, 'sales') });
+    const m = t(mine), all = t(pool);
+    const ctr = m.imp ? m.clicks / m.imp * 100 : null, avgCtr = all.imp ? all.clicks / all.imp * 100 : null;
+    let label = '';
+    if (m.imp < CREATIVE_RULES.minImpressions) label = 'early';
+    else if (avgCtr && ctr >= avgCtr * AI_RULES.strongX) label = 'strong';
+    else if (avgCtr && ctr < avgCtr * AI_RULES.oppX) label = 'opp';
+    else label = 'inline';
+    const sameAsAll = mine.length === pool.length; // only campaign of its type: nothing to compare against
+    let watched = null;
+    if (c.ad_type === 'sbv' && D.SBV.length) {
+      const v = D.SBV.filter(r => r.date >= start && set.has(String(r.campaign_name || '').trim().toLowerCase()));
+      const vi = sum(v, 'impressions'), vc = sum(v, 'video_complete_views');
+      if (vi) watched = vc / vi * 100;
+    }
+    return { state: 'ok', start, ...m, ctr, avgCtr, cvr: m.clicks ? m.orders / m.clicks * 100 : null, label: sameAsAll ? 'only' : label, watched };
+  }
+
+  function creativesHtml(C) {
+    const list = C.creative || [];
+    const today = new Date();
+    const D = S.data;
+    const shared = {}; // campaign -> creatives linked to it
+    list.forEach(c => splitCamps(c.campaigns).forEach(x => { const k = x.toLowerCase(); (shared[k] = shared[k] || []).push(c.creative_name); }));
+    const counts = CREATIVE_STATUSES.map(st => [st, list.filter(c => (c.status || CREATIVE_STATUSES[0]) === st).length]);
+    const rows = list.map(c => {
+      const st = c.status || CREATIVE_STATUSES[0];
+      const r = creativeResults(c);
+      const typeName = CREATIVE_AD_TYPES[c.ad_type] || '';
+      let res;
+      if (!r || r.state === 'unlinked') res = `<span class="ai-small">${c.ad_type === 'none' ? 'Not running as an ad' : 'Results fill in once it’s linked to an ad campaign'}</span>`;
+      else if (r.state === 'nodata') res = `<span class="ai-small">No ad data yet since ${nice(r.start)}${(c.ad_type === 'sb' || c.ad_type === 'sbv') && !D.SB.length ? ' (Sponsored Brands data starts with the next nightly ads sync)' : ''}</span>`;
+      else {
+        res = `${Math.round(r.imp).toLocaleString()} impressions · ${pct(r.ctr, 2)} click rate · ${Math.round(r.clicks).toLocaleString()} clicks · ${Math.round(r.orders)} orders${r.cvr != null ? ' (' + pct(r.cvr) + ')' : ''} · ${money0(r.spend)} spend${r.watched != null ? ` · ${pct(r.watched)} watched to the end` : ''}`;
+        res += `<div class="ai-small">Since ${nice(r.start)}, for the whole campaign${splitCamps(c.campaigns).some(x => (shared[x.toLowerCase()] || []).length > 1) ? ' (shared with another creative in the same campaign)' : ''}.</div>`;
+      }
+      let cmp = '';
+      if (r && r.state === 'ok') {
+        if (r.label === 'only') cmp = '<span class="ai-small">Only campaign of this type, nothing to compare yet</span>';
+        else cmp = (LABEL_CHIP[r.label] || '') + (r.avgCtr != null ? `<div class="ai-small">Other ${escH(typeName)} ads: ${pct(r.avgCtr, 2)} click rate, same dates</div>` : '');
+      }
+      const days = c.delivered_date && parseYmd(c.delivered_date) ? Math.floor((today - parseYmd(c.delivered_date)) / 86400000) : null;
+      const stCls = st === 'Live in ads' ? 'strong' : (st === 'Retired' ? 'nodata' : 'early');
+      const camps = splitCamps(c.campaigns);
+      return `<tr>
+        <td><b>${escH(c.creative_name)}</b><div class="ai-small">${escH([c.format, c.product, c.made_by ? 'by ' + c.made_by : ''].filter(Boolean).join(' · '))}</div>${c.file_link && /^https?:\/\//i.test(c.file_link) ? `<div class="ai-small"><a href="${escH(c.file_link)}" target="_blank" rel="noopener">Open file ↗</a></div>` : ''}${c.what_it_tests ? `<div class="ai-small" style="margin-top:4px;">Tests: ${escH(c.what_it_tests)}</div>` : ''}</td>
+        <td>${c.delivered_date ? nice(c.delivered_date) : '—'}${days != null && st === CREATIVE_STATUSES[0] ? `<div class="ai-small">${days} day${days === 1 ? '' : 's'} ago</div>` : ''}</td>
+        <td>${chip(stCls, st)}${st === CREATIVE_STATUSES[0] && c.ads_reply === 'not_running' ? `<div class="ai-small">Ads manager: not running yet (${nice(String(c.ads_replied_at).substring(0, 10))})</div>` : ''}<div class="ai-small">${escH(typeName)}${camps.length ? ' · ' + camps.map(escH).join(', ') : ''}${c.live_date ? ' · live ' + nice(c.live_date) : ''}</div></td>
+        <td>${res}${c.notes ? `<div class="ai-small" style="margin-top:4px;">${escH(c.notes)}</div>` : ''}</td>
+        <td>${cmp}</td>
+        <td><button type="button" class="ai-btn" onclick="window._atEditCreative('${escH(c.id)}')">Edit</button></td></tr>`;
+    }).join('');
+    const campSet = new Set();
+    if (D) { D.A.forEach(r => campSet.add(String(r.campaign_name || '').trim())); D.SB.forEach(r => campSet.add(String(r.campaign_name || '').trim())); (D.CR || []).forEach(r => campSet.add(String(r.campaign_name || '').trim())); }
+    list.forEach(c => splitCamps(c.campaigns).forEach(x => campSet.add(x)));
+    const campList = Array.from(campSet).filter(Boolean).sort();
+    const products = D ? Array.from(new Set(Object.values(D.nameBySku))).sort() : [];
+    return `<div class="ppc-card" id="at-creatives"><h3 class="ai-h2">Creative tracker</h3>
+      <div class="ai-intro">Every image and video the creative team delivers gets a row here. Link it to the ad campaigns it runs in and the results fill in from the ads data on their own, so the creative team can see how their work does. Saved to the “Newderm - Ads Creative Tracker” sheet.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">${counts.map(([st, n]) => `<span class="ai-small" style="border:1px solid var(--border,#e5e5e5);border-radius:999px;padding:3px 10px;">${escH(st)}: <b>${n}</b></span>`).join('')}</div>
+      ${rows ? `<div style="overflow-x:auto;"><table class="data-table" style="min-width:1000px;"><thead><tr><th>Creative</th><th>Delivered</th><th>Where it runs</th><th>Results since it went live</th><th>Click rate vs. same ad type</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="ai-small">No creatives logged yet.</div>'}
+      <div class="ppc-note" style="margin-top:10px;">Click rate is how often people who saw the ad clicked it, the clearest sign of how the creative itself is landing. Orders also depend on the product page, price and reviews. Labels need ${CREATIVE_RULES.minImpressions.toLocaleString()} impressions first; before that it shows “Too early to tell”.</div>
+      <details class="ai-details" id="at-c-details" style="margin-top:12px;"><summary id="at-c-summary">Add a creative</summary>
+        <input type="hidden" id="at-c-id">
+        <div class="ai-form" style="margin-top:10px;">
+          <label>Creative name<input id="at-c-name" class="ai-input" placeholder="e.g. Promote 15s routine video"></label>
+          <label>Format<select id="at-c-format" class="ai-input">${CREATIVE_FORMATS.map(f => `<option>${f}</option>`).join('')}</select></label>
+          <label>Product<select id="at-c-product" class="ai-input"><option value="">Brand-wide / several</option>${products.map(p => `<option>${escH(p)}</option>`).join('')}</select></label>
+          <label>Made by<input id="at-c-madeby" class="ai-input" placeholder="Who made it"></label>
+          <label>Delivered<input id="at-c-delivered" type="date" class="ai-input"></label>
+          <label>File link<input id="at-c-link" class="ai-input" placeholder="Drive, Dropbox or Frame.io link"></label>
+          <label>Where it runs (ads manager)<select id="at-c-adtype" class="ai-input"><option value="">Ads manager will fill in</option>${Object.entries(CREATIVE_AD_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+          <label>Went live in ads (ads manager)<input id="at-c-live" type="date" class="ai-input"></label>
+          <label>Status<select id="at-c-status" class="ai-input">${CREATIVE_STATUSES.map(x => `<option>${x}</option>`).join('')}</select></label>
+          <label>What it tests (optional)<input id="at-c-tests" class="ai-input" placeholder="e.g. Before/after hook vs. ingredient story"></label>
+          <label>Notes<input id="at-c-notes" class="ai-input" placeholder="Optional"></label>
+        </div>
+        <div class="ai-form" style="margin-top:12px;grid-template-columns:1fr;"><label>Linked ad campaigns (ads manager)<div id="at-c-camps" style="max-height:180px;overflow-y:auto;border:1px solid var(--border,#e5e5e5);border-radius:8px;padding:8px 10px;text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px;color:var(--text,#222);">${campList.length ? campList.map(x => `<label style="display:flex;flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px;color:inherit;margin:3px 0;"><input type="checkbox" value="${escH(x)}"> ${escH(x)}</label>`).join('') : '<span class="ai-small">No campaigns in the ads data yet.</span>'}</div><span class="ai-small" style="text-transform:none;letter-spacing:0;font-weight:400;">Optional. The ads manager can fill these in or correct them here.</span></label></div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:10px;"><button type="button" class="ai-btn primary" onclick="window._atSaveCreative()">Save creative</button><span class="ai-small" id="at-c-status-msg"></span></div>
+      </details></div>`;
+  }
+
+  window._atEditCreative = function (id) {
+    const c = ((S.collab || {}).creative || []).find(x => x.id === id); if (!c) return;
+    const set = (k, v) => { const el = document.getElementById(k); if (el) el.value = v || ''; };
+    set('at-c-id', c.id); set('at-c-name', c.creative_name); set('at-c-format', c.format || CREATIVE_FORMATS[0]); set('at-c-product', c.product);
+    set('at-c-madeby', c.made_by); set('at-c-delivered', c.delivered_date); set('at-c-link', c.file_link); set('at-c-adtype', c.ad_type || '');
+    set('at-c-live', c.live_date); set('at-c-status', c.status || CREATIVE_STATUSES[0]); set('at-c-tests', c.what_it_tests); set('at-c-notes', c.notes);
+    const linked = new Set(splitCamps(c.campaigns));
+    document.querySelectorAll('#at-c-camps input[type=checkbox]').forEach(b => { b.checked = linked.has(b.value); });
+    const d = document.getElementById('at-c-details'); d.open = true; document.getElementById('at-c-summary').textContent = 'Edit creative';
+    d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  window._atSaveCreative = async function () {
+    const name = needName('at-c-status-msg'); if (!name) return;
+    const g = id => (document.getElementById(id).value || '').trim();
+    const msg = document.getElementById('at-c-status-msg');
+    if (!g('at-c-name')) { msg.textContent = 'Give the creative a name first.'; return; }
+    const camps = Array.from(document.querySelectorAll('#at-c-camps input[type=checkbox]:checked')).map(b => b.value.replace(/\|/g, '/'));
+    let status = g('at-c-status');
+    try {
+      msg.textContent = 'Saving…';
+      const saved = await collabPost('creative', { id: g('at-c-id'), creative_name: g('at-c-name'), format: g('at-c-format'), product: g('at-c-product'), made_by: g('at-c-madeby'),
+        delivered_date: g('at-c-delivered'), file_link: g('at-c-link'), ad_type: g('at-c-adtype'), campaigns: camps.join(' | '), live_date: g('at-c-live'),
+        status, what_it_tests: g('at-c-tests'), notes: g('at-c-notes'), author: name });
+      await reloadCollab('at-c-status-msg');
+      const m2 = document.getElementById('at-c-status-msg');
+      if (m2 && saved && saved.email_sent === true) m2.textContent = '✓ Saved. An email has gone out to add where it’s running.';
+      else if (m2 && saved && saved.email_sent === false) m2.textContent = '✓ Saved. The email didn’t go through; where it runs can be filled in here.';
+    } catch (e) { msg.textContent = 'Couldn’t save: ' + e.message; }
+  };
+
+  function questionsHtml(C) {
+    const qs = (C.question || []);
+    const items = qs.map(q => `<div class="ai-q"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><b>${escH(q.question)}</b>${q.status === 'Answered' ? chip('strong', 'Answered') : chip('early', 'Open')}</div>
+      <div class="ai-small" style="margin:4px 0 8px;">Asked by ${escH(q.asked_by)}${q.for_team ? ' · for the ' + escH(q.for_team) + ' team' : ''} · ${nice(String(q.saved_at).substring(0, 10))}</div>
+      ${q.answer ? `<div class="ai-callout info" style="margin-top:0;">${escH(q.answer)}<div class="ai-small" style="margin-top:4px;">${escH(q.answered_by)}</div></div>` : ''}
+      <details class="ai-details"><summary>${q.answer ? 'Update the answer' : 'Answer'}</summary><textarea class="ai-textarea" id="at-a-${escH(q.id)}" style="margin-top:8px;">${escH(q.answer)}</textarea><div style="margin-top:8px;"><button type="button" class="ai-btn primary" onclick="window._atAnswer('${escH(q.id)}')">Save answer</button></div></details>
+    </div>`).join('');
+    return `<div class="ppc-card"><h3 class="ai-h2">Questions &amp; ideas</h3><div class="ai-intro">Questions and ideas between the brand, ads and creative teams, kept in one place so nothing gets lost in email.</div>
+      ${items || '<div class="ai-small" style="margin-bottom:10px;">Nothing here yet.</div>'}
+      <div class="ai-form" style="margin-top:10px;"><label>Ask a question or share an idea<textarea class="ai-textarea" id="at-q-text" placeholder="e.g. Could we talk through how off-Amazon placements fit the plan?"></textarea></label><label>For<select id="at-q-for" class="ai-input"><option>Ads</option><option>Creative</option><option>Brand</option></select></label></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:10px;"><button type="button" class="ai-btn primary" onclick="window._atAsk()">Post</button><span class="ai-small" id="at-q-status"></span></div>
+    </div>`;
+  }
+
+  function renderTeam() {
+    const root = document.getElementById('at-root'); if (!root) return;
+    if (!S.data) { window._atRenderPending = true; root.innerHTML = '<div class="ppc-card" style="color:var(--muted);">Loading…</div>'; return; }
+    window._atRenderPending = false;
+    if (!S.last) S.last = compute();
+    const C = S.collab || {};
+    const apiDown = !S.collab;
+    root.innerHTML = `
+      <div class="ai-filters"><label class="ai-filter"><span class="ai-flabel">Your name</span><input id="at-name" class="ai-input" style="width:220px;" value="${escH(getName())}" autocomplete="name" onchange="window._atName(this.value)"></label><span class="ai-small" style="flex:1 1 240px;">Shown next to anything you post.</span></div>
+      ${apiDown ? '<div class="ai-callout opp">Saved updates couldn’t be loaded right now. You can still read the checklist; try again in a minute to post.</div>' : ''}
+      ${stepsHtml()}
+      ${updateHtml(C)}
+      ${testsHtml(C)}
+      ${creativesHtml(C)}
+      ${questionsHtml(C)}`;
+  }
+
+  function needName(statusId) {
+    const el = document.getElementById('at-name'); const n = (el && el.value || getName()).trim();
+    if (!n) { const s = document.getElementById(statusId); if (s) s.textContent = 'Add your name at the top first.'; el && el.focus(); return ''; }
+    setName(n); return n;
+  }
+  async function reloadCollab(statusId) {
+    const s = document.getElementById(statusId); if (s) s.textContent = '✓ Saved.';
+    S.collab = await collabGet(); if (S.data) S.data.collab = S.collab; renderTeam();
+  }
+  window._atName = v => setName(String(v || '').trim());
+  window._atSaveUpdate = async function () {
+    const name = needName('at-u-status'); if (!name) return;
+    const g = id => document.getElementById(id).value.trim();
+    const prev = ((S.collab || {}).update || [])[0];
+    const week = mondayOf(new Date());
+    try {
+      document.getElementById('at-u-status').textContent = 'Saving…';
+      await collabPost('update', { id: prev && prev.week_of === week ? prev.id : '', week_of: week, changed: g('at-u-changed'), testing: g('at-u-testing'), working: g('at-u-working'), help_needed: g('at-u-help'), author: name });
+      await reloadCollab('at-u-status');
+    } catch (e) { document.getElementById('at-u-status').textContent = 'Couldn’t save: ' + e.message; }
+  };
+  window._atEditTest = function (id) {
+    const t = ((S.collab || {}).test || []).find(x => x.id === id); if (!t) return;
+    const set = (k, v) => { const el = document.getElementById(k); if (el) el.value = v || ''; };
+    set('at-t-id', t.id); set('at-t-kind', t.test_kind || 'Campaign'); set('at-t-name', t.test_name); set('at-t-camp', t.campaign); set('at-t-q', t.question); set('at-t-s', t.success_looks_like); set('at-t-date', t.decision_date); set('at-t-status', t.status || 'Planned'); set('at-t-owner', t.owner); set('at-t-note', t.result_note);
+    const d = document.getElementById('at-t-details'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    const s = document.getElementById('at-t-summary'); if (s) s.textContent = 'Edit test';
+  };
+  window._atSaveTest = async function () {
+    const name = needName('at-t-status-msg'); if (!name) return;
+    const g = id => document.getElementById(id).value.trim();
+    if (!g('at-t-name')) { document.getElementById('at-t-status-msg').textContent = 'Give the test a name.'; return; }
+    try {
+      document.getElementById('at-t-status-msg').textContent = 'Saving…';
+      await collabPost('test', { id: g('at-t-id'), test_kind: g('at-t-kind'), test_name: g('at-t-name'), campaign: g('at-t-camp'), question: g('at-t-q'), success_looks_like: g('at-t-s'), decision_date: g('at-t-date'), status: g('at-t-status'), owner: g('at-t-owner') || name, result_note: g('at-t-note'), author: name });
+      await reloadCollab('at-t-status-msg');
+    } catch (e) { document.getElementById('at-t-status-msg').textContent = 'Couldn’t save: ' + e.message; }
+  };
+  window._atAsk = async function () {
+    const name = needName('at-q-status'); if (!name) return;
+    const text = document.getElementById('at-q-text').value.trim();
+    if (!text) { document.getElementById('at-q-status').textContent = 'Write the question first.'; return; }
+    try {
+      document.getElementById('at-q-status').textContent = 'Posting…';
+      await collabPost('question', { question: text, asked_by: name, for_team: document.getElementById('at-q-for').value, status: 'Open', author: name });
+      await reloadCollab('at-q-status');
+    } catch (e) { document.getElementById('at-q-status').textContent = 'Couldn’t post: ' + e.message; }
+  };
+  window._atAnswer = async function (id) {
+    const name = needName('at-q-status'); if (!name) return;
+    const q = ((S.collab || {}).question || []).find(x => x.id === id); if (!q) return;
+    const ans = document.getElementById('at-a-' + id).value.trim(); if (!ans) return;
+    try {
+      await collabPost('question', { id: q.id, question: q.question, asked_by: q.asked_by, for_team: q.for_team, answer: ans, answered_by: name, status: 'Answered', author: name });
+      await reloadCollab('at-q-status');
+    } catch (e) { const s = document.getElementById('at-q-status'); if (s) s.textContent = 'Couldn’t save: ' + e.message; }
+  };
+
+
+  // ═══════════════════ CREATIVES (what's running in ads) ═══════════════════
+  // Built from the nightly creatives pull (Ads Detail Cache "<brand> creatives":
+  // one row per Sponsored Brands ad / Sponsored Display creative) and grouped by
+  // the video or image it shows. Results: Sponsored Display by ad group (each ad
+  // group usually holds one creative), Sponsored Brands by campaign. Matched to
+  // the creative team's log by asset ID or file name.
+  const CR = { period: 'last30', type: 'all', show: 'live', sort: 'spend' };
+  const normName = v => String(v || '').toLowerCase().replace(/\.(mp4|mov|jpe?g|png|gif|webp)$/i, '').replace(/[^a-z0-9]+/g, '');
+  const firstOf = v => String(v || '').split('|')[0].trim();
+  const isOn = v => /^(enabled|live)$/i.test(String(v || '').trim());
+  const CR_TYPE = { sbv: 'Sponsored Brands video', sb: 'Sponsored Brands', sd: 'Sponsored Display' };
+
+  function creativeGroups() {
+    const D = S.data, rows = D.CR || [];
+    const byKey = {};
+    rows.forEach(r => {
+      const isSB = String(r.ad_type || '').toUpperCase() === 'SB';
+      const vid = firstOf(r.video_asset_ids), img = firstOf(r.image_asset_ids);
+      const key = vid || img || ('ad:' + r.ad_id);
+      const g = byKey[key] = byKey[key] || { key, assetId: vid || img, isVideo: !!vid, name: firstOf(r.video_names) || firstOf(r.image_names) || r.ad_name || 'Unnamed creative',
+        url: firstOf(r.video_urls) || firstOf(r.image_urls), type: isSB ? (vid ? 'sbv' : 'sb') : 'sd', ads: [], headlines: new Set(), asins: new Set(), dates: [] };
+      g.ads.push(r);
+      if (r.headline) g.headlines.add(r.headline);
+      String(r.asins || '').split(/[,|]/).map(x => x.trim().toUpperCase()).filter(Boolean).forEach(a => g.asins.add(a));
+      [r.ad_created, r.asset_uploaded].forEach(d => { d = normDate(d); if (d) g.dates.push(d); });
+    });
+    return Object.values(byKey).map(g => {
+      g.campaigns = [...new Set(g.ads.map(a => String(a.campaign_name || '').trim()).filter(Boolean))];
+      const live = g.ads.filter(a => isOn(a.campaign_state) && (!a.ad_state || isOn(a.ad_state)));
+      const notApproved = g.ads.some(a => /REJECT|DENIED|FAILED/i.test(a.moderation_status || ''));
+      const pending = g.ads.length && g.ads.every(a => /PENDING|REVIEW/i.test(a.moderation_status || ''));
+      const outOfBudget = g.ads.some(a => /OUT_OF_BUDGET/i.test(a.serving_status || ''));
+      g.state = notApproved ? 'notapproved' : (pending ? 'review' : (live.length ? 'live' : 'paused'));
+      g.outOfBudget = outOfBudget;
+      g.anyEnabled = g.ads.some(a => isOn(a.campaign_state));
+      g.created = g.ads.map(a => normDate(a.ad_created)).filter(Boolean).sort()[0] || '';
+      g.uploaded = g.ads.map(a => normDate(a.asset_uploaded)).filter(Boolean).sort()[0] || '';
+      return g;
+    });
+  }
+
+  function crGroupResults(g, W, sharedCount) {
+    const D = S.data;
+    const inW = r => r.date >= W.start && r.date <= W.end;
+    let rows = [], level = '';
+    const adIds = new Set(g.ads.map(a => String(a.ad_id || '')).filter(Boolean));
+    const agIds = new Set(g.ads.map(a => String(a.ad_group_id || '')).filter(Boolean));
+    if (g.type !== 'sd' && D.SBADS.length && D.SBADS.some(r => adIds.has(String(r.ad_id || '')))) {
+      rows = D.SBADS.filter(r => inW(r) && adIds.has(String(r.ad_id || '')));
+      level = 'ad';
+    } else if (g.type === 'sd' && D.SDCR.length && D.SDCR.some(r => agIds.has(String(r.ad_group_id || '')))) {
+      rows = D.SDCR.filter(r => inW(r) && agIds.has(String(r.ad_group_id || '')));
+      level = 'adgroup';
+    } else if (g.type === 'sd') {
+      const pairs = new Set(g.ads.map(a => (String(a.campaign_name || '').trim() + '||' + String(a.ad_group_name || '').trim()).toLowerCase()));
+      rows = D.A.filter(r => String(r.ad_type || '').toLowerCase() === 'sd' && inW(r) && pairs.has((String(r.campaign_name || '').trim() + '||' + String(r.ad_group_name || '').trim()).toLowerCase()));
+      level = 'adgroup';
+    } else {
+      const set = new Set(g.campaigns.map(c => c.toLowerCase()));
+      rows = D.SB.filter(r => inW(r) && set.has(String(r.campaign_name || '').trim().toLowerCase()));
+      level = 'campaign';
+    }
+    const t = { imp: sum(rows, 'impressions'), clicks: sum(rows, 'clicks'), spend: sum(rows, 'spend'), orders: sum(rows, 'orders'), sales: sum(rows, 'sales'), days: new Set(rows.map(r => r.date)).size, level };
+    t.ctr = t.imp ? t.clicks / t.imp * 100 : null; t.cvr = t.clicks ? t.orders / t.clicks * 100 : null; t.acos = t.sales ? t.spend / t.sales * 100 : null;
+    if (level === 'ad' && g.isVideo) {
+      const vc = sum(rows, 'video_complete_views'); t.watched = t.imp ? vc / t.imp * 100 : null;
+    } else if (g.isVideo && g.type !== 'sd') {
+      const set = new Set(g.campaigns.map(c => c.toLowerCase()));
+      const v = D.SBV.filter(r => inW(r) && set.has(String(r.campaign_name || '').trim().toLowerCase()));
+      const vi = sum(v, 'impressions'), vc = sum(v, 'video_complete_views');
+      t.watched = vi ? vc / vi * 100 : null;
+    }
+    t.shared = sharedCount;
+    return t;
+  }
+
+  function crTargeting(g, W) {
+    const D = S.data; if (!D.TGT || !D.TGT.length) return null;
+    const agIds = new Set(g.ads.map(a => String(a.ad_group_id || '')).filter(Boolean));
+    const want = g.type === 'sd' ? 'sd' : 'sb';
+    const rows = D.TGT.filter(r => String(r.ad_type || '').toLowerCase() === want && agIds.has(String(r.ad_group_id || '')) && r.date >= W.start && r.date <= W.end);
+    if (!rows.length) return { list: [], total: 0 };
+    const by = {};
+    rows.forEach(r => {
+      const k = String(r.targeting || '').trim() + '||' + String(r.match_type || '').trim();
+      const t = by[k] = by[k] || { text: String(r.targeting || '').trim(), match: String(r.match_type || r.targeting_type || '').trim(), imp: 0, clicks: 0, spend: 0, orders: 0, sales: 0 };
+      t.imp += num(r.impressions); t.clicks += num(r.clicks); t.spend += num(r.spend); t.orders += num(r.orders); t.sales += num(r.sales);
+    });
+    const list = Object.values(by).sort((a, b) => b.spend - a.spend || b.clicks - a.clicks);
+    return { list, total: list.length };
+  }
+
+  function logMatch(g) {
+    const log = (S.collab && S.collab.creative) || [];
+    const n = normName(g.name);
+    return log.find(c => g.assetId && String(c.asset_ids || '').includes(g.assetId))
+      || log.find(c => n && normName(c.creative_name) === n)
+      || log.find(c => { const m = normName(c.creative_name); return n && m.length >= 10 && (n.includes(m) || m.includes(n)); })
+      || null;
+  }
+
+  function crWindow() {
+    const end = parseYmd(S.data.dataThrough) || new Date();
+    if (CR.period === 'all') return { start: '0000-00-00', end: ymd(end), label: 'All available data' };
+    return windowFor(CR.period, S.data.dataThrough);
+  }
+
+  function creativesHtmlView() {
+    const D = S.data;
+    if (!D.CR || !D.CR.length) return `<div class="ppc-card"><h3 class="ai-h2">Creatives in ads</h3>${LABEL_CHIP.nodata} <span class="ai-small">No Sponsored Brands or Sponsored Display creatives found for ${BRAND_LABEL}.</span></div>`;
+    const W = crWindow();
+    let groups = creativeGroups();
+    // how many creatives share each campaign / ad group (results for those are shared)
+    const campCount = {}, agCount = {};
+    groups.forEach(g => { g.campaigns.forEach(c => { campCount[c.toLowerCase()] = (campCount[c.toLowerCase()] || 0) + 1; }); g.ads.forEach(a => { const k = (a.campaign_name + '||' + a.ad_group_name).toLowerCase(); agCount[k] = (agCount[k] || 0) + 1; }); });
+    // "On, but not serving": campaign is on, yet no impressions in the latest 14 days of data
+    // (only judged where we have that ad type's data, and not for brand-new creatives).
+    const end = parseYmd(D.dataThrough) || new Date();
+    const W14 = { start: ymd(new Date(end.getFullYear(), end.getMonth(), end.getDate() - 13)), end: ymd(end) };
+    groups.forEach(g => {
+      if (g.state !== 'live') return;
+      const haveData = g.type === 'sd' ? D.A.some(r => String(r.ad_type || '').toLowerCase() === 'sd') : D.SB.length > 0;
+      const started = g.created || g.uploaded;
+      if (haveData && started && started < W14.start && !crGroupResults(g, W14, 1).imp) g.state = 'idle';
+    });
+    groups.forEach(g => {
+      const shared = g.type === 'sd' ? Math.max(...g.ads.map(a => agCount[(a.campaign_name + '||' + a.ad_group_name).toLowerCase()] || 1)) : Math.max(...g.campaigns.map(c => campCount[c.toLowerCase()] || 1));
+      g.res = crGroupResults(g, W, shared);
+      g.tgt = crTargeting(g, W);
+      g.log = logMatch(g);
+    });
+    // comparison: click rate vs other creatives of the same ad type, same dates
+    const avg = {};
+    ['sbv', 'sb', 'sd'].forEach(t => { const gs = groups.filter(g => g.type === t); const i = gs.reduce((s, g) => s + g.res.imp, 0), c = gs.reduce((s, g) => s + g.res.clicks, 0); avg[t] = { ctr: i ? c / i * 100 : null, n: gs.filter(g => g.res.imp).length }; });
+    groups.forEach(g => {
+      const a = avg[g.type];
+      if (!g.res.imp) g.label = 'nodata';
+      else if (g.res.imp < 1000) g.label = 'early';
+      else if (a.n < 2 || a.ctr == null) g.label = 'only';
+      else if (g.res.ctr >= a.ctr * AI_RULES.strongX) g.label = 'strong';
+      else if (g.res.ctr < a.ctr * AI_RULES.oppX) g.label = 'opp';
+      else g.label = 'inline';
+    });
+    const flagged = g => (g.state === 'review' || g.state === 'notapproved') && g.anyEnabled; // only where the campaign is on
+    const counts = { live: groups.filter(g => g.state === 'live').length, paused: groups.filter(g => g.state === 'paused' || g.state === 'idle' || ((g.state === 'review' || g.state === 'notapproved') && !g.anyEnabled)).length, review: groups.filter(flagged).length };
+    const unlogged = groups.filter(g => (!g.log || (/auto-match/i.test(g.log.author || '') && !g.log.made_by && !g.log.delivered_date)) && g.state === 'live').length;
+    const log = (S.collab && S.collab.creative) || [];
+    const waiting = log.filter(c => (c.status || '').startsWith('Delivered') && !groups.some(g => g.log && g.log.id === c.id));
+    let list = groups.filter(g => (CR.type === 'all' || g.type === CR.type) && (CR.show === 'all' || g.state === 'live' || flagged(g)));
+    const sorters = { spend: (a, b) => b.res.spend - a.res.spend, ctr: (a, b) => (b.res.ctr || -1) - (a.res.ctr || -1), newest: (a, b) => String(b.created || b.uploaded).localeCompare(String(a.created || a.uploaded)) };
+    list.sort(sorters[CR.sort] || sorters.spend);
+    const pills = (key, opts) => `<div class="ai-pills" role="group">` + opts.map(o => `<button type="button" class="ai-pill${CR[key] === o.v ? ' active' : ''}" onclick="window._crSet('${key}','${o.v}')">${escH(o.l)}</button>`).join('') + `</div>`;
+    const stateChip = g => g.state === 'live' ? chip('strong', g.outOfBudget ? 'Live · out of budget' : 'Live') : g.state === 'paused' ? chip('nodata', 'Paused') : g.state === 'idle' ? chip('nodata', 'On · no recent impressions') : g.state === 'review' ? chip('early', 'In review') : chip('opp', 'Not approved');
+    const prodNames = g => [...g.asins].map(a => D.nameByAsin[a] || a).slice(0, 4);
+    const cleanFile = n => String(n || '').replace(/\.(mp4|m4v|mov|jpe?g|png|gif|webp)$/i, '');
+    const card = g => {
+      const r = g.res, typeName = CR_TYPE[g.type];
+      const headline = g.headlines.size ? [...g.headlines][0] : '';
+      const logo = (g.ads.find(a => a.logo_url) || {}).logo_url;
+      const media = g.url ? (g.isVideo
+          ? `<video class="cr-media" src="${escH(g.url)}#t=1" preload="metadata" controls muted playsinline></video>`
+          : `<img class="cr-media" src="${escH(g.url)}" alt="${escH(g.name)}" loading="lazy">`)
+        : `<div class="cr-media cr-mock">${logo ? `<img src="${escH(logo)}" alt="" loading="lazy">` : ''}${headline ? `<div class="cr-mock-h">${escH(headline)}</div>` : ''}<div class="cr-mock-n">Product collection ad</div></div>`;
+      const title = headline || cleanFile(g.name);
+      const fileLine = headline ? cleanFile(g.name) : '';
+      const since = g.created || g.uploaded;
+      const cmpChip = g.label === 'only' ? '' : (g.label && g.label !== 'nodata' ? (LABEL_CHIP[g.label] || '') : '');
+      const cmpNote = g.label === 'only' ? 'Only one with results so far'
+        : (g.label && g.label !== 'nodata' && avg[g.type].ctr != null ? `vs. ${pct(avg[g.type].ctr, 2)} for other ${typeName} creatives` : '');
+      const hero = !r.imp ? `<div class="cr-empty-res">No ad data for these dates yet.</div>`
+        : `<div class="cr-hero">
+            <div><div class="cr-big">${money0(r.spend)}</div><div class="cr-lbl">Spend</div></div>
+            <div><div class="cr-big">${money0(r.sales)}</div><div class="cr-lbl">Sales</div></div>
+            <div><div class="cr-big">${r.acos != null ? Math.round(r.acos) + '%' : '—'}</div><div class="cr-lbl">ACoS</div></div>
+            <div class="cr-hero2"><div class="cr-mid">${pct(r.ctr, 2)}</div><div class="cr-lbl">Click rate</div>${cmpChip ? `<div style="margin-top:4px;">${cmpChip}</div>` : ''}</div>
+            <div class="cr-hero2"><div class="cr-mid">${Math.round(r.orders).toLocaleString()}</div><div class="cr-lbl">Orders${r.cvr != null ? ' · ' + pct(r.cvr) + ' of clicks' : ''}</div></div>
+            <div class="cr-hero2">${r.watched != null ? `<div class="cr-mid">${pct(r.watched)}</div><div class="cr-lbl">Watched to the end</div>` : `<div class="cr-mid">${Math.round(r.clicks).toLocaleString()}</div><div class="cr-lbl">Clicks</div>`}</div>
+          </div>
+          <div class="cr-sub">${Math.round(r.imp).toLocaleString()} impressions · ${Math.round(r.clicks).toLocaleString()} clicks${cmpNote ? ` · click rate ${escH(cmpNote)}` : ''}</div>
+          <div class="cr-sub">${r.level === 'ad' ? 'For this ad' + (g.ads.length > 1 ? 's, combined' : '') : r.level === 'adgroup' ? 'For its ad group' : 'For its whole campaign' + (g.campaigns.length > 1 ? 's combined' : '') + (r.shared > 1 ? ', shared with ' + (r.shared === 2 ? 'another creative' : (r.shared - 1) + ' other creatives') : '')}</div>`;
+      const where = g.type === 'sd'
+        ? g.ads.map(a => `<li>${escH(a.campaign_name)}<span class="cr-ag">${escH(a.ad_group_name)}</span></li>`).join('')
+        : g.campaigns.map(c => `<li>${escH(c)}</li>`).join('');
+      const prods = prodNames(g);
+      const lg = g.log;
+      const autoOnly = lg && /auto-match/i.test(lg.author || '') && !lg.made_by && !lg.delivered_date;
+      const foot = lg && !autoOnly
+        ? `<span>Made by <b>${escH(lg.made_by || '—')}</b>${lg.delivered_date ? ' · delivered ' + nice(lg.delivered_date) : ''}${lg.what_it_tests ? ' · tests: ' + escH(lg.what_it_tests) : ''}</span><button type="button" class="cr-link" onclick="window._crOpen('${escH(g.key)}','${escH(lg.id)}')">Edit</button>`
+        : `<span>Who made it? Not in the creative log yet</span><button type="button" class="cr-link" onclick="window._crOpen('${escH(g.key)}','${escH(lg ? lg.id : '')}')">Add details</button>`;
+      return `<div class="cr-card">
+        ${media}
+        <div class="cr-body">
+          <div class="cr-badges"><span class="cr-type cr-type-${g.type}">${escH(typeName)}</span>${stateChip(g)}</div>
+          ${headline ? `<div class="cr-k" style="margin-bottom:-6px;">Ad headline shoppers see</div>` : ''}
+          <div class="cr-title">${headline ? '“' + escH(title) + '”' : escH(title)}</div>
+          ${g.headlines.size > 1 ? `<div class="cr-meta">Also running with: ${[...g.headlines].slice(1).map(h => '“' + escH(h) + '”').join(', ')}</div>` : ''}
+          <div class="cr-meta">${fileLine ? escH(fileLine) + ' · ' : ''}${since ? 'since ' + nice(since) : ''}</div>
+          ${hero}
+          <div class="cr-sec"><div class="cr-k">Runs in</div><ul class="cr-list">${where || '<li>—</li>'}</ul></div>
+          ${g.tgt && g.tgt.total ? `<div class="cr-sec"><div class="cr-k">Targeting · ${g.tgt.total} target${g.tgt.total === 1 ? '' : 's'}, top by spend</div><ul class="cr-list cr-tgt">${g.tgt.list.slice(0, 5).map(t => `<li><span class="cr-tgt-t">${escH(t.text.length > 70 ? t.text.slice(0, 68) + '…' : t.text)}${t.match ? ` <span class="cr-ag" style="display:inline;">${escH(t.match.toLowerCase())}</span>` : ''}</span><span class="cr-tgt-n">${Math.round(t.clicks)} clicks · ${Math.round(t.orders)} orders${t.sales ? ' · ' + Math.round(t.spend / t.sales * 100) + '% ACoS' : ''}</span></li>`).join('')}</ul></div>` : ''}
+          ${prods.length ? `<div class="cr-sec"><div class="cr-k">Promotes</div><div class="cr-pills">${prods.map(n => `<span class="cr-pill">${escH(n)}</span>`).join('')}${g.asins.size > 4 ? `<span class="cr-pill">+${g.asins.size - 4} more</span>` : ''}</div></div>` : ''}
+        </div>
+        <div class="cr-foot">${foot}</div>
+      </div>`;
+    };
+    const waitingHtml = waiting.length ? `<div class="ppc-card"><h3 class="ai-h2">Delivered, not seen in ads yet</h3><div class="ai-intro">From the creative log. These show up above, with results, once they're running in a Sponsored Brands or Sponsored Display ad.</div>
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.8;">${waiting.map(c => `<li><b>${escH(c.creative_name)}</b> <span class="ai-small">${escH([c.format, c.product, c.delivered_date ? 'delivered ' + nice(c.delivered_date) : ''].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></div>` : '';
+    return `<div class="ai-small" style="margin-bottom:10px;">${BRAND_LABEL} · Sponsored Brands and Sponsored Display creatives · ${escH(W.label)}${CR.period !== 'all' ? ` (${nice(W.start)} – ${nice(W.end)})` : ''}</div>
+      <div class="ai-filters">
+        <div class="ai-filter"><span class="ai-flabel">Period</span>${pills('period', [{ v: 'last30', l: 'Last 30 days' }, { v: 'mtd', l: 'This month' }, { v: 'lastmonth', l: 'Last month' }, { v: 'all', l: 'All available' }])}</div>
+        <div class="ai-filter"><span class="ai-flabel">Ad type</span>${pills('type', [{ v: 'all', l: 'All' }, { v: 'sbv', l: 'Brands video' }, { v: 'sb', l: 'Brands' }, { v: 'sd', l: 'Display' }])}</div>
+        <div class="ai-filter"><span class="ai-flabel">Show</span>${pills('show', [{ v: 'live', l: 'Running' }, { v: 'all', l: 'Include paused' }])}</div>
+        <div class="ai-filter"><span class="ai-flabel">Sort</span>${pills('sort', [{ v: 'spend', l: 'Spend' }, { v: 'ctr', l: 'Click rate' }, { v: 'newest', l: 'Newest' }])}</div>
+      </div>
+      <div class="ai-kpis">
+        <div class="ai-kpi"><div class="kpi-label" style="margin-bottom:6px;">Running now</div><div class="kpi-value" style="font-size:26px;">${counts.live}</div><div class="ai-small">${groups.filter(g => g.state === 'live' && g.type === 'sbv').length} Brands video · ${groups.filter(g => g.state === 'live' && g.type === 'sb').length} Brands · ${groups.filter(g => g.state === 'live' && g.type === 'sd').length} Display</div></div>
+        <div class="ai-kpi"><div class="kpi-label" style="margin-bottom:6px;">Not serving</div><div class="kpi-value" style="font-size:26px;">${counts.paused}</div><div class="ai-small">Paused, or on with no impressions in the last 14 days</div></div>
+        <div class="ai-kpi"><div class="kpi-label" style="margin-bottom:6px;">In review / not approved</div><div class="kpi-value" style="font-size:26px;">${counts.review}</div><div class="ai-small">In campaigns that are on</div></div>
+        <div class="ai-kpi"><div class="kpi-label" style="margin-bottom:6px;">Running, not in the log</div><div class="kpi-value" style="font-size:26px;">${unlogged}</div><div class="ai-small">Add who made it and when it was delivered</div></div>
+      </div>
+      ${list.length ? `<div class="cr-grid">${list.map(card).join('')}</div>` : '<div class="ppc-card ai-small">No creatives match these filters.</div>'}
+      ${waitingHtml}
+      <div class="ppc-note" style="margin-top:12px;">Click rate is how often people who saw the ad clicked it, the clearest read on the creative itself. Labels compare each creative with others of the same ad type over the same dates and need 1,000 impressions first.</div>`;
+  }
+
+  function renderCreatives() {
+    const root = document.getElementById('cr-root'); if (!root) return;
+    if (!S.data) { window._crRenderPending = true; root.innerHTML = '<div class="ppc-card" style="color:var(--muted);">Loading…</div>'; return; }
+    window._crRenderPending = false;
+    try { root.innerHTML = creativesHtmlView(); }
+    catch (e) { console.error('[creatives]', e); root.innerHTML = `<div class="ppc-card">Couldn’t build the creatives view: ${escH(e.message)}</div>`; }
+  }
+  window._crSet = function (k, v) { CR[k] = v; renderCreatives(); };
+  // ── Add / edit the creative team's details in a pop-up, right from the card ──
+  function crModalEl() {
+    let el = document.getElementById('cr-modal');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'cr-modal'; el.className = 'cr-modal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'cr-m-title');
+    el.addEventListener('click', e => { if (e.target === el) window._crClose(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('open')) window._crClose(); });
+    document.body.appendChild(el);
+    return el;
+  }
+  window._crClose = function () { const el = document.getElementById('cr-modal'); if (el) { el.classList.remove('open'); el.innerHTML = ''; } };
+  window._crOpen = function (key, logId) {
+    const g = creativeGroups().find(x => x.key === key); if (!g) return;
+    const log = logId ? (((S.collab || {}).creative || []).find(c => c.id === logId) || null) : null;
+    const D = S.data;
+    const products = Array.from(new Set(Object.values(D.nameBySku))).sort();
+    const guessProduct = log ? log.product : ([...g.asins].map(a => D.nameByAsin[a]).filter(Boolean)[0] || '');
+    const v = (k, d) => escH(log && log[k] != null && log[k] !== '' ? log[k] : (d || ''));
+    const cleanName = g.name.replace(/\.(mp4|mov|jpe?g|png|gif|webp)$/i, '');
+    const el = crModalEl();
+    el.innerHTML = `<div class="cr-modal-box">
+      <div class="cr-modal-head"><div><div class="ai-flabel">${log ? 'Edit creative details' : 'Add to the creative log'}</div><h3 class="ai-h2" id="cr-m-title" style="margin:2px 0 0;">${escH(cleanName)}</h3>
+        <div class="ai-small">${escH(CR_TYPE[g.type])} · ${escH(g.campaigns.join(', '))}</div></div>
+        <button type="button" class="ai-btn" onclick="window._crClose()" aria-label="Close">✕</button></div>
+      <input type="hidden" id="cr-m-key" value="${escH(key)}"><input type="hidden" id="cr-m-id" value="${escH(log ? log.id : '')}">
+      <div class="ai-form" style="margin-top:14px;">
+        <label>Creative name<input id="cr-m-name" class="ai-input" value="${v('creative_name', cleanName)}"></label>
+        <label>Made by<input id="cr-m-madeby" class="ai-input" value="${v('made_by')}" placeholder="Who made it"></label>
+        <label>Delivered<input id="cr-m-delivered" type="date" class="ai-input" value="${v('delivered_date')}"></label>
+        <label>Product<select id="cr-m-product" class="ai-input"><option value="">Brand-wide / several</option>${products.map(p => `<option${p === guessProduct ? ' selected' : ''}>${escH(p)}</option>`).join('')}</select></label>
+        <label>Original file link<input id="cr-m-link" class="ai-input" value="${v('file_link')}" placeholder="Drive, Dropbox or Frame.io link"></label>
+        <label>What it tests (optional)<input id="cr-m-tests" class="ai-input" value="${v('what_it_tests')}" placeholder="e.g. Before/after hook vs. ingredient story"></label>
+        <label style="grid-column:1/-1;">Notes<input id="cr-m-notes" class="ai-input" value="${v('notes')}" placeholder="Optional"></label>
+        <label>Your name<input id="cr-m-author" class="ai-input" value="${escH(getName())}" autocomplete="name"></label>
+      </div>
+      <div class="ai-small" style="margin-top:10px;">Where it runs, the ad type and the go-live date come from Amazon and are saved with it.</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:14px;"><button type="button" class="ai-btn primary" onclick="window._crSave()">Save</button><button type="button" class="ai-btn" onclick="window._crClose()">Cancel</button><span class="ai-small" id="cr-m-msg" role="status"></span></div>
+    </div>`;
+    el.classList.add('open');
+    setTimeout(() => { const f = document.getElementById(log ? 'cr-m-madeby' : 'cr-m-madeby'); if (f) f.focus(); }, 30);
+  };
+  window._crSave = async function () {
+    const g$ = id => (document.getElementById(id).value || '').trim();
+    const msg = document.getElementById('cr-m-msg');
+    const author = g$('cr-m-author');
+    if (!author) { msg.textContent = 'Add your name first.'; document.getElementById('cr-m-author').focus(); return; }
+    if (!g$('cr-m-name')) { msg.textContent = 'Give the creative a name.'; return; }
+    setName(author);
+    const g = creativeGroups().find(x => x.key === g$('cr-m-key'));
+    const logId = g$('cr-m-id');
+    const prev = logId ? (((S.collab || {}).creative || []).find(c => c.id === logId) || {}) : {};
+    const row = Object.assign({}, prev, {
+      id: logId, creative_name: g$('cr-m-name'), made_by: g$('cr-m-madeby'), delivered_date: g$('cr-m-delivered'), product: g$('cr-m-product'),
+      file_link: g$('cr-m-link'), what_it_tests: g$('cr-m-tests'), notes: g$('cr-m-notes'), author,
+    });
+    if (g) { // fill what Amazon tells us, without overwriting anything already set
+      if (!row.format) row.format = g.isVideo ? 'Video' : 'Image';
+      if (!row.ad_type) row.ad_type = g.type;
+      if (!row.campaigns) row.campaigns = g.campaigns.map(c => c.replace(/\|/g, '/')).join(' | ');
+      if (!row.live_date) row.live_date = g.created || g.uploaded || '';
+      if (!row.status || String(row.status).startsWith('Delivered')) row.status = g.state === 'live' ? 'Live in ads' : (row.status || 'Paused');
+    }
+    delete row.saved_at; delete row.brand;
+    try {
+      msg.textContent = 'Saving…';
+      await collabPost('creative', row);
+      S.collab = await collabGet(); if (S.data) S.data.collab = S.collab;
+      window._crClose(); renderCreatives();
+    } catch (e) { msg.textContent = 'Couldn’t save: ' + e.message; }
+  };
+
+  window.initAdsCreatives = function (force) {
+    if (!S.data) { window._crRenderPending = true; window.initAdsInsights(); }
+    renderCreatives();
+  };
+
+  window.initAdsTeam = function (force) {
+    if (!S.data) { window._atRenderPending = true; window.initAdsInsights(); }
+    renderTeam();
+  };
+})();
 </script>
 </body>
 </html>

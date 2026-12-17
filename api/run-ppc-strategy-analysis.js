@@ -827,7 +827,7 @@ CRITICAL: Respond with a single valid JSON object only. No markdown fences, no p
 
   const userPrompt = `For each SKU below, write a PPC strategy recommendation in the same tone as these real examples:
 
-"PPC on 'hair growth serum' + 'scalp serum' + 'scalp treatment' — Reverse converts at 22.95% but only sees 122 sessions. At current conversion, adding 300 incremental sessions = +68 units/month = +$3,399 revenue."
+"PPC on 'hair growth serum' + 'scalp serum' + 'scalp treatment' — Reverse converts at 22.95% but only sees 122 sessions, so more traffic is the lever here."
 "Do not scale PPC on Promote until Bullet 1 is rewritten. Spending more money to send 1,125+ monthly visitors to a listing that converts at 3.2% is burning budget."
 "Prevent had 15 sessions and 0 units in April. This product has no organic rank signal on any keyword. Zero revenue means zero organic velocity."
 
@@ -841,7 +841,7 @@ Rules:
 - IF a SKU's prior_weekly_analysis_ppc_notes is non-empty: that is what last week's separate brand analysis already concluded about this SKU's PPC strategy. Use it as a second opinion, not a script to copy — if this run's own numbers (sessions/conversion/is_oos/audit notes) tell a different story than that prior note, trust THIS run's real numbers and say so, rather than silently repeating a stale conclusion.
 - IF a SKU's listing_implementation_status is present: it says whether a PREVIOUSLY recommended listing fix has actually gone live yet. If it shows the fix is still NOT implemented, do not write a bullet assuming the fix already happened.
 - headline: one sentence, matches the tone/urgency of that SKU's status_badge (already computed — do not contradict it).
-- recommended_bullets: 2-4 bullets, HIGH priority first, each one tactical sentence referencing REAL numbers from that SKU's own snapshot only (sessions, conversion_pct, revenue, or a keyword's vol_mo/aba_pct/cpc). Do not invent numbers. Do not compare one SKU against another SKU.
+- recommended_bullets: 2-4 bullets, HIGH priority first, each one tactical sentence referencing REAL numbers from that SKU's own snapshot only (sessions, conversion_pct, revenue, or a keyword's vol_mo/aba_pct/cpc). Do not invent numbers. Do not compare one SKU against another SKU. Quote numbers exactly as they appear in the snapshot (rounding is fine) — do not calculate projections, totals, differences or what-if figures. An automatic check removes any line containing a number that is not in that SKU's snapshot.
 - suggested_exact_match_targets: 3-7 keyword strings pulled ONLY from that SKU's own top_keywords list — do not invent keywords. (Empty for an out-of-stock SKU — see above.)
 - Do not mention wasted_spend_terms in prose — that's rendered separately by the dashboard from the same data you're seeing here, no need to restate it.
 - No apostrophes in string values — use "does not" not "doesn't".
@@ -973,6 +973,115 @@ async function writeSkuStrategyRows(brand, rows) {
   console.log(`[run-ppc-strategy-analysis] ${brand.id} — wrote ${newRows.length} SKU rows for ${today} to "${PPC_STRATEGY_TAB_NAME}" (${preservedRows.length} rows from other dates/brands preserved as history)`);
 }
 
+// ── Number check — added 2026-12-17 per Jaclyn ──────────────────────
+// Every $ figure, % figure and other number Claude writes into a
+// headline or bullet must match a number this file computed for THAT
+// SKU (its snapshot). Rounding is allowed (22.95% may be written as
+// 23%, $3,399 as $3.4K). A bullet with a number that matches nothing is
+// removed before it is saved, and a headline that fails is left blank,
+// so the dashboard never shows a figure the data does not support. The
+// result is returned as number_check and the dashboard records it in
+// the run log.
+//
+// Last week's notes (prior_weekly_analysis_ppc_notes) are deliberately
+// NOT a source of allowed numbers — quoting an old week's figure as if
+// it were current is exactly what this check is meant to stop.
+const NUMBER_CHECK_SKIP_KEYS = new Set(['prior_weekly_analysis_ppc_notes']);
+// Small counts and period lengths that read as words, not data
+// ("Bullet 1", "top 3 keywords", "next 30 days").
+const NUMBER_CHECK_ALWAYS_OK = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 30, 60, 90, 100]);
+const NUMBER_RE = /(\$\s?)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?:\s?([kK])\b)?(\s?%)?/g;
+
+function extractNumbers(text) {
+  const out = [];
+  const str = String(text || '');
+  let m;
+  NUMBER_RE.lastIndex = 0;
+  while ((m = NUMBER_RE.exec(str)) !== null) {
+    // Skip digits that are part of a word or a SKU/ASIN code (e.g.
+    // "B0ABC123", "EV-204", "b12").
+    const before = str[m.index - 1] || '';
+    const after = str[m.index + m[0].length] || '';
+    if (/[A-Za-z\-_/]/.test(before) && !m[1]) continue;
+    if (/[A-Za-z_]/.test(after) && !m[4]) continue;
+    const intPart = m[2].replace(/,/g, '');
+    const decimals = m[3] ? m[3].length : 0;
+    let value = parseFloat(intPart + (m[3] ? '.' + m[3] : ''));
+    const isK = !!m[4];
+    if (isK) value *= 1000;
+    out.push({ raw: m[0].trim(), value, decimals, isK, isPct: !!m[5], isMoney: !!m[1] });
+  }
+  return out;
+}
+
+function collectAllowedNumbers(obj, out, key) {
+  if (obj === null || obj === undefined) return out;
+  if (key && NUMBER_CHECK_SKIP_KEYS.has(key)) return out;
+  if (typeof obj === 'number') { if (Number.isFinite(obj)) out.push(obj); return out; }
+  if (typeof obj === 'string') {
+    const n = parseFloat(obj.replace(/[$,%\s]/g, ''));
+    if (/^[\s$]*-?[\d,]+(\.\d+)?\s*%?\s*$/.test(obj) && Number.isFinite(n)) out.push(n);
+    extractNumbers(obj).forEach(x => out.push(x.value));
+    return out;
+  }
+  if (Array.isArray(obj)) { obj.forEach(v => collectAllowedNumbers(v, out)); return out; }
+  if (typeof obj === 'object') { Object.keys(obj).forEach(k => collectAllowedNumbers(obj[k], out, k)); }
+  return out;
+}
+
+function numberMatches(found, allowed) {
+  const v = found.value;
+  if (NUMBER_CHECK_ALWAYS_OK.has(v) && !found.isMoney && !found.isPct) return true;
+  if (v >= 2020 && v <= 2035 && !found.isMoney && !found.isPct && found.decimals === 0) return true; // a year
+  // Tolerance: whatever rounding the written number implies, or 1%.
+  const roundTol = 0.5 * Math.pow(10, -found.decimals) * (found.isK ? 1000 : 1);
+  return allowed.some(a => {
+    const cands = found.isPct ? [a, a * 100] : [a];
+    return cands.some(c => Math.abs(Math.abs(v) - Math.abs(c)) <= Math.max(roundTol, Math.abs(c) * 0.01) + 1e-9);
+  });
+}
+
+function badNumbersIn(text, allowed) {
+  return extractNumbers(text).filter(f => !numberMatches(f, allowed)).map(f => f.raw);
+}
+
+function applyNumberCheck(snapshots, claudeBySku) {
+  const report = { lines_checked: 0, lines_removed: 0, headlines_cleared: 0, removed: [] };
+  Object.keys(claudeBySku || {}).forEach(sku => {
+    const snap = snapshots[sku];
+    const c = claudeBySku[sku];
+    if (!snap || !c || typeof c !== 'object') return;
+    const allowed = collectAllowedNumbers(snap, []);
+
+    if (c.headline) {
+      report.lines_checked++;
+      const bad = badNumbersIn(c.headline, allowed);
+      if (bad.length) {
+        report.headlines_cleared++;
+        report.removed.push({ sku, where: 'headline', text: c.headline, numbers_not_in_data: bad });
+        c.headline = '';
+      }
+    }
+    if (Array.isArray(c.recommended_bullets)) {
+      c.recommended_bullets = c.recommended_bullets.filter(b => {
+        const text = b && typeof b === 'object' ? b.text : b;
+        report.lines_checked++;
+        const bad = badNumbersIn(text, allowed);
+        if (!bad.length) return true;
+        report.lines_removed++;
+        report.removed.push({ sku, where: 'bullet', text, numbers_not_in_data: bad });
+        return false;
+      });
+    }
+  });
+  report.passed = report.lines_removed === 0 && report.headlines_cleared === 0;
+  if (!report.passed) {
+    console.warn(`[run-ppc-strategy-analysis] number check removed ${report.lines_removed} bullet(s) and cleared ${report.headlines_cleared} headline(s):`, JSON.stringify(report.removed).slice(0, 2000));
+  }
+  return report;
+}
+
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -1029,6 +1138,7 @@ module.exports = async function handler(req, res) {
     }
 
     const claudeBySku = await callClaudeForBullets(brand, snapshots, apiKey);
+    const numberCheck = applyNumberCheck(snapshots, claudeBySku);
 
     const rows = Object.keys(snapshots).map(sku => {
       const snap = snapshots[sku];
@@ -1043,7 +1153,7 @@ module.exports = async function handler(req, res) {
 
     await writeSkuStrategyRows(brand, rows);
 
-    return res.status(200).json({ ok: true, sku_count: rows.length, rows });
+    return res.status(200).json({ ok: true, sku_count: rows.length, number_check: numberCheck, rows });
   } catch (err) {
     console.error(`[run-ppc-strategy-analysis] ${brandId} failed:`, err.message);
     const status = err.status || 500;
