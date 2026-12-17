@@ -17856,7 +17856,7 @@ function trfRenderControls() {
   win.querySelectorAll('button').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === _trf.win));
   const dd = _trf.dates;
   document.getElementById('trf-source').textContent = _trf.view === 'daily'
-    ? (dd.length ? `Daily: NewDerm Daily Business Report (high-on-love tab) · ${dd.length} day${dd.length === 1 ? '' : 's'} available (${dd[0]} → ${dd[dd.length - 1]}) · dashed = still settling` : 'Daily: no data in the Daily Business Report yet')
+    ? (dd.length ? `Daily: Daily Business Report · ${dd.length} day${dd.length === 1 ? '' : 's'} available (${dd[0]} → ${dd[dd.length - 1]}) · dashed = still settling` : 'Daily: no data in the Daily Business Report yet')
     : 'Monthly: Daily Business Report summed per full month · current year runs through the last full month';
   document.querySelectorAll('.trf-metric').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.metric === _trf.metric[seg.dataset.card])));
   const pills = document.getElementById('trf-cat-pills');
@@ -28645,7 +28645,7 @@ if (window.DASH_EMBED) {
     const maxV = Math.max(1, ...R.products.map(g => Math.max(g.adConv || 0, g.listConv || 0)));
     const bar = (v, color) => `<div style="height:7px;width:${v == null ? 2 : Math.max(2, Math.round(v / maxV * 140))}px;background:${color};border-radius:4px;"></div>`;
     const rows = R.products.slice(0, 15).map(g => `<tr><td><b>${escH(g.name)}</b></td><td><div style="display:flex;flex-direction:column;gap:4px;"><div style="display:flex;align-items:center;gap:6px;">${bar(g.listConv, 'var(--navy)')}<span style="font-size:11.5px;">${pct(g.listConv)} listing</span></div><div style="display:flex;align-items:center;gap:6px;">${bar(g.adConv, '#24e9a3')}<span style="font-size:11.5px;">${pct(g.adConv)} ads</span></div></div></td><td>${Math.round(g.clicks)}</td><td>${money(g.spend)}</td><td>${Math.round(g.spendShare * 100)}%</td><td>${LABEL_CHIP[g.label]}</td></tr>`).join('');
-    return sectionWrap('7. By product: ads vs. the same listing', 'Each product’s ads are compared with that product’s own listing conversion, since a travel size and an activator naturally convert differently. Ads count orders of the advertised product per ad click; the listing is Amazon’s units per visit across all traffic, so read the comparison as “about.”',
+    return sectionWrap('7. By product: ads vs. the same listing', 'Each product’s ads are compared with that product’s own listing conversion, since different sizes and product types naturally convert differently. Ads count orders of the advertised product per ad click; the listing is Amazon’s units per visit across all traffic, so read the comparison as “about.”',
       `<div style="overflow-x:auto;"><table class="data-table" style="min-width:720px;"><thead><tr><th>Product</th><th>Listing vs. ads</th><th>Ad clicks</th><th>Ad spend</th><th>Share of spend</th><th>Label</th></tr></thead><tbody>${rows}</tbody></table></div>`,
       'Strong when ads match or beat the listing; Opportunity when ads convert under a third of the listing (10+ clicks).');
   }
@@ -28840,7 +28840,7 @@ if (window.DASH_EMBED) {
         <input type="hidden" id="at-t-id">
         <div class="ai-form" style="margin-top:10px;">
           <label>Kind<select id="at-t-kind" class="ai-input"><option>Campaign</option><option>Creative</option><option>Listing</option></select></label>
-          <label>Test name<input id="at-t-name" class="ai-input" placeholder="e.g. New Promote video as Sponsored Brands ad"></label>
+          <label>Test name<input id="at-t-name" class="ai-input" placeholder="e.g. New product video as Sponsored Brands ad"></label>
           <label>Linked campaign<select id="at-t-camp" class="ai-input"><option value="">None yet</option>${camps.map(c => `<option>${escH(c)}</option>`).join('')}</select></label>
           <label>Question it answers<input id="at-t-q" class="ai-input" placeholder="e.g. Does video lift clicks on broad searches?"></label>
           <label>Success looks like<input id="at-t-s" class="ai-input" placeholder="e.g. conversion above 5% after 100 clicks"></label>
@@ -28934,14 +28934,14 @@ if (window.DASH_EMBED) {
     const campList = Array.from(campSet).filter(Boolean).sort();
     const products = D ? Array.from(new Set(Object.values(D.nameBySku))).sort() : [];
     return `<div class="ppc-card" id="at-creatives"><h3 class="ai-h2">Creative tracker</h3>
-      <div class="ai-intro">Every image and video the creative team delivers gets a row here. Link it to the ad campaigns it runs in and the results fill in from the ads data on their own, so the creative team can see how their work does. Saved to the “Newderm - Ads Creative Tracker” sheet.</div>
+      <div class="ai-intro">Every image and video the creative team delivers gets a row here. Link it to the ad campaigns it runs in and the results fill in from the ads data on their own, so the creative team can see how their work does.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">${counts.map(([st, n]) => `<span class="ai-small" style="border:1px solid var(--border,#e5e5e5);border-radius:999px;padding:3px 10px;">${escH(st)}: <b>${n}</b></span>`).join('')}</div>
       ${rows ? `<div style="overflow-x:auto;"><table class="data-table" style="min-width:1000px;"><thead><tr><th>Creative</th><th>Delivered</th><th>Where it runs</th><th>Results since it went live</th><th>Click rate vs. same ad type</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="ai-small">No creatives logged yet.</div>'}
       <div class="ppc-note" style="margin-top:10px;">Click rate is how often people who saw the ad clicked it, the clearest sign of how the creative itself is landing. Orders also depend on the product page, price and reviews. Labels need ${CREATIVE_RULES.minImpressions.toLocaleString()} impressions first; before that it shows “Too early to tell”.</div>
       <details class="ai-details" id="at-c-details" style="margin-top:12px;"><summary id="at-c-summary">Add a creative</summary>
         <input type="hidden" id="at-c-id">
         <div class="ai-form" style="margin-top:10px;">
-          <label>Creative name<input id="at-c-name" class="ai-input" placeholder="e.g. Promote 15s routine video"></label>
+          <label>Creative name<input id="at-c-name" class="ai-input" placeholder="e.g. 15s routine video"></label>
           <label>Format<select id="at-c-format" class="ai-input">${CREATIVE_FORMATS.map(f => `<option>${f}</option>`).join('')}</select></label>
           <label>Product<select id="at-c-product" class="ai-input"><option value="">Brand-wide / several</option>${products.map(p => `<option>${escH(p)}</option>`).join('')}</select></label>
           <label>Made by<input id="at-c-madeby" class="ai-input" placeholder="Who made it"></label>
@@ -29271,7 +29271,7 @@ if (window.DASH_EMBED) {
         ${media}
         <div class="cr-body">
           <div class="cr-badges"><span class="cr-type cr-type-${g.type}">${escH(typeName)}</span>${stateChip(g)}</div>
-          ${headline ? `<div class="cr-k" style="margin-bottom:-6px;">Ad headline shoppers see</div>` : ''}
+          ${headline ? `<div class="cr-k" style="margin-bottom:-6px;">Ad headline shoppers see</div>` : `<div class="cr-k" style="margin-bottom:-6px;">Ad headline shoppers see: <span style="text-transform:none;letter-spacing:0;font-weight:600;">none on this ad</span></div>`}
           <div class="cr-title">${headline ? '“' + escH(title) + '”' : escH(title)}</div>
           ${g.headlines.size > 1 ? `<div class="cr-meta">Also running with: ${[...g.headlines].slice(1).map(h => '“' + escH(h) + '”').join(', ')}</div>` : ''}
           <div class="cr-meta">${fileLine ? escH(fileLine) + ' · ' : ''}${since ? 'since ' + nice(since) : ''}</div>
