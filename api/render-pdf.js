@@ -168,4 +168,4 @@ module.exports = async (req, res) => {
   } finally {
     if (page) await page.close().catch(() => {});
   }
-};
+}; 
