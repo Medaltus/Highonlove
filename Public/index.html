@@ -28802,7 +28802,7 @@ if (window.DASH_EMBED) {
     const lines = [];
     if (G.tot.clicks >= AI_RULES.minClicks) {
       let l = `Shoppers who weren’t searching for ${BRAND_LABEL} took <b>${pct(G.genSpendShare * 100, 0)} of ad spend</b> (from the search-term report).`;
-      if (G.brand.purch && G.brandOrderShare >= 0.4) l += ` ${pct(G.brandOrderShare * 100, 0)} of ad orders came from shoppers already searching for ${BRAND_LABEL} or browsing our own pages, who would often have found us anyway.`;
+      if (G.brand.purch && G.brandOrderShare >= 0.4) l += ` Brand defense (searches for ${BRAND_LABEL} and our own product pages) brought in ${pct(G.brandOrderShare * 100, 0)} of ad orders.`; // reworded 2026-12-18 per Jaclyn: brand defense is a priority, not wasted spend
       lines.push(l);
     } else if (G.brand.clicks) {
       lines.push(`Nearly all ad clicks this period came from shoppers already searching for ${BRAND_LABEL}, so ads are reaching very few new customers.`);
@@ -28820,7 +28820,7 @@ if (window.DASH_EMBED) {
     if (opp.length) chips.push('Opportunity: ' + opp.map(c => c.short).join(' · '));
     if (R.advRowsInWindow) chips.push(R.sbSpend > 0 ? `Video ads: ${money0(R.sbSpend)} spent this period` : 'Video ads: none running this period, so no creative results yet');
     return `<div class="ai-hero">
-      <div class="ai-hero-top"><span>Highlights this period</span><span>Worked out automatically from ${nice(R.W.start)} – ${nice(R.W.end)} data · brand searches set aside, since those shoppers were already looking for ${BRAND_LABEL}</span></div>
+      <div class="ai-hero-top"><span>Highlights this period</span><span>Worked out automatically from ${nice(R.W.start)} – ${nice(R.W.end)} data · brand searches shown separately as brand defense</span></div>
       <div class="ai-hero-main">${main}</div>${sub ? `<div class="ai-hero-sub">${sub}</div>` : ''}
       <div class="ai-hero-chips">${chips.map(c => `<span>${escH(c)}</span>`).join('')}</div>
     </div>`;
