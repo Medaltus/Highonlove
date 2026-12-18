@@ -9288,15 +9288,23 @@ async function initSns(opts) {
   //                          no per-product units in the Ad Orders sheet)
   const ADS_DETAIL_SHEET_ID = '1IqWkD-bmRktYLmOTBZyW3MWF0Ujo9754eRbHMLpb23c';
   const ADS_DETAIL_BRAND_TAB = 'high-on-love';
-  async function fetchAdsDetailTab(tab) {
-    const url = `https://docs.google.com/spreadsheets/d/${ADS_DETAIL_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}&_cb=${Date.now()}`;
+  // Each tab is read by its ID (gid) through Sheets' CSV export, which returns
+  // every cell as shown. (The gviz quick-read link guesses column types and
+  // blanks numbers stored differently from their neighbours, and can merge
+  // rows into the header.) A tab created later has no ID here yet, so it
+  // falls back to gviz with headers=1.
+  const ADS_DETAIL_GIDS = { purchased: '703418131', sbPurchased: '' };
+  async function fetchAdsDetailTab(tab, gid) {
+    const url = gid
+      ? `https://docs.google.com/spreadsheets/d/${ADS_DETAIL_SHEET_ID}/export?format=csv&gid=${gid}&_cb=${Date.now()}`
+      : `https://docs.google.com/spreadsheets/d/${ADS_DETAIL_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}&_cb=${Date.now()}`;
     const csv = await fetch(url).then(r => r.ok ? r.text() : '').catch(() => '');
-    if (!csv || !csv.startsWith('"date"')) return [];
+    if (!csv) return [];
     const lines = csv.trim().split('\n');
     const head = parseCsvLine(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
     // A tab that doesn't exist makes gviz return the first tab instead — only
     // accept the purchased-product layout.
-    if (!head.includes('purchased_asin')) return [];
+    if (head[0] !== 'date' || !head.includes('purchased_asin')) return [];
     return lines.slice(1).map(l => {
       const c = parseCsvLine(l).map(v => v.replace(/^"|"$/g, '').trim());
       return Object.fromEntries(head.map((h, i) => [h, c[i] || '']));
@@ -9306,8 +9314,8 @@ async function initSns(opts) {
     try {
       const prefix = `${year}-${String(month).padStart(2, '0')}`;
       const [sp, sb] = await Promise.all([
-        fetchAdsDetailTab(`${ADS_DETAIL_BRAND_TAB} purchased`),
-        fetchAdsDetailTab(`${ADS_DETAIL_BRAND_TAB} sb purchased`),
+        fetchAdsDetailTab(`${ADS_DETAIL_BRAND_TAB} purchased`, ADS_DETAIL_GIDS.purchased),
+        fetchAdsDetailTab(`${ADS_DETAIL_BRAND_TAB} sb purchased`, ADS_DETAIL_GIDS.sbPurchased),
       ]);
       sp.forEach(r => {
         if (!String(r.date).startsWith(prefix)) return;
@@ -11436,15 +11444,23 @@ async function initSns(opts) {
   //                          no per-product units in the Ad Orders sheet)
   const ADS_DETAIL_SHEET_ID = '1IqWkD-bmRktYLmOTBZyW3MWF0Ujo9754eRbHMLpb23c';
   const ADS_DETAIL_BRAND_TAB = 'high-on-love';
-  async function fetchAdsDetailTab(tab) {
-    const url = `https://docs.google.com/spreadsheets/d/${ADS_DETAIL_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}&_cb=${Date.now()}`;
+  // Each tab is read by its ID (gid) through Sheets' CSV export, which returns
+  // every cell as shown. (The gviz quick-read link guesses column types and
+  // blanks numbers stored differently from their neighbours, and can merge
+  // rows into the header.) A tab created later has no ID here yet, so it
+  // falls back to gviz with headers=1.
+  const ADS_DETAIL_GIDS = { purchased: '703418131', sbPurchased: '' };
+  async function fetchAdsDetailTab(tab, gid) {
+    const url = gid
+      ? `https://docs.google.com/spreadsheets/d/${ADS_DETAIL_SHEET_ID}/export?format=csv&gid=${gid}&_cb=${Date.now()}`
+      : `https://docs.google.com/spreadsheets/d/${ADS_DETAIL_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}&_cb=${Date.now()}`;
     const csv = await fetch(url).then(r => r.ok ? r.text() : '').catch(() => '');
-    if (!csv || !csv.startsWith('"date"')) return [];
+    if (!csv) return [];
     const lines = csv.trim().split('\n');
     const head = parseCsvLine(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
     // A tab that doesn't exist makes gviz return the first tab instead — only
     // accept the purchased-product layout.
-    if (!head.includes('purchased_asin')) return [];
+    if (head[0] !== 'date' || !head.includes('purchased_asin')) return [];
     return lines.slice(1).map(l => {
       const c = parseCsvLine(l).map(v => v.replace(/^"|"$/g, '').trim());
       return Object.fromEntries(head.map((h, i) => [h, c[i] || '']));
@@ -11454,8 +11470,8 @@ async function initSns(opts) {
     try {
       const prefix = `${year}-${String(month).padStart(2, '0')}`;
       const [sp, sb] = await Promise.all([
-        fetchAdsDetailTab(`${ADS_DETAIL_BRAND_TAB} purchased`),
-        fetchAdsDetailTab(`${ADS_DETAIL_BRAND_TAB} sb purchased`),
+        fetchAdsDetailTab(`${ADS_DETAIL_BRAND_TAB} purchased`, ADS_DETAIL_GIDS.purchased),
+        fetchAdsDetailTab(`${ADS_DETAIL_BRAND_TAB} sb purchased`, ADS_DETAIL_GIDS.sbPurchased),
       ]);
       sp.forEach(r => {
         if (!String(r.date).startsWith(prefix)) return;
