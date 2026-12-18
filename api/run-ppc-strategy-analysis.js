@@ -181,6 +181,7 @@
 const { readRows, ensureTab, appendRows, replaceRows, getSheetsToken } = require('./config/_sheets_client');
 const sheets = require('./config/sheets');
 const brands = require('./config/brands');
+const { loadAdsDetail, buildAdsDetailContext } = require('./_ads-detail-context'); // ADDED 2026-12-18
 
 // Same sheet already used for the per-keyword tracker elsewhere in this
 // project (run-analysis.js, and the dashboard's own live BSR/keyword
@@ -857,6 +858,8 @@ Rules:
 - headline: one sentence, matches the tone/urgency of that SKU's status_badge (already computed — do not contradict it).
 - recommended_bullets: 2-4 bullets, HIGH priority first, each one tactical sentence referencing REAL numbers from that SKU's own snapshot only (sessions, conversion_pct, revenue, or a keyword's vol_mo/aba_pct/cpc). Do not invent numbers. Do not compare one SKU against another SKU. Quote numbers exactly as they appear in the snapshot (rounding is fine) — do not calculate projections, totals, differences or what-if figures. An automatic check removes any line containing a number that is not in that SKU's snapshot.
 - suggested_exact_match_targets: 3-7 keyword strings pulled ONLY from that SKU's own top_keywords list — do not invent keywords. (Empty for an out-of-stock SKU — see above.)
+- IF a SKU has ad_detail (last 30 days of its own Amazon Ads results): sp = Sponsored Products and sd = Sponsored Display ads for this product (own_orders = orders of this same product; the rest were other products bought after the ad), sb = Sponsored Brands orders of this product, bought_other_after_this_ad / bought_this_after_other_ad = units bought from another product's ad, display_creatives = the Display creatives in its ad groups (their spend and orders are ad-group totals that can include other products, so do not treat them as this product alone). Use these for at least one bullet when they show something actionable: high ACoS or low ad_cvr_pct against the listing conversion_pct, most ad orders being a different product, Display spend with no orders, or Sponsored Brands carrying this product. Never treat sp, sd and sb numbers as one combined figure.
+- account_ads is brand-wide (the same for every SKU): placements, top Sponsored Brands / Display targets and top Sponsored Brands ads. Mention it only when it clearly bears on this SKU, and say it is brand-wide.
 - Do not mention wasted_spend_terms in prose — that's rendered separately by the dashboard from the same data you're seeing here, no need to restate it.
 - No apostrophes in string values — use "does not" not "doesn't".
 - NEVER use a double-quote character anywhere inside a string value, including around keyword phrases — your entire response must itself be valid JSON, and an un-escaped double quote inside a JSON string breaks the whole response. Use single quotes for any quoted phrase instead (e.g. write 'hair growth serum', never "hair growth serum").
@@ -1118,7 +1121,7 @@ module.exports = async function handler(req, res) {
       console.warn('[run-ppc-strategy-analysis] Could not resolve a config/sheets.js key for SHEET_NEWDERM_INVENTORY (tried:', NEWDERM_INVENTORY_SHEET_KEY_CANDIDATES.join(', '), ') — is_oos will be false for every SKU until this is fixed. See GAP #1b in the file header comment.');
     }
 
-    const [kwRows, bizRows, sqpRows, ppcRows, inventoryRows, crossContext] = await Promise.all([
+    const [kwRows, bizRows, sqpRows, ppcRows, inventoryRows, crossContext, adsDetailData] = await Promise.all([
       readRows(KEYWORD_TRACKER_SHEET_ID, brand.tabName).catch(() => []),
       readRows(sheets.businessReport, brand.tabName).catch(() => []),
       readRows(sheets.searchQueryPerformance, brand.tabName).catch(() => []),
@@ -1129,6 +1132,7 @@ module.exports = async function handler(req, res) {
       readRows(sheets.adSearchTerms || AD_SEARCH_TERMS_SHEET_ID, brand.tabName).catch(() => []),
       inventorySheetId ? fetchNewdermInventoryRows(inventorySheetId, brand.tabName).catch(() => []) : Promise.resolve([]),
       buildCrossAnalysisContext(brand),
+      loadAdsDetail(brand.tabName).catch(() => ({})), // ADDED 2026-12-18 — newer Amazon Ads reports
     ]);
 
     const { byAsin: ppcByAsin, sawAsinField } = aggregatePpcByAsinAndTerm(ppcRows);
@@ -1154,6 +1158,19 @@ module.exports = async function handler(req, res) {
     if (!Object.keys(snapshots).length) {
       return res.status(200).json({ ok: true, message: 'No SKUs found in Business Report or Keyword Tracker for this brand — nothing to write.' });
     }
+
+    // ADDED 2026-12-18 per Jaclyn — each SKU also gets its own ad results from
+    // the newer Amazon Ads reports (Sponsored Products / Display / Brands by
+    // product, products bought after its ads, its Display creatives) plus the
+    // brand-wide placement / targeting / Sponsored Brands ad picture. Kept
+    // inside every snapshot so the number check accepts those figures.
+    const adsCtx = buildAdsDetailContext(adsDetailData || {});
+    Object.values(snapshots).forEach(snap => {
+      const d = adsCtx.perAsin[String(snap.asin || '').toUpperCase()];
+      if (d) snap.ad_detail = d;
+      if (Object.keys(adsCtx.account).length) snap.account_ads = adsCtx.account;
+    });
+    console.log(`[run-ppc-strategy-analysis] ${brand.id} — ads detail: ${Object.keys(adsCtx.perAsin).length} products with ad results, brand-wide parts: ${Object.keys(adsCtx.account).join(', ') || 'none'} (last ${adsCtx.windowDays} days).`);
 
     const claudeBySku = await callClaudeForBullets(brand, snapshots, apiKey);
     const numberCheck = applyNumberCheck(snapshots, claudeBySku);
