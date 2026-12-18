@@ -15052,13 +15052,13 @@ async function initSns(opts) {
     const n = parseFloat(String(v).replace(/[$,]/g, ''));
     return isNaN(n) ? 0 : n;
   }
-  // Epsilon fallback for a zero previous-year value — matches the exact
-  // convention already used on the Master SKU List's own YOY% column for
-  // Big Spring Sale / Prime Day (e.g. "0.01 | 20 | 199900%"), rather than
-  // showing Infinity/NaN or silently hiding a 0→N change.
+  // Event KPI YOY % (updated 2026-12-18, per Jaclyn): when last year was 0
+  // there's nothing to compare against, so no YOY change is shown at all
+  // (blank badge on the dashboard and in the PDF export, which reads it)
+  // instead of a huge 0.01-based % like +199900%.
   function pct(current, previous) {
-    const p = (!previous || previous === 0) ? 0.01 : previous;
-    return Math.round(((current - p) / p) * 100);
+    if (!previous) return null;
+    return Math.round(((current - previous) / previous) * 100);
   }
   function setKpiValue(id, value) {
     const el = document.getElementById(id);
@@ -15620,9 +15620,13 @@ window.initEventStrategyHeader = async function () {
     const n = parseFloat(String(v).replace(/[$,]/g, ''));
     return isNaN(n) ? 0 : n;
   }
+  // Event KPI YOY % (updated 2026-12-18, per Jaclyn): when last year was 0
+  // there's nothing to compare against, so no YOY change is shown at all
+  // (blank badge on the dashboard and in the PDF export, which reads it)
+  // instead of a huge 0.01-based % like +199900%.
   function pct(current, previous) {
-    const p = (!previous || previous === 0) ? 0.01 : previous;
-    return Math.round(((current - p) / p) * 100);
+    if (!previous) return null;
+    return Math.round(((current - previous) / previous) * 100);
   }
   function setKpiValue(id, value) {
     const el = document.getElementById(id);
