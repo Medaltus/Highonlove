@@ -1039,6 +1039,9 @@ function collectAllowedNumbers(obj, out, key) {
     const n = parseFloat(obj.replace(/[$,%\s]/g, ''));
     if (/^[\s$]*-?[\d,]+(\.\d+)?\s*%?\s*$/.test(obj) && Number.isFinite(n)) out.push(n);
     extractNumbers(obj).forEach(x => out.push(x.value));
+    // ADDED 2026-12-18 — a date in the data (2026-12-11) also allows its day
+    // and month, so a line citing "the Dec 11 audit" isn't stripped.
+    (obj.match(/\b\d{4}-\d{1,2}-\d{1,2}\b/g) || []).forEach(d => { const [, m, dd] = d.split('-').map(Number); out.push(m, dd); });
     return out;
   }
   if (Array.isArray(obj)) { obj.forEach(v => collectAllowedNumbers(v, out)); return out; }
@@ -1149,7 +1152,10 @@ module.exports = async function handler(req, res) {
     // — for any other brand this just returns an empty map and is a
     // harmless no-op.
     const bundleComponentsBySku = await fetchBundleComponentsBySku();
-    applyBundleOosOverrides(oosMaps.bySku, bundleComponentsBySku);
+    // FIXED 2026-12-18 — only when inventory data actually loaded. With no
+    // inventory rows every component looked "unknown", which marked every
+    // bundle (81 on skinside's run) OUT OF STOCK.
+    if (inventoryRows.length) applyBundleOosOverrides(oosMaps.bySku, bundleComponentsBySku);
 
     const oosCount = [...oosMaps.byAsin.values(), ...oosMaps.bySku.values()].filter(Boolean).length;
     console.log(`[run-ppc-strategy-analysis] ${brand.id} — inventory check found ${oosCount} out-of-stock entr${oosCount === 1 ? 'y' : 'ies'} across ${oosMaps.byAsin.size} ASINs / ${oosMaps.bySku.size} SKUs checked (including ${bundleComponentsBySku.size} bundle SKU(s) cross-referenced against their components).`);
