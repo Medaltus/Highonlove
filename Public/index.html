@@ -28652,7 +28652,7 @@ if (window.DASH_EMBED) {
     const G = R.gen, q = t => '“' + escH(t) + '”';
     const lines = [];
     if (G.tot.clicks >= AI_RULES.minClicks) {
-      let l = `Shoppers who weren’t searching for ${BRAND_LABEL} took <b>${pct(G.genSpendShare * 100, 0)} of ad spend</b> and converted at <b style="color:#24e9a3">${pct(G.tot.cvr)}</b>${G.tot.acos != null ? ` (ACoS ${pct(G.tot.acos, 0)})` : ''}.`;
+      let l = `Shoppers who weren’t searching for ${BRAND_LABEL} took <b>${pct(G.genSpendShare * 100, 0)} of ad spend</b> (from the search-term report).`;
       if (G.brand.purch && G.brandOrderShare >= 0.4) l += ` ${pct(G.brandOrderShare * 100, 0)} of ad orders came from shoppers already searching for ${BRAND_LABEL} or browsing our own pages, who would often have found us anyway.`;
       lines.push(l);
     } else if (G.brand.clicks) {
@@ -28711,11 +28711,18 @@ if (window.DASH_EMBED) {
     return `<div class="ai-kpis">
       ${tile('Ad spend', money0(k.spend), k.clicks ? `What we paid for ${Math.round(k.clicks).toLocaleString()} ad clicks (about ${Math.round((k.cpc || 0) * 100)}¢ each).` : 'No ad clicks this period.')}
       ${tile('Ad sales', money0(k.sales), `${Math.round(k.orders).toLocaleString()} orders Amazon credits to an ad click within 7 days.`)}
-      ${tile('ACoS', pct(k.acos), k.acos != null ? `For every $1 of ad sales, ${Math.round(k.acos)}¢ went to ads. Lower is better.` : 'Needs ad sales to work out.')}
+      ${tile('ACoS', pct(k.acos, 0), k.acos != null ? `For every $1 of ad sales, ${Math.round(k.acos)}¢ went to ads. Lower is better.` : 'Needs ad sales to work out.')}
       ${tile('Ad conversion', pct(k.cvr), k.cvr != null ? `Out of 100 ad clicks, about ${Math.round(k.cvr)} became an order.` : 'No ad clicks this period.', '#c2551a')}
       ${/* CHANGED 2026-12-18 per Jaclyn: "Listing conversion" is now "Overall Listing Conversion" (organic + ads combined), next to a new Organic Listing Conversion tile. */ ''}
       ${tile('Overall Listing Conversion', pct(br.conv), br.conv != null ? `Combines organic and ad visits: units per 100 sessions (Business Report, ${nice(R.W.start)} – ${nice(R.W.end)}).` : 'No business report data for this period.', '#1c9a6c')}
-      ${tile('Organic Listing Conversion', pct(br.nonAdConv), br.nonAdConv != null ? 'Visits not from an ad: units per 100 sessions, after taking out ad clicks and ad-credited units.' : 'Needs business report and ad data for this period.', '#0d3494')}
+      ${(() => {
+        // Organic = units not credited to an ad ÷ sessions not from an ad click. Only
+        // shown when non-ad visits are at least 30% of all sessions: ad clicks and
+        // sessions aren't counted the same way, so when ads make up nearly every
+        // visit the leftover is too small to give a believable rate.
+        const nonAdSess = br.sessions - k.clicks, ok = br.nonAdConv != null && br.sessions > 0 && nonAdSess >= br.sessions * 0.3;
+        return tile('Organic Listing Conversion', ok ? pct(br.nonAdConv) : '—', ok ? 'Visits not from an ad: units per 100 sessions, after taking out ad clicks and ad-credited units.' : (br.sessions ? 'Ad clicks make up most visits this period, so the organic share can’t be worked out reliably.' : 'Needs business report data for this period.'), '#0d3494');
+      })()}
     </div>`;
   }
 
