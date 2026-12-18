@@ -28542,6 +28542,32 @@ if (window.DASH_EMBED) {
       g.cvr = g.clicks ? g.purch / g.clicks * 100 : 0; g.label = termLabel(g.cvr, g.clicks, stAvg); return g;
     });
 
+    // ADDED 2026-12-18 per Jaclyn — generic (non-brand) view for the Highlights
+    // card. Brand searches and our own product pages always convert best (the
+    // shopper was already looking for us), so that isn't news; the headline is
+    // built from GENERIC traffic: how it converts, where money leaks (searches
+    // with clicks and no orders) and which searches win new customers.
+    const GEN_KINDS = ['nonbranded', 'pages'], BRAND_KINDS = ['branded', 'ownpages'];
+    const sumKinds = keys => kinds.filter(g => keys.includes(g.key)).reduce((t, g) => ({ clicks: t.clicks + g.clicks, cost: t.cost + g.cost, purch: t.purch + g.purch, sales: t.sales + g.sales }), { clicks: 0, cost: 0, purch: 0, sales: 0 });
+    const genTot = sumKinds(GEN_KINDS), brandTot = sumKinds(BRAND_KINDS);
+    [genTot, brandTot].forEach(t => { t.cvr = t.clicks ? t.purch / t.clicks * 100 : null; t.acos = t.sales ? t.cost / t.sales * 100 : null; });
+    const genTermMap = {};
+    T.forEach(r => {
+      if (!GEN_KINDS.includes(r._kind)) return;
+      const key = String(r.search_term || '').trim().toLowerCase(); if (!key) return;
+      const g = genTermMap[key] = genTermMap[key] || { term: String(r.search_term).trim(), clicks: 0, cost: 0, purch: 0, sales: 0 };
+      g.clicks += num(r.clicks); g.cost += num(r.cost); g.purch += num(r.purchases); g.sales += num(r.sales);
+    });
+    const genTerms = Object.values(genTermMap); genTerms.forEach(g => { g.cvr = g.clicks ? g.purch / g.clicks * 100 : 0; });
+    const leaks = genTerms.filter(g => g.clicks >= AI_RULES.minClicks && g.purch === 0).sort((a, b) => b.cost - a.cost);
+    const wins = genTerms.filter(g => g.purch >= 2 && g.clicks >= AI_RULES.minClicksTerm && genTot.cvr && g.cvr >= genTot.cvr * AI_RULES.strongX).sort((a, b) => (b.purch - a.purch) || (b.cvr - a.cvr));
+    const gen = {
+      tot: genTot, brand: brandTot,
+      genSpendShare: stTot.cost ? genTot.cost / stTot.cost : 0,
+      brandOrderShare: stTot.purch ? brandTot.purch / stTot.purch : 0,
+      leaks, leakCost: leaks.reduce((t, g) => t + g.cost, 0), wins,
+    };
+
     // Campaigns (asin tab: SP + SD), compared with the same campaign type
     const campMap = {};
     A.forEach(r => {
@@ -28599,7 +28625,7 @@ if (window.DASH_EMBED) {
     places.forEach(g => { const c = { desc: PLACE_DESC[g.name] || g.name.toLowerCase(), short: g.name.toLowerCase(), cvr: g.cvr, orders: g.orders, spend: g.spend, share: g.spendShare }; if (g.label === 'strong') strongC.push(c); if (g.label === 'opp') oppC.push(c); });
     strongC.sort((a, b) => b.orders - a.orders); oppC.sort((a, b) => b.spend - a.spend);
 
-    return { W, k, br, kinds, stTot, stAvg, places, plTot, plAvg, matrix, terms, campaigns, products, haloOrders, haloSales, pairs, sbSpend, advRowsInWindow, strongC, oppC, typeAvg, matrixCols };
+    return { W, k, br, kinds, gen, stTot, stAvg, places, plTot, plAvg, matrix, terms, campaigns, products, haloOrders, haloSales, pairs, sbSpend, advRowsInWindow, strongC, oppC, typeAvg, matrixCols };
   }
 
   // ── rendering ──
@@ -28617,25 +28643,35 @@ if (window.DASH_EMBED) {
     </div>`;
   }
 
+  // REWRITTEN 2026-12-18 per Jaclyn — the old headline led with "ads convert
+  // best with shoppers who search for <brand>", which is always true (they were
+  // already looking for us) and not actionable. Now it leads with GENERIC
+  // traffic (new-customer reach) and concrete actions: money spent on generic
+  // searches with clicks but no orders, and generic searches that win orders.
   function heroHtml(R) {
-    const D = S.data, s = R.strongC[0], o = R.oppC[0];
-    let main;
-    if (s && o) main = `Ads are converting best with ${escH(s.desc)} (<b style="color:#24e9a3">${pct(s.cvr)}</b>). The biggest room to grow is ${escH(o.desc)}, which used <b>${pct(o.share * 100, 0)} of ad spend</b> and converted at <b style="color:#ffd3a8">${pct(o.cvr)}</b>.`;
-    else if (s) main = `Ads are converting best with ${escH(s.desc)} (<b style="color:#24e9a3">${pct(s.cvr)}</b>). Nothing else stands out against ${BRAND_LABEL}’s averages this period.`;
-    else if (o) main = `The biggest room to grow is ${escH(o.desc)}, which used <b>${pct(o.share * 100, 0)} of ad spend</b> and converted at <b style="color:#ffd3a8">${pct(o.cvr)}</b>.`;
-    else main = `Nothing stands out this period; results are in line with ${BRAND_LABEL}’s averages.`;
-    const brand = R.kinds.find(g => g.key === 'branded'), top = R.places.find(g => g.name === 'Top of search');
-    const bits = [];
-    if (brand && brand.clicks >= AI_RULES.minClicks) bits.push(`${pct(brand.cvr)} from brand searches`);
-    if (top && top.clicks >= AI_RULES.minClicks) bits.push(`${pct(top.cvr)} from top of search`);
-    let sub = bits.length ? `Shoppers already looking for us convert well on the current listing (${bits.join(', ')}).` : '';
-    if (o && s) sub += ' Shifting more of the budget toward what’s working is usually the quickest way to lift ad conversion.';
+    const G = R.gen, q = t => '“' + escH(t) + '”';
+    const lines = [];
+    if (G.tot.clicks >= AI_RULES.minClicks) {
+      let l = `Shoppers who weren’t searching for ${BRAND_LABEL} took <b>${pct(G.genSpendShare * 100, 0)} of ad spend</b> and converted at <b style="color:#24e9a3">${pct(G.tot.cvr)}</b>${G.tot.acos != null ? ` (ACoS ${pct(G.tot.acos, 0)})` : ''}.`;
+      if (G.brand.purch && G.brandOrderShare >= 0.4) l += ` ${pct(G.brandOrderShare * 100, 0)} of ad orders came from shoppers already searching for ${BRAND_LABEL} or browsing our own pages, who would often have found us anyway.`;
+      lines.push(l);
+    } else if (G.brand.clicks) {
+      lines.push(`Nearly all ad clicks this period came from shoppers already searching for ${BRAND_LABEL}, so ads are reaching very few new customers.`);
+    }
+    if (G.leaks.length) lines.push(`<b>Biggest leak:</b> <b style="color:#ffd3a8">${money0(G.leakCost)}</b> went to ${G.leaks.length} generic search${G.leaks.length > 1 ? 'es' : ''} with ${AI_RULES.minClicks}+ clicks and no orders, led by ${G.leaks.slice(0, 2).map(g => `${q(g.term)} (${money0(g.cost)}, ${g.clicks} clicks)`).join(' and ')}. Worth adding as negatives or bidding down.`);
+    if (G.wins.length) lines.push(`<b>Best new-customer searches:</b> ${G.wins.slice(0, 2).map(g => `${q(g.term)} (${g.purch} orders, ${pct(g.cvr)} conversion)`).join(' and ')}. Worth giving their own exact-match keyword and bid.`);
+    const prodOpp = (R.products || []).filter(p => p.label === 'opp').sort((a, b) => b.spend - a.spend)[0];
+    if (prodOpp) lines.push(`Ad clicks on ${escH(prodOpp.name)} convert at ${pct(prodOpp.adConv)}, against ${pct(prodOpp.listConv)} for its listing overall, so its ads may be reaching the wrong shoppers.`);
+    if (!lines.length) lines.push(`Nothing stands out this period; results are in line with ${BRAND_LABEL}’s averages.`);
+    const main = lines[0], sub = lines.slice(1).map(l => `<div style="margin-top:6px;">${l}</div>`).join('');
+    const isBrandDesc = d => d === KIND_DESC.branded || d === KIND_DESC.ownpages;
     const chips = [];
-    if (R.strongC.length) chips.push('Strong: ' + R.strongC.map(c => c.short).join(' · '));
-    if (R.oppC.length) chips.push('Opportunity: ' + R.oppC.map(c => c.short).join(' · '));
+    const strong = R.strongC.filter(c => !isBrandDesc(c.desc)), opp = R.oppC.filter(c => !isBrandDesc(c.desc));
+    if (strong.length) chips.push('Strong: ' + strong.map(c => c.short).join(' · '));
+    if (opp.length) chips.push('Opportunity: ' + opp.map(c => c.short).join(' · '));
     if (R.advRowsInWindow) chips.push(R.sbSpend > 0 ? `Video ads: ${money0(R.sbSpend)} spent this period` : 'Video ads: none running this period, so no creative results yet');
     return `<div class="ai-hero">
-      <div class="ai-hero-top"><span>Highlights this period</span><span>Worked out automatically from ${nice(R.W.start)} – ${nice(R.W.end)} data · compared with ${BRAND_LABEL}’s own averages</span></div>
+      <div class="ai-hero-top"><span>Highlights this period</span><span>Worked out automatically from ${nice(R.W.start)} – ${nice(R.W.end)} data · brand searches set aside, since those shoppers were already looking for ${BRAND_LABEL}</span></div>
       <div class="ai-hero-main">${main}</div>${sub ? `<div class="ai-hero-sub">${sub}</div>` : ''}
       <div class="ai-hero-chips">${chips.map(c => `<span>${escH(c)}</span>`).join('')}</div>
     </div>`;
@@ -28677,7 +28713,9 @@ if (window.DASH_EMBED) {
       ${tile('Ad sales', money0(k.sales), `${Math.round(k.orders).toLocaleString()} orders Amazon credits to an ad click within 7 days.`)}
       ${tile('ACoS', pct(k.acos), k.acos != null ? `For every $1 of ad sales, ${Math.round(k.acos)}¢ went to ads. Lower is better.` : 'Needs ad sales to work out.')}
       ${tile('Ad conversion', pct(k.cvr), k.cvr != null ? `Out of 100 ad clicks, about ${Math.round(k.cvr)} became an order.` : 'No ad clicks this period.', '#c2551a')}
-      ${tile('Listing conversion', pct(br.conv), br.conv != null ? `Units per 100 sessions, all visits (Business Report, ${nice(R.W.start)} – ${nice(R.W.end)}).${br.nonAdConv != null ? ` Visits not from an ad: about ${pct(br.nonAdConv)}.` : ''}` : 'No business report data for this period.', '#1c9a6c')}
+      ${/* CHANGED 2026-12-18 per Jaclyn: "Listing conversion" is now "Overall Listing Conversion" (organic + ads combined), next to a new Organic Listing Conversion tile. */ ''}
+      ${tile('Overall Listing Conversion', pct(br.conv), br.conv != null ? `Combines organic and ad visits: units per 100 sessions (Business Report, ${nice(R.W.start)} – ${nice(R.W.end)}).` : 'No business report data for this period.', '#1c9a6c')}
+      ${tile('Organic Listing Conversion', pct(br.nonAdConv), br.nonAdConv != null ? 'Visits not from an ad: units per 100 sessions, after taking out ad clicks and ad-credited units.' : 'Needs business report and ad data for this period.', '#0d3494')}
     </div>`;
   }
 

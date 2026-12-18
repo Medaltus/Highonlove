@@ -578,13 +578,27 @@ function latestBizRowPerSku(bizRowsFull) {
 // Sums cost/purchases/sales/clicks per exact-match search term. See GAP
 // #3 above — this does NOT scope by ASIN on its own; buildWastedSpend()
 // below adds that scoping if the field exists on the real sheet.
+// ADDED 2026-12-18 — Ad Search Terms Cache (sync-ad-search-terms-process.js in
+// the évolis repo), used when this deployment's config has no SHEET_AD_SEARCH_TERMS.
+const AD_SEARCH_TERMS_SHEET_ID = '1N1OwnBLJ_KUZrz1kq5itQO9qKG0KaXhMmY6FFfdBo3o';
+const PPC_TERM_WINDOW_DAYS = 30;
 function aggregatePpcByAsinAndTerm(ppcRows) {
   const map = new Map(); // asin -> Map(term -> {spend, purchases, sales, clicks})
   let sawAsinField = false;
+  // ADDED 2026-12-18 — only the last PPC_TERM_WINDOW_DAYS of search terms (the
+  // cache holds months of history), and a term is tied to a SKU only when its
+  // ad group advertises that one ASIN (asin_count 1); terms from ad groups with
+  // several ASINs can't be split between them, so they stay unscoped.
+  const cutoff = new Date(Date.now() - PPC_TERM_WINDOW_DAYS * 86400000).toISOString().slice(0, 10);
   ppcRows.forEach(r => {
     const term = normalizeTerm(r.search_term || r.keyword);
     if (!term) return;
-    const asin = (findField(r, ['asin', 'ASIN', 'Asin']) || '').toString().trim().toUpperCase();
+    if (r.date && String(r.date).slice(0, 10) < cutoff) return;
+    const advList = String(r.advertised_asins || '').split(',').map(a => a.trim().toUpperCase()).filter(Boolean);
+    const asin = advList.length === 1 ? advList[0]
+      : advList.length > 1 ? ''
+      : (findField(r, ['asin', 'ASIN', 'Asin']) || '').toString().trim().toUpperCase();
+    if (advList.length) sawAsinField = true;
     if (asin) sawAsinField = true;
     const key = asin || '__UNSCOPED__';
     if (!map.has(key)) map.set(key, new Map());
@@ -1108,7 +1122,11 @@ module.exports = async function handler(req, res) {
       readRows(KEYWORD_TRACKER_SHEET_ID, brand.tabName).catch(() => []),
       readRows(sheets.businessReport, brand.tabName).catch(() => []),
       readRows(sheets.searchQueryPerformance, brand.tabName).catch(() => []),
-      readRows(sheets.advertising, brand.tabName).catch(() => []),
+      // FIXED 2026-12-18 per Jaclyn — this used to read sheets.advertising (monthly
+      // campaign totals, no search terms), so wasted_spend_terms was always empty.
+      // It now reads the Ad Search Terms Cache, which has search terms by day
+      // plus advertised_asins (the ASINs each row's ad group advertises).
+      readRows(sheets.adSearchTerms || AD_SEARCH_TERMS_SHEET_ID, brand.tabName).catch(() => []),
       inventorySheetId ? fetchNewdermInventoryRows(inventorySheetId, brand.tabName).catch(() => []) : Promise.resolve([]),
       buildCrossAnalysisContext(brand),
     ]);
