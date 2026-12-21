@@ -28934,22 +28934,29 @@ if (window.DASH_EMBED) {
     const kinds = R.kinds.filter(g => g.clicks);
     const places = R.places.filter(g => g.clicks);
     if (!kinds.length && !places.length && R.br.conv == null) return '';
-    const card = (label, sub, val, lab, foot, kpi) => `<div class="ai-box" style="background:${lab === 'opp' ? '#fff6ea' : 'var(--bg)'};border:none;"><div class="ai-flabel">${escH(label)}</div>${sub ? `<div class="ai-small" style="margin-top:-2px;">${escH(sub)}</div>` : ''}<div class="ai-big ${cvrClass(lab)}">${pct(val)}</div><div class="ai-small" style="font-weight:600;">${kpi}</div><div class="ai-small">${foot}</div></div>`;
+    // 2026-12-21 per Jaclyn: bigger, bolder card titles, and each card shaded by health
+    // (green = Strong, orange = Opportunity, blue-grey = In line, grey = too few clicks to tell).
+    const TONE = { strong: ['#e8f6ef', '#1c9a6c', 'Strong'], opp: ['#fff1e2', '#d9822b', 'Opportunity'], inline: ['#eef2f9', '#8a9bc4', 'In line'], early: ['#f4f5f8', '#c4cad6', 'Too early to tell'], nodata: ['#f4f5f8', '#c4cad6', 'No data yet'] };
+    const card = (label, sub, val, lab, foot, kpi) => { const t = TONE[lab]; return `<div class="ai-box" style="background:${t ? t[0] : 'var(--bg)'};border:none;border-left:4px solid ${t ? t[1] : 'var(--border)'};"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div style="font-size:15px;font-weight:700;color:var(--navy);line-height:1.3;">${escH(label)}</div>${t ? `<span style="flex:none;font-size:11px;font-weight:700;color:${t[1] === '#c4cad6' ? 'var(--muted)' : t[1]};background:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap;">${t[2]}</span>` : ''}</div>${sub ? `<div class="ai-small" style="margin-top:2px;">${escH(sub)}</div>` : ''}<div class="ai-big ${cvrClass(lab)}">${pct(val)}</div><div class="ai-small" style="font-weight:600;">${kpi}</div><div class="ai-small">${foot}</div></div>`; };
     const AD = 'Ad conversion rate', LS = 'Conversion rate (units per session)';
     const kindCards = kinds.map(g => card(KIND_LABEL[g.key], KIND_HINT[g.key], g.cvr, g.label, `${nOrders(g.purch)} from ${Math.round(g.clicks)} ad clicks`, AD)).join('');
     const placeCards = places.map(g => card(g.name, 'where the ad appeared', g.cvr, g.label, `${nOrders(g.orders)} from ${Math.round(g.clicks)} ad clicks`, AD)).join('');
     const br = R.br, k = R.k;
     const adUnitConv = k.clicks ? k.units / k.clicks * 100 : null;
+    // Bottom row health (2026-12-21): ad visits vs all visits; "not from an ad" needs 100+ sessions to be trusted.
+    const adLab = adUnitConv == null || br.conv == null ? '' : (k.clicks < 30 ? 'early' : adUnitConv >= br.conv ? 'strong' : adUnitConv < 0.5 * br.conv ? 'opp' : 'inline');
+    const nonAdSessions = br.sessions - k.clicks;
+    const nonAdLab = br.nonAdConv == null ? '' : (nonAdSessions < 100 ? 'early' : br.nonAdConv >= br.conv ? 'strong' : 'inline');
     const brCards = (br.conv != null ? card('All visits', 'every session in the Business Report', br.conv, '', `${Math.round(br.units).toLocaleString()} units from ${Math.round(br.sessions).toLocaleString()} sessions`, LS) : '')
-      + (adUnitConv != null ? card('Visits from an ad', 'ad clicks', adUnitConv, '', `${Math.round(k.units).toLocaleString()} units from ${Math.round(k.clicks).toLocaleString()} ad clicks`, LS) : '')
-      + (br.nonAdConv != null ? card('Visits not from an ad', 'all sessions minus ad clicks', br.nonAdConv, '', `about ${Math.round(br.units - k.units).toLocaleString()} units from ${Math.round(br.sessions - k.clicks).toLocaleString()} sessions`, LS) : '');
-    const grp = (t, d, html) => html ? `<div style="margin-top:14px;"><div class="ai-flabel" style="color:var(--navy);">${t}</div><div class="ai-small" style="margin-bottom:8px;">${d}</div><div class="ai-grid">${html}</div></div>` : '';
+      + (adUnitConv != null ? card('Visits from an ad', 'ad clicks', adUnitConv, adLab, `${Math.round(k.units).toLocaleString()} units from ${Math.round(k.clicks).toLocaleString()} ad clicks`, LS) : '')
+      + (br.nonAdConv != null ? card('Visits not from an ad', 'all sessions minus ad clicks', br.nonAdConv, nonAdLab, `about ${Math.round(br.units - k.units).toLocaleString()} units from ${Math.round(br.sessions - k.clicks).toLocaleString()} sessions`, LS) : '');
+    const grp = (t, d, html) => html ? `<div style="margin-top:14px;"><div class="ai-flabel" style="color:var(--navy);font-size:12px;">${t}</div><div class="ai-small" style="margin-bottom:8px;">${d}</div><div class="ai-grid">${html}</div></div>` : '';
     return sectionWrap('4. Same product pages, different shoppers',
       `<b>Every number here is a conversion rate</b>: out of every 100 visits to ${BRAND_LABEL}’s product pages, how many turned into a purchase. The pages are the same in every card; what changes is how the shopper got there. If the pages convert well for one group and poorly for another, the pages are usually fine and the question is who is being sent to them. ${escH(R.W.label)}, ${nice(R.W.start)} – ${nice(R.W.end)}.`,
       grp('Ad visits, by what the shopper searched', 'Ad conversion rate: orders per 100 ad clicks.', kindCards)
       + grp('Ad visits, by where the ad appeared', 'Ad conversion rate: orders per 100 ad clicks.', placeCards)
       + grp('All visits vs. ad visits vs. other visits', `Conversion rate: units per 100 sessions, Amazon’s Business Report measure, the same one as the Overview page. The Overview shows calendar months; pick “This month” or “Last month” above to line up with it.`, brCards),
-      'The first two rows count orders per ad click. The last row counts units per session for all three cards, so they compare evenly with each other.');
+      'Shading: the first two rows compare each card with ' + BRAND_LABEL + '’s average ad conversion for the period; in the last row, ad visits are compared with all visits, and visits not from an ad need 100+ sessions before they’re judged. The first two rows count orders per ad click. The last row counts units per session for all three cards, so they compare evenly with each other.');
   }
 
   function termsHtml(R) {
