@@ -18405,18 +18405,22 @@ window.initProjections = function () {
         const shown = rows.filter(r => r.ad != null && r.total > 0);
         const missing = rows.filter(r => !r.mtd && !(r.ad != null && r.total > 0)).map(r => r.label);
         const seg = (pct, bg, fg) => pct <= 0 ? '' : `<div style="width:${pct}%;background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;">${pct >= 7 ? Math.round(pct) + '%' : ''}</div>`;
-        host.innerHTML = shown.length ? shown.map(r => {
-          const ad = Math.min(r.ad, r.total), adPct = ad / r.total * 100;
-          return `<div title="Organic ${fmt$(r.total - ad)} · Ad ${fmt$(r.ad)} · Total ${fmt$(r.total)}" style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-            <div style="width:72px;flex-shrink:0;font-size:12px;font-weight:600;color:var(--navy);">${r.label}</div>
+        const barRow = (label, ad, total, bold) => {
+          ad = Math.min(ad, total); const adPct = ad / total * 100;
+          return `<div title="Organic ${fmt$(total - ad)} · Ad ${fmt$(ad)} · Total ${fmt$(total)}" style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <div style="width:72px;flex-shrink:0;font-size:12px;font-weight:${bold ? 800 : 600};color:var(--navy);">${label}</div>
             <div style="flex:1;height:30px;border-radius:6px;overflow:hidden;display:flex;">${seg(100 - adPct, ORG, '#ffffff')}${seg(adPct, AD, '#001f60')}</div>
           </div>`;
-        }).join('') : '<div style="color:var(--muted);font-size:12px;padding:20px 0;">No months with ad sales available.</div>';
+        };
+        // Last-3-full-months average row (2026-12-28 per Jaclyn): actuals only, no proposed/goal mix.
+        const last3 = shown.filter(r => !r.mtd).slice(-3);
+        const avgRow = last3.length === 3 ? `<div style="border-top:1px solid var(--border);margin:12px 0 10px;"></div>` + barRow('3-mo avg', last3.reduce((t, r) => t + r.ad, 0), last3.reduce((t, r) => t + r.total, 0), true) : '';
+        host.innerHTML = shown.length ? shown.map(r => barRow(r.label, r.ad, r.total)).join('') + avgRow : '<div style="color:var(--muted);font-size:12px;padding:20px 0;">No months with ad sales available.</div>';
         const leg = document.getElementById('legend-proj-ads');
         if (leg) leg.innerHTML = [['Organic sales', ORG], ['Ad-driven sales', AD]].map(([t, c]) =>
           `<span style="display:inline-flex;align-items:center;gap:6px;margin-left:16px;font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap;"><span style="width:10px;height:10px;border-radius:50%;background:${c};display:inline-block;"></span>${t}</span>`).join('');
         const noteEl = document.getElementById('proj-ads-note');
-        if (noteEl) noteEl.textContent = noteLead + ' Ad % = ad sales ÷ Amazon order total; organic = the rest. Hover a bar for the dollar amounts. The MTD row is the month in progress.'
+        if (noteEl) noteEl.textContent = noteLead + ' Ad % = ad sales ÷ Amazon order total; organic = the rest. Hover a bar for the dollar amounts. The MTD row is the month in progress. The bottom row averages the last 3 full months (their ad sales ÷ their order totals combined).'
           + (missing.length ? ` ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} left out because no ad sales figure is available.` : '');
       };
       function renderProjAdsChart(view) {
