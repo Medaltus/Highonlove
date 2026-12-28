@@ -3768,7 +3768,8 @@ window.SVGCanvas=exports;})();
           <div id="legend-proj-ads" style="display:flex;align-items:center;"></div>
         </div>
         <div style="height:10px;"></div>
-        <div style="position:relative;height:300px;"><canvas id="proj-ads-pct-chart"></canvas></div>
+        <div id="proj-ads-canvas-wrap" style="position:relative;height:300px;"><canvas id="proj-ads-pct-chart"></canvas></div>
+        <div id="proj-share-bars" style="display:none;"></div>
         <div class="ppc-note" id="proj-ads-note"></div>
       </div>
 
@@ -18389,6 +18390,35 @@ window.initProjections = function () {
       ];
       const PROJ_VIEW_TITLES = { share: 'Share of Sales', organic: 'Organic Sales', ad: 'Ad Sales' };
       const lastFullYm = ymOf(lastFull);
+      // ── Share of Sales: 100% horizontal bars (Skinuva's layout, ported 2026-12-28 per Jaclyn) ──
+      // One row per month (last 12 full months + the month in progress as "MTD").
+      // Organic in slate blue, ad-driven in sand (green was too loud). Months
+      // with no ad-sales figure are left out and listed in the note.
+      const _shareBars = (noteLead) => {
+        const host = document.getElementById('proj-share-bars');
+        if (!host) return;
+        const ORG = '#6B7BA2', AD = '#F4DFD0';
+        const fmt$ = v => '$' + Math.round(v || 0).toLocaleString();
+        const nowD = new Date(), curYm = ymOf(nowD);
+        const rows = pts.map(p => ({ label: p.label, ad: p.adSales, total: p.total }));
+        rows.push({ label: `${MONTHS[nowD.getMonth()]} MTD`, ad: curYm in adByMonth ? adByMonth[curYm] : null, total: monthTotal[curYm] || 0, mtd: true });
+        const shown = rows.filter(r => r.ad != null && r.total > 0);
+        const missing = rows.filter(r => !r.mtd && !(r.ad != null && r.total > 0)).map(r => r.label);
+        const seg = (pct, bg, fg) => pct <= 0 ? '' : `<div style="width:${pct}%;background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;">${pct >= 7 ? Math.round(pct) + '%' : ''}</div>`;
+        host.innerHTML = shown.length ? shown.map(r => {
+          const ad = Math.min(r.ad, r.total), adPct = ad / r.total * 100;
+          return `<div title="Organic ${fmt$(r.total - ad)} · Ad ${fmt$(r.ad)} · Total ${fmt$(r.total)}" style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <div style="width:72px;flex-shrink:0;font-size:12px;font-weight:600;color:var(--navy);">${r.label}</div>
+            <div style="flex:1;height:30px;border-radius:6px;overflow:hidden;display:flex;">${seg(100 - adPct, ORG, '#ffffff')}${seg(adPct, AD, '#001f60')}</div>
+          </div>`;
+        }).join('') : '<div style="color:var(--muted);font-size:12px;padding:20px 0;">No months with ad sales available.</div>';
+        const leg = document.getElementById('legend-proj-ads');
+        if (leg) leg.innerHTML = [['Organic sales', ORG], ['Ad-driven sales', AD]].map(([t, c]) =>
+          `<span style="display:inline-flex;align-items:center;gap:6px;margin-left:16px;font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap;"><span style="width:10px;height:10px;border-radius:50%;background:${c};display:inline-block;"></span>${t}</span>`).join('');
+        const noteEl = document.getElementById('proj-ads-note');
+        if (noteEl) noteEl.textContent = noteLead + ' Ad % = ad sales ÷ Amazon order total; organic = the rest. Hover a bar for the dollar amounts. The MTD row is the month in progress.'
+          + (missing.length ? ` ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} left out because no ad sales figure is available.` : '');
+      };
       function renderProjAdsChart(view) {
         const canvas = document.getElementById('proj-ads-pct-chart');
         if (!canvas || typeof Chart !== 'function') return;
@@ -18397,39 +18427,10 @@ window.initProjections = function () {
         if (titleEl) titleEl.textContent = PROJ_VIEW_TITLES[view];
         document.querySelectorAll('#proj-ads-pills .period-pill').forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
         const noteEl = document.getElementById('proj-ads-note');
+        { const _cw = document.getElementById('proj-ads-canvas-wrap'), _sb = document.getElementById('proj-share-bars');
+          if (_cw) _cw.style.display = view === 'share' ? 'none' : ''; if (_sb) _sb.style.display = view === 'share' ? '' : 'none'; }
 
-        if (view === 'share') {
-        {
-          const fmt$ = v => '$' + Math.round(v || 0).toLocaleString();
-          window._projAdsPctChart = new Chart(canvas, {
-            type: 'line',
-            data: { labels: pts.map(p => p.label), datasets: [
-              { label: 'Ad sales %', data: pts.map(p => p.pct), borderColor: '#24e9a3', backgroundColor: 'rgba(36,233,163,0.08)', fill: true, pointRadius: 3, tension: 0.3, borderWidth: 2.5, spanGaps: false },
-              { label: 'Organic sales %', data: pts.map(p => p.orgPct), borderColor: '#001f60', backgroundColor: 'transparent', fill: false, pointRadius: 3, tension: 0.3, borderWidth: 2.5, spanGaps: false },
-            ] },
-            options: {
-              responsive: true, maintainAspectRatio: false,
-              interaction: { mode: 'index', intersect: false },
-              plugins: {
-                legend: { display: false }, // external legend in #legend-proj-ads
-                tooltip: { callbacks: { label: ctx => {
-                  const p = pts[ctx.dataIndex];
-                  if (ctx.datasetIndex === 0) return ` Ad: ${p.pct}% (${fmt$(p.adSales)})`;
-                  return ` Organic: ${p.orgPct}% (${fmt$(Math.max(0, p.total - p.adSales))} of ${fmt$(p.total)})`;
-                } } },
-              },
-              scales: {
-                x: { grid: { color: 'rgba(0,0,0,0.04)' } },
-                y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { callback: v => v + '%' } },
-              },
-            },
-          });
-          if (typeof window.renderExternalLegend === 'function') window.renderExternalLegend(window._projAdsPctChart, 'legend-proj-ads');
-        }
-        const gaps = pts.filter(p => p.pct == null).map(p => p.label);
-        if (noteEl) noteEl.textContent = 'ℹ Ad sales from the Goals sheet (PPC Sales column), or the Advertising Cache for months not filled in there yet; total sales from Amazon orders, same as the table below.' + (gaps.length ? ' No ad sales value yet for: ' + gaps.join(', ') + ' — those months are left blank.' : '');
-          return;
-        }
+        if (view === 'share') { window._projAdsPctChart = null; _shareBars('ℹ Ad sales from the Goals sheet (PPC Sales column), or the Advertising Cache for months not filled in there yet; total sales from Amazon orders, same as the table below.'); return; }
 
         // Organic Sales / Ad Sales — one line per year.
         const byYear = {};
