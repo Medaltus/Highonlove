@@ -3413,6 +3413,9 @@ window.SVGCanvas=exports;})();
     <button class="nav-btn" onclick="showPage('inventory',this)">
       <svg viewBox="0 0 16 16"><path d="M1 5l7-4 7 4v7l-7 4-7-4V5z"/><path d="M8 1v14M1 5l7 4 7-4"/></svg>Inventory
     </button>
+    <button class="nav-btn" onclick="showPage('alt-sellers',this); window.initAltSellers && window.initAltSellers()">
+      <svg viewBox="0 0 16 16"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 13.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4"/><path d="M11 3.5l3.5 3.5M14.5 3.5L11 7"/></svg>Alternate Sellers
+    </button>
 
     <div class="nav-section">High On Love</div>
     <button class="nav-btn" onclick="showPage('sales',this)">
@@ -3807,6 +3810,59 @@ window.SVGCanvas=exports;})();
   </div>
 
   <!-- ══ INVENTORY ══ -->
+  <!-- ══════════════════════ INTERNAL · ALTERNATE SELLERS ══════════════════════
+       Added 2026-12-29 per Jaclyn — ported from the VB Cosmetics dashboard's
+       Alternate Sellers page, on NewDerm data. Tracks every alternate seller
+       the daily NewDerm Alternate Sellers email has seen on High On Love
+       listings: contacted → reported on Brand Registry, and which of a
+       reported seller's listings are new since the report. Medaltus staff
+       only — the page is in the internal nav AND evolis.medaltus.com/api/
+       alt-sellers refuses anyone without an @medaltus.com Clerk session.
+       Rendered by window.initAltSellers(). -->
+  <div class="page" id="page-alt-sellers">
+    <div class="asx-hd">
+      <div><div class="asx-title">Alternate Sellers</div>
+        <div class="asx-sub" id="as-sub">Sellers on High On Love listings who aren't us · from the daily Alternate Sellers email</div></div>
+      <a class="as-btn ghost" href="https://brandregistry.amazon.com/rav" target="_blank" rel="noopener">Open Report a Violation ↗</a>
+    </div>
+
+    <div class="asx-kpis">
+      <div class="asx-kpi"><div class="asx-kl">Active Sellers</div><div class="asx-kv" id="as-k-active">—</div><div class="asx-km" id="as-k-active-meta">On our listings now</div></div>
+      <div class="asx-kpi"><div class="asx-kl">Listings They're On</div><div class="asx-kv" id="as-k-list">—</div><div class="asx-km">Active seller × ASIN</div></div>
+      <div class="asx-kpi"><div class="asx-kl">New This Week</div><div class="asx-kv amb" id="as-k-new">—</div><div class="asx-km">First seen in the last 7 days</div></div>
+      <div class="asx-kpi"><div class="asx-kl">Not Contacted Yet</div><div class="asx-kv red" id="as-k-todo">—</div><div class="asx-km">Active, no outreach logged</div></div>
+      <div class="asx-kpi navy"><div class="asx-kl">Need a New Report</div><div class="asx-kv" id="as-k-rereport">—</div><div class="asx-km" id="as-k-rereport-meta">Reported sellers on new ASINs</div></div>
+    </div>
+
+    <div class="asx-card">
+      <div class="asx-toolbar">
+        <input id="as-search" type="text" placeholder="Search seller name, ID, ASIN or product…" oninput="asRender()">
+        <div class="asx-seg" id="as-view">
+          <button class="active" data-v="action" onclick="asSet('view',this)">Needs action</button>
+          <button data-v="active" onclick="asSet('view',this)">All active</button>
+          <button data-v="rereport" onclick="asSet('view',this)">Need new report</button>
+          <button data-v="approved" onclick="asSet('view',this)">Approved, not reported</button>
+        </div>
+        <div class="asx-seg" id="as-market" style="display:none;">
+          <button class="active" data-v="all" onclick="asSet('market',this)">US + Canada</button>
+          <button data-v="US" onclick="asSet('market',this)">US</button>
+          <button data-v="Canada" onclick="asSet('market',this)">Canada</button>
+        </div>
+      </div>
+      <div id="as-list" class="as-list"><div class="asx-empty">Loading…</div></div>
+      <div class="asx-foot" id="as-foot"></div>
+    </div>
+
+    <div class="asx-card">
+      <div class="asx-card-hd as-past-hd" onclick="asTogglePast()">
+        <span class="asx-card-title"><span id="as-past-caret">▾</span> Sellers with no active listings <span class="asx-hint" id="as-past-count"></span></span>
+        <span class="asx-hint">Every seller ever seen on our listings · expand one to see the products they sold</span>
+      </div>
+      <div id="as-past-list" class="as-list"></div>
+    </div>
+    <div class="asx-note">ℹ Updated once a day, right after the Alternate Sellers email (weekdays, 4:15 PM Eastern). <b>Contacted &amp; reported</b> stamps every High On Love listing the seller is on that day as reported. Any ASIN they turn up on afterwards shows as <b>not reported</b>, so you can file a new Brand Registry report and then click <b>Mark new listings reported</b>. Outreach status is kept per brand, since Brand Registry reports are filed per brand. Seller names you type here also show in the daily email. <b>Authorized</b> sellers are left out of the email and this page's counts. <b>Approve to report</b> is the internal sign-off before a Brand Registry report; it records who approved it and when, and reporting without it asks you to confirm.</div>
+  </div>
+
   <div class="page" id="page-inventory">
     <div class="sheet-link-menu">
       <button class="sheet-link-btn" onclick="document.getElementById('inventory-sheet-dropdown').classList.toggle('open')">🔗 Source Sheets <span style="font-size:9px;">▾</span></button>
@@ -29742,5 +29798,269 @@ if (window.DASH_EMBED) {
   };
 })();
 </script>
+<!-- ══ INTERNAL · ALTERNATE SELLERS — styles + script (added 2026-12-29 per Jaclyn, ported from VB Cosmetics) ══ -->
+<style>
+#page-alt-sellers{--as-red:#c43c3c;--as-red-bg:#fdecec;--as-amb:#9a6a00;--as-amb-bg:#fff4dc;--as-ok:#0a8f63;--as-ok-bg:#e6f7f0;--as-surf:#f7f8fb}
+#page-alt-sellers .asx-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+#page-alt-sellers .asx-title{font-size:22px;font-weight:600;color:var(--navy)}
+#page-alt-sellers .asx-sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+#page-alt-sellers .asx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#page-alt-sellers .asx-kpi{background:var(--white);border:1px solid var(--border);border-radius:var(--radius,10px);padding:14px 16px}
+#page-alt-sellers .asx-kpi.navy{background:var(--navy)}#page-alt-sellers .asx-kpi.navy *{color:#fff!important}
+#page-alt-sellers .asx-kl{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+#page-alt-sellers .asx-kv{font-size:26px;font-weight:600;color:var(--navy);margin-top:4px;line-height:1.15}
+#page-alt-sellers .asx-kv.red{color:var(--as-red)}#page-alt-sellers .asx-kv.amb{color:var(--as-amb)}
+#page-alt-sellers .asx-km{font-size:11px;color:var(--muted);margin-top:4px}
+#page-alt-sellers .asx-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius,10px);margin-bottom:16px;overflow:hidden}
+#page-alt-sellers .asx-card-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap}
+#page-alt-sellers .asx-card-title{font-size:14px;font-weight:600;color:var(--navy)}
+#page-alt-sellers .asx-hint{font-size:11.5px;color:var(--muted);font-weight:400}
+#page-alt-sellers .asx-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--border)}
+#page-alt-sellers .asx-toolbar input{flex:1;min-width:220px;font-family:inherit;font-size:12.5px;color:var(--navy);border:1px solid var(--border);border-radius:8px;padding:8px 11px}
+#page-alt-sellers .asx-seg{display:flex;background:var(--as-surf);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+#page-alt-sellers .asx-seg button{border:none;background:transparent;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#page-alt-sellers .asx-seg button.active{background:var(--navy);color:#fff}
+#page-alt-sellers .asx-empty{padding:28px 20px;text-align:center;color:var(--muted);font-size:12.5px}
+#page-alt-sellers .asx-foot{padding:10px 20px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)}
+#page-alt-sellers .asx-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin-bottom:24px}
+#page-alt-sellers .asx-pill{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+#page-alt-sellers .asx-pill.crit{background:var(--as-red-bg);color:var(--as-red)}#page-alt-sellers .asx-pill.low{background:var(--as-amb-bg);color:var(--as-amb)}
+#page-alt-sellers .asx-pill.ok{background:var(--as-ok-bg);color:var(--as-ok)}#page-alt-sellers .asx-pill.stable{background:#e8edf8;color:var(--navy)}
+#page-alt-sellers .asx-pill.none{background:#eef0f4;color:var(--muted)}
+#page-alt-sellers .asx-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px;margin-left:4px}
+#page-alt-sellers .asx-flag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--as-red);background:var(--as-red-bg);padding:1px 7px;border-radius:5px}
+#page-alt-sellers .asx-dim{color:var(--muted)}
+#page-alt-sellers .mo{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+#page-alt-sellers table.asx-table{width:100%;border-collapse:collapse;font-size:12px;background:var(--white);border:1px solid var(--border);border-radius:8px}
+#page-alt-sellers .asx-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border)}
+#page-alt-sellers .asx-table td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--navy)}
+#page-alt-sellers .asx-table td .mo{color:var(--muted);margin-top:2px}
+#page-alt-sellers .as-btn{display:inline-flex;align-items:center;gap:5px;border:none;background:var(--navy);color:#fff;font-family:inherit;font-size:11.5px;font-weight:500;padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap;text-decoration:none}
+#page-alt-sellers .as-btn.ghost{background:var(--white);color:var(--navy);border:1px solid var(--border)}
+#page-alt-sellers .as-btn.warn{background:#b57a0a}
+#page-alt-sellers .as-btn:disabled{opacity:.5;cursor:default}
+#page-alt-sellers .as-list{display:flex;flex-direction:column}
+#page-alt-sellers .as-row{border-bottom:1px solid var(--border)}
+#page-alt-sellers .as-row.todo{box-shadow:inset 3px 0 0 #e04b4b}#page-alt-sellers .as-row.rr{box-shadow:inset 3px 0 0 #f5a623}
+#page-alt-sellers .as-main{display:grid;grid-template-columns:24px minmax(200px,1.4fr) 130px minmax(170px,1.2fr) 180px 300px;align-items:center;gap:14px;padding:12px 20px}
+#page-alt-sellers .as-caret{border:none;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0}
+#page-alt-sellers .as-name{width:100%;border:1px solid transparent;background:none;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--navy);padding:3px 6px;margin-left:-6px;border-radius:5px}
+#page-alt-sellers .as-name:hover{border-color:var(--border)}#page-alt-sellers .as-name:focus{outline:none;border-color:var(--navy);background:var(--white)}
+#page-alt-sellers .as-name::placeholder{color:#9ba8c0;font-weight:400;font-style:italic}
+#page-alt-sellers .as-id{font-size:11px;color:var(--muted);margin-top:2px}#page-alt-sellers .as-id a{color:var(--navy)}
+#page-alt-sellers .as-stat{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted)}#page-alt-sellers .as-stat b{font-size:17px;color:var(--navy);line-height:1}
+#page-alt-sellers .as-stat .asx-flag{align-self:flex-start}
+#page-alt-sellers .as-dates{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted)}#page-alt-sellers .as-dates b{color:var(--navy);font-weight:500}
+#page-alt-sellers .as-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#page-alt-sellers .as-detail{padding:4px 20px 16px 58px;background:var(--as-surf)}
+#page-alt-sellers .as-detail a{color:var(--navy)}
+#page-alt-sellers .as-detail tr.as-off td{opacity:.6}
+#page-alt-sellers .as-rep{font-size:11px;color:var(--as-ok)}
+#page-alt-sellers .as-bb{background:var(--as-red-bg);color:var(--as-red)}#page-alt-sellers .as-new{background:var(--as-amb-bg);color:var(--as-amb)}
+#page-alt-sellers .as-detail-foot{display:grid;grid-template-columns:1fr 240px;gap:16px;margin-top:12px}
+#page-alt-sellers .as-detail-foot label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#page-alt-sellers .as-detail-foot textarea,#page-alt-sellers .as-detail-foot select{font-family:inherit;font-size:12px;color:var(--navy);border:1px solid var(--border);border-radius:8px;padding:7px 9px;background:var(--white);text-transform:none;letter-spacing:0;resize:vertical}
+#page-alt-sellers .as-detail-side{display:flex;flex-direction:column;gap:8px}
+#page-alt-sellers .as-status{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#page-alt-sellers .as-appr{border:1px dashed var(--border);background:var(--white);color:var(--muted);font-family:inherit;font-size:10.5px;padding:3px 8px;border-radius:5px;cursor:pointer;text-align:left;white-space:nowrap}
+#page-alt-sellers .as-appr:hover{border-color:var(--navy);color:var(--navy)}
+#page-alt-sellers .as-appr.on{border:1px solid rgba(10,158,110,.35);background:var(--as-ok-bg);color:var(--as-ok);font-weight:500}
+#page-alt-sellers .as-appr.on span{display:block;font-weight:400;font-size:9.5px;opacity:.85}
+#page-alt-sellers .as-pastbtn{margin-top:8px;border:none;background:none;font-family:inherit;font-size:11.5px;color:var(--navy);cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:2px}
+#page-alt-sellers .as-past-hd{cursor:pointer}#page-alt-sellers .as-dim-b{color:var(--slate,#6B7BA2)!important}
+@media (max-width:1100px){#page-alt-sellers .as-main{grid-template-columns:24px 1fr 110px}#page-alt-sellers .as-dates,#page-alt-sellers .as-status{grid-column:2/-1}#page-alt-sellers .as-actions{grid-column:2/-1;justify-content:flex-start}#page-alt-sellers .as-detail{padding-left:20px}#page-alt-sellers .as-detail-foot{grid-template-columns:1fr}#page-alt-sellers .asx-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){#page-alt-sellers .asx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+// ══ INTERNAL · ALTERNATE SELLERS (added 2026-12-29 per Jaclyn, ported from VB Cosmetics) ══
+// Data: evolis.medaltus.com/api/alt-sellers (NewDerm tracker, staff-only) for this dashboard's brand(s).
+const AS_API = 'https://evolis.medaltus.com/api/alt-sellers';
+const AS_BRANDS = 'high-on-love';
+const AS = { sellers: [], asOf: '', view: 'action', market: 'all', open: new Set(), pastListings: new Set(), pastOpen: true, loaded: false, loading: null, busy: new Set() };
+const asEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const asFmtDate = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return iso ? asEsc(iso) : '—'; return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
+async function asAuthHeaders() {
+  try { const t = window.Clerk && window.Clerk.session ? await window.Clerk.session.getToken() : null; return t ? { Authorization: 'Bearer ' + t } : {}; }
+  catch (e) { return {}; }
+}
+function asTogglePast() { AS.pastOpen = !AS.pastOpen; asRender(); }
+function asTogglePastListings(k) { AS.pastListings.has(k) ? AS.pastListings.delete(k) : AS.pastListings.add(k); asRender(); }
+const asDomain = m => (m === 'Canada' ? 'ca' : 'com');
+const asStore = (m, id) => `https://www.amazon.${asDomain(m)}/sp?ie=UTF8&seller=${encodeURIComponent(id)}`;
+const asOffer = (m, id, asin) => `https://www.amazon.${asDomain(m)}/dp/${encodeURIComponent(asin)}?smid=${encodeURIComponent(id)}`;
+const asKey = s => `${s.market}|${s.seller_id}|${s.brand || ''}`;
+function asToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }
+function asDaysAgo(n) { const d = new Date(asToday() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
+
+function asDerive(s) {
+  const act = s.listings.filter(l => l.active === 'yes');
+  s.activeList = act;
+  s.unreported = act.filter(l => !l.reported_on);
+  s.reported = s.status === 'Contacted & Reported';
+  s.isActive = act.length > 0 && !s.ignored;
+  s.needsRereport = s.reported && s.unreported.length > 0 && !s.ignored;
+  s.needsContact = s.isActive && !s.status;
+  s.isNew = s.first_seen >= asDaysAgo(7);
+  s.pastList = s.listings.filter(l => l.active !== 'yes');
+  s.approved = !!s.approved_on;
+  s.productsEver = new Set(s.listings.map(l => l.asin)).size;
+  return s;
+}
+window.initAltSellers = function () { return asLoad(); };
+async function asLoad(force) {
+  if (AS.loaded && !force) return;
+  if (AS.loading) return AS.loading;
+  AS.loading = (async () => {
+    try {
+      const r = await fetch(`${AS_API}?brands=${encodeURIComponent(AS_BRANDS)}`, { headers: await asAuthHeaders(), cache: 'no-store' });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+      AS.sellers = (j.sellers || []).map(asDerive); AS.asOf = j.asOf; AS.loaded = true;
+      const mk = document.getElementById('as-market');
+      if (mk) mk.style.display = AS.sellers.some(s => s.market === 'Canada') ? '' : 'none';
+      asRender();
+    } catch (e) {
+      console.error('[asLoad]', e);
+      const el = document.getElementById('as-list');
+      if (el) el.innerHTML = `<div class="asx-empty">Couldn't load alternate sellers: ${asEsc(e.message)}. <a href="#" onclick="AS.loading=null;asLoad(true);return false;">Retry</a></div>`;
+    } finally { AS.loading = null; }
+  })();
+  return AS.loading;
+}
+function asSet(kind, btn) {
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+  AS[kind] = btn.dataset.v; asRender();
+}
+function asToggle(k) { AS.open.has(k) ? AS.open.delete(k) : AS.open.add(k); asRender(); }
+
+async function asPost(s, body) {
+  const k = asKey(s);
+  AS.busy.add(k); asRender();
+  try {
+    const r = await fetch(AS_API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await asAuthHeaders()) },
+      body: JSON.stringify({ market: s.market, seller_id: s.seller_id, brand: s.brand || '', ...body }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    AS.busy.delete(k);
+    await asLoad(true);
+  } catch (e) {
+    AS.busy.delete(k); asRender();
+    alert('Could not save: ' + e.message);
+  }
+}
+const asFind = k => AS.sellers.find(s => asKey(s) === k);
+function asAct(k, action, extra) {
+  const s = asFind(k); if (!s) return;
+  const noApproval = !s.approved ? '\n\n⚠ This seller is NOT approved to report yet.' : '';
+  if (action === 'reported' && !confirm(`Mark ${s.name || s.seller_id} as contacted & reported?${s.unreported.length ? `\n\nThis also marks the ${s.unreported.length} listing${s.unreported.length === 1 ? '' : 's'} they're on today as reported.` : ''}${noApproval}`)) return;
+  if (action === 'unapprove' && !confirm(`Remove the "approved to report" sign-off for ${s.name || s.seller_id}?`)) return;
+  if (action === 'reportListings' && !confirm(`Mark ${s.unreported.length} new listing${s.unreported.length === 1 ? '' : 's'} for ${s.name || s.seller_id} as reported today?${noApproval}`)) return;
+  if (action === 'setIgnore' && extra && extra.ignore && !confirm(`Mark ${s.name || s.seller_id} as an authorized seller?\n\nThey'll drop out of the daily Alternate Sellers email (for every brand) and this page's counts. You can undo this.`)) return;
+  asPost(s, { action, ...(extra || {}) });
+}
+function asSaveName(k, input) {
+  const s = asFind(k); if (!s) return;
+  const v = input.value.trim(); if (v === (s.name || '')) return;
+  s.name = v;
+  asPost(s, { action: 'setName', name: v, example_asin: (s.listings[0] || {}).asin });
+}
+function asSaveNotes(k, ta) {
+  const s = asFind(k); if (!s) return;
+  if (ta.value === (s.notes || '')) return;
+  s.notes = ta.value;
+  asPost(s, { action: 'setNotes', notes: ta.value });
+}
+function asSetStatus(k, sel) { const s = asFind(k); if (s) asPost(s, { action: 'setStatus', status: sel.value }); }
+
+function asRender() {
+  if (!AS.loaded) return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const inMkt = AS.sellers.filter(s => AS.market === 'all' || s.market === AS.market);
+  const active = inMkt.filter(s => s.isActive);
+  const hasCa = AS.sellers.some(s => s.market === 'Canada');
+  set('as-k-active', active.length);
+  set('as-k-active-meta', hasCa ? `${active.filter(s => s.market === 'US').length} US · ${active.filter(s => s.market === 'Canada').length} Canada` : 'On our listings now');
+  set('as-k-list', active.reduce((n, s) => n + s.activeList.length, 0));
+  set('as-k-new', inMkt.filter(s => s.isNew && !s.ignored).length);
+  set('as-k-todo', inMkt.filter(s => s.needsContact).length);
+  const rr = inMkt.filter(s => s.needsRereport);
+  set('as-k-rereport', rr.length);
+  const rrN = rr.reduce((n, s) => n + s.unreported.length, 0);
+  set('as-k-rereport-meta', rr.length ? `${rrN} listing${rrN === 1 ? '' : 's'} to report` : 'Reported sellers on new ASINs');
+  const sub = document.getElementById('as-sub');
+  if (sub && AS.asOf) sub.textContent = sub.textContent.replace(/ · as of .*$/, '') + ` · as of ${asFmtDate(AS.asOf)}`;
+
+  const q = (document.getElementById('as-search')?.value || '').trim().toLowerCase();
+  const matchQ = s => !q || [s.name, s.seller_id, s.notes, ...s.listings.map(l => `${l.asin} ${l.sku} ${l.product_name}`)].some(v => String(v || '').toLowerCase().includes(q));
+  const past = inMkt.filter(s => !s.isActive && matchQ(s)).sort((a, b) => String(b.last_seen).localeCompare(String(a.last_seen)) || b.productsEver - a.productsEver);
+  const rows = inMkt.filter(s => {
+    if (!s.isActive) return false;
+    if (AS.view === 'action' && !(s.needsContact || s.needsRereport || s.status === 'Contacted')) return false;
+    if (AS.view === 'rereport' && !s.needsRereport) return false;
+    if (AS.view === 'approved' && !(s.approved && (!s.reported || s.needsRereport))) return false;
+    return matchQ(s);
+  }).sort((a, b) => (b.needsRereport - a.needsRereport) || (b.needsContact - a.needsContact) || (b.isActive - a.isActive)
+    || (b.activeList.length - a.activeList.length) || String(b.last_seen).localeCompare(String(a.last_seen)));
+
+  const statusPill = s => s.ignored ? '<span class="asx-pill none">Authorized</span>'
+    : !s.isActive && s.reported ? '<span class="asx-pill ok">Removed ✓</span>'
+    : s.status === 'Resolved' ? '<span class="asx-pill ok">Resolved</span>'
+    : s.reported ? '<span class="asx-pill stable">Contacted &amp; reported</span>'
+    : s.status === 'Contacted' ? '<span class="asx-pill low">Contacted</span>'
+    : s.isActive ? '<span class="asx-pill crit">Not contacted</span>' : '<span class="asx-pill none">Gone</span>';
+
+  const rowHtml = s => {
+    const k = asKey(s), open = AS.open.has(k), busy = AS.busy.has(k), kq = asEsc(k).replace(/'/g, '&#39;');
+    const actions = s.ignored ? `<button class="as-btn ghost" ${busy ? 'disabled' : ''} onclick="asAct('${kq}','setIgnore',{ignore:false})">Undo authorized</button>`
+      : s.needsRereport ? `<button class="as-btn warn" ${busy ? 'disabled' : ''} onclick="asAct('${kq}','reportListings')">Mark ${s.unreported.length} new listing${s.unreported.length === 1 ? '' : 's'} reported</button>`
+      : s.reported ? ''
+      : `${s.status !== 'Contacted' ? `<button class="as-btn ghost" ${busy ? 'disabled' : ''} onclick="asAct('${kq}','contacted')">Mark contacted</button>` : ''}
+         <button class="as-btn" ${busy ? 'disabled' : ''} onclick="asAct('${kq}','reported')">Contacted &amp; reported</button>`;
+    const showPast = !s.activeList.length || AS.pastListings.has(k);
+    const listingRows = (showPast ? s.listings : s.activeList).slice().sort((a, b) => (b.active === 'yes') - (a.active === 'yes') || (!a.reported_on) - (!b.reported_on) || String(b.last_seen).localeCompare(String(a.last_seen)))
+      .map(l => `<tr class="${l.active === 'yes' ? '' : 'as-off'}">
+        <td>${asEsc(l.product_name || l.sku || l.asin)}<div class="mo">${asEsc(l.sku || '')}</div></td>
+        <td class="mo"><a href="${asOffer(s.market, s.seller_id, l.asin)}" target="_blank" rel="noopener">${asEsc(l.asin)} ↗</a></td>
+        <td>${asFmtDate(l.first_seen)}</td><td>${l.active === 'yes' ? '<span class="asx-pill ok">Active</span>' : `Gone · last ${asFmtDate(l.last_seen)}`}</td>
+        <td class="asx-dim">${asEsc(l.price || '')}${l.buybox === 'yes' ? ' <span class="asx-tag as-bb">Buy Box</span>' : ''}</td>
+        <td>${l.reported_on ? `<span class="as-rep">Reported ${asFmtDate(l.reported_on)}</span>` : l.active === 'yes' && s.reported ? '<span class="asx-flag">Not reported</span>' : '<span class="asx-dim">—</span>'}</td></tr>`).join('');
+    return `<div class="as-row${s.needsRereport ? ' rr' : s.needsContact ? ' todo' : ''}${open ? ' open' : ''}">
+      <div class="as-main">
+        <button class="as-caret" onclick="asToggle('${kq}')" aria-label="Show listings">${open ? '▾' : '▸'}</button>
+        <div class="as-who">
+          <input class="as-name" value="${asEsc(s.name)}" placeholder="Add seller name…" onkeydown="if(event.key==='Enter')this.blur()" onblur="asSaveName('${kq}',this)">
+          <div class="as-id"><span class="mo">${asEsc(s.seller_id)}</span> · <b>${s.market}</b> · <a href="${asStore(s.market, s.seller_id)}" target="_blank" rel="noopener">Storefront ↗</a></div>
+        </div>
+        <div class="as-stat">${s.activeList.length ? `<b>${s.activeList.length}</b><span>active listing${s.activeList.length === 1 ? '' : 's'}</span>` : `<b class="as-dim-b">${s.productsEver}</b><span>product${s.productsEver === 1 ? '' : 's'} sold before</span>`}${s.needsRereport ? `<span class="asx-flag">${s.unreported.length} not reported</span>` : ''}</div>
+        <div class="as-dates"><span>First seen <b>${asFmtDate(s.first_seen)}</b></span><span>${s.isActive ? 'Seen ' + (s.last_seen === AS.asOf ? 'on the latest report' : '<b>' + asFmtDate(s.last_seen) + '</b>') : 'Last seen <b>' + asFmtDate(s.last_seen) + '</b>'}</span>
+          ${s.contacted_on ? `<span>Contacted <b>${asFmtDate(s.contacted_on)}</b></span>` : ''}${s.reported_on ? `<span>Reported <b>${asFmtDate(s.reported_on)}</b></span>` : ''}</div>
+        <div class="as-status">${statusPill(s)}${s.isNew && !s.ignored ? ' <span class="asx-tag as-new">New</span>' : ''}
+          ${s.ignored ? '' : s.approved
+            ? `<button class="as-appr on" ${busy ? 'disabled' : ''} title="Approved by ${asEsc(s.approved_by || '')} on ${asFmtDate(s.approved_on)} · click to undo" onclick="asAct('${kq}','unapprove')">✓ Approved to report<span>${asFmtDate(s.approved_on)}${s.approved_by ? ' · ' + asEsc(String(s.approved_by).split('@')[0]) : ''}</span></button>`
+            : `<button class="as-appr" ${busy ? 'disabled' : ''} onclick="asAct('${kq}','approve')">☐ Approve to report</button>`}</div>
+        <div class="as-actions">${busy ? '<span class="asx-dim">Saving…</span>' : actions}</div>
+      </div>
+      ${open ? `<div class="as-detail">
+        <div style="overflow-x:auto;"><table class="asx-table"><thead><tr><th>Product</th><th>ASIN (their offer)</th><th>First Seen</th><th>Status</th><th>Price</th><th>Brand Registry</th></tr></thead><tbody>${listingRows || '<tr><td colspan="6" class="asx-empty">No listings on record.</td></tr>'}</tbody></table></div>
+        ${s.activeList.length && s.pastList.length ? `<button class="as-pastbtn" onclick="asTogglePastListings('${kq}')">${showPast ? '▾ Hide' : '▸ Show'} ${s.pastList.length} past listing${s.pastList.length === 1 ? '' : 's'} (products they sold before)</button>` : ''}
+        <div class="as-detail-foot">
+          <label>Notes<textarea rows="2" placeholder="Outreach notes, case IDs, replies…" onblur="asSaveNotes('${kq}',this)">${asEsc(s.notes || '')}</textarea></label>
+          <div class="as-detail-side">
+            <label>Status <select onchange="asSetStatus('${kq}',this)">${['', 'Contacted', 'Contacted & Reported', 'Resolved'].map(v => `<option value="${v}"${(s.status || '') === v ? ' selected' : ''}>${v || 'Not contacted'}</option>`).join('')}</select></label>
+            ${s.ignored ? '' : `<button class="as-btn ghost" onclick="asAct('${kq}','setIgnore',{ignore:true})">Mark as authorized seller</button>`}
+            ${s.updated_by ? `<div class="asx-dim" style="font-size:10.5px;">Last change: ${asEsc(s.updated_by)} · ${asEsc(String(s.updated_at || '').slice(0, 10))}</div>` : ''}
+          </div>
+        </div>
+      </div>` : ''}
+    </div>`;
+  };
+  const list = document.getElementById('as-list'); if (!list) return;
+  list.innerHTML = rows.length ? rows.map(rowHtml).join('') : `<div class="asx-empty">${AS.view === 'action' ? 'Nothing needs action right now.' : 'No sellers match.'}</div>`;
+  const pl = document.getElementById('as-past-list');
+  set('as-past-count', `(${past.length})`);
+  const pc = document.getElementById('as-past-caret'); if (pc) pc.textContent = AS.pastOpen ? '▾' : '▸';
+  if (pl) pl.innerHTML = !AS.pastOpen ? '' : past.length ? past.map(rowHtml).join('') : '<div class="asx-empty">No past sellers match.</div>';
+  const f = document.getElementById('as-foot'); if (f) f.textContent = `Showing ${rows.length} of ${inMkt.filter(x => x.isActive).length} active sellers · ${inMkt.length} sellers on record in all`;
+}
+</script>
+
 </body>
 </html>
