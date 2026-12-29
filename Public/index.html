@@ -582,7 +582,14 @@ nav > .nav-btn:not(.active):hover{color:#fff;}
 /* Overview → Top Selling Products (restyled 2026-11-10) */
 .ovtp-note{font-size:11px;font-style:italic;color:var(--muted);margin:2px 0 12px;}
 .ovtp-scroll{overflow-x:auto;}
-.ovtp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:820px;}
+.ovtp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:1040px;}
+/* Ads vs Organic cell — 2026-12-29 per Jaclyn (brand sand = ads, slate = organic) */
+.ovtp-split{display:flex;height:9px;border-radius:5px;overflow:hidden;width:170px;background:var(--bg2);}
+.ovtp-split i{display:block;height:100%;}
+.ovtp-split .ads{background:#F4DFD0;}.ovtp-split .org{background:#6B7BA2;}
+.ovtp-splitlbl{display:flex;justify-content:space-between;width:170px;font-size:10px;color:var(--muted);margin-top:3px;}
+.ovtp-nb .ovtp-up,.ovtp-nb .ovtp-dn{font-weight:400;font-family:inherit;}
+.ovtp-n{font-family:var(--font-bold);font-weight:700;font-size:11px;color:var(--navy);}
 .ovtp-table thead th{background:var(--navy);color:#fff;text-align:left;padding:11px 12px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;}
 .ovtp-table thead th:first-child{border-top-left-radius:8px;}
 .ovtp-table thead th:last-child{border-top-right-radius:8px;}
@@ -3456,6 +3463,9 @@ window.SVGCanvas=exports;})();
     <button class="nav-btn" onclick="showPage('organic',this)">
       <svg viewBox="0 0 16 16"><path d="M8 14C8 8 3 5 3 5s1 5 5 9z"/><path d="M8 14C8 8 13 5 13 5s-1 5-5 9z"/><path d="M8 2v12"/></svg>Organic
     </button>
+    <button class="nav-btn" onclick="showPage('bundles',this); window.initBundlesPage && window.initBundlesPage()">
+      <svg viewBox="0 0 16 16"><rect x="1.5" y="6" width="13" height="8.5" rx="1.2"/><path d="M1.5 9h13M8 6v8.5"/><path d="M8 6C6.5 3 4 3 4 4.5S6 6 8 6zM8 6c1.5-3 4-3 4-1.5S10 6 8 6z"/></svg>Bundles
+    </button>
     </div>
   </nav>
 </aside>
@@ -3743,11 +3753,12 @@ window.SVGCanvas=exports;})();
             <th>Units</th>
             <th>MOM%</th>
             <th>YOY%</th>
+            <th class="ovtp-div">Ads vs Organic <span style="font-weight:400;opacity:.7;text-transform:none;letter-spacing:0;">(MOM · YOY)</span></th>
             <th class="ovtp-div">Sessions</th>
             <th>Conv Rate</th>
           </tr>
         </thead>
-        <tbody id="ov-products-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">Loading…</td></tr></tbody>
+        <tbody id="ov-products-tbody"><tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Loading…</td></tr></tbody>
       </table>
       </div>
     </div>
@@ -7185,6 +7196,71 @@ window.SVGCanvas=exports;})();
       <select class="trf-select" id="trf-prod-select" onchange="trfSetProduct(this.value)"></select>
       <div style="position:relative;height:300px;"><canvas id="trf-prod-chart"></canvas></div>
       <div class="trf-media" id="trf-prod-media"></div>
+    </div>
+  </div>
+
+  <!-- BUNDLES (internal) — added 2026-12-29 per Jaclyn. Bundle sales from the
+       weekly bundle report, sessions from the monthly Business Report (by ASIN),
+       stock from the Inventory page's own calculation. Rendered by
+       window.initBundlesPage(). -->
+  <div class="page" id="page-bundles">
+    <div class="page-hd">
+      <div><div class="page-title">Bundles</div><div class="page-sub">How each bundle and multipack sells and converts, and how long current stock can support it.</div></div>
+    </div>
+
+    <div class="bdl-bar">
+      <div class="trf-seg" id="bdl-period"><button data-p="1">Last full month</button><button class="active" data-p="3">Last 3 full months</button><button data-p="6">Last 6 full months</button></div>
+      <div class="trf-seg" id="bdl-type"><button class="active" data-t="all">All bundles</button><button data-t="multi">Multipacks</button><button data-t="mixed">Mixed bundles</button></div>
+      <div class="bdl-src" id="bdl-src">Sales: weekly bundle report · Traffic: Business Report by ASIN · Stock: Inventory page</div>
+    </div>
+
+    <div class="bdl-kpis" id="bdl-kpis">
+      <div class="bdl-kpi"><div class="bdl-kl">Bundle sales</div><div class="bdl-kv">—</div><div class="bdl-kd">Loading…</div></div>
+    </div>
+
+    <div class="bdl-grid2">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:2px;">Monthly bundle sales</div>
+        <div class="bdl-note" id="bdl-stack-note">Stacked by bundle.</div>
+        <svg id="bdl-stack" viewBox="0 0 640 230" width="100%" role="img" aria-label="Monthly bundle sales"></svg>
+        <div class="bdl-legend" id="bdl-stack-legend"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:2px;">What stands out</div>
+        <div class="bdl-note">Recalculated each time the page loads.</div>
+        <div class="bdl-ins" id="bdl-ins"><div class="bdl-note">Loading…</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="trf-card-hd">
+        <div><div class="card-title" style="margin-bottom:2px;">Bundle traffic</div><div class="trf-note" id="bdl-trf-note">Loading…</div></div>
+        <div class="trf-card-ctrls">
+          <select class="bdl-sel" id="bdl-trf-sel"></select>
+          <div class="trf-seg" id="bdl-trf-metric"><button class="active" data-m="sessions">Sessions</button><button data-m="conv">Conv Rate</button><button data-m="units">Units</button></div>
+        </div>
+      </div>
+      <div style="position:relative;height:280px;"><canvas id="bdl-trf-chart"></canvas></div>
+      <div class="bdl-legend" id="bdl-trf-legend"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-title" style="margin-bottom:2px;">Bundle performance &amp; feasibility</div>
+      <div class="bdl-note" id="bdl-table-note">Days of inventory is the cover of the bundle's tightest component at its current overall sell-through, including single-unit sales. "Can build" means how many bundles today's stock allows.</div>
+      <div class="ovtp-scroll">
+        <table class="ovtp-table bdl-table">
+          <thead><tr>
+            <th>Bundle</th><th>Components</th><th>Units</th><th>Sales</th><th class="ovtp-div">Sessions</th><th>Conv Rate</th><th>Sales trend</th><th class="ovtp-div">Days of inventory · limiting SKU</th><th>Can build</th><th>Feasibility</th>
+          </tr></thead>
+          <tbody id="bdl-rows"><tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted);">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:2px;">Before you push a bundle</div>
+      <div class="bdl-note">How much each limiting SKU could support if bundles were promoted.</div>
+      <div class="bdl-feas" id="bdl-feas"><div class="bdl-note">Loading…</div></div>
     </div>
   </div>
 
@@ -27425,6 +27501,7 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // Ad Spend/ACOS estimate above) rather than a precise MTD figure.
       let adUnitsByAsin = {};
       let adUnitsByAsinPrev = {};
+      let adUnitsByAsinLy = {}, adLyHasAsin = false; // 2026-12-29 per Jaclyn: Top Products ads vs organic YOY
       try {
         // FIXED 2026-08-28 per Jaclyn's "thorough QA" request -- this used
         // to run a SECOND, separate fetch against gid 158578426 on the ad
@@ -27448,6 +27525,14 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
               if (!asin) return;
               adUnitsByAsin[asin] = (adUnitsByAsin[asin] || 0) + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0);
             });
+          // Same month last year (ASIN-level ad rows only exist from Jul 2026, so YOY reads "—" until then).
+          adRows2All.filter(r => parseInt(r.year, 10) === refYear - 1 && parseInt(r.month, 10) === refMonth)
+            .forEach(r => {
+              const asin = (r.asin || '').trim().toUpperCase();
+              if (!asin) return;
+              adLyHasAsin = true;
+              adUnitsByAsinLy[asin] = (adUnitsByAsinLy[asin] || 0) + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0);
+            });
           // Same month used for the Organic Units MOM comparison below.
           adRows2All.filter(r => parseInt(r.year, 10) === lastMonthYear && parseInt(r.month, 10) === lastMonthNum)
             .forEach(r => {
@@ -27467,6 +27552,7 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       let wmtAdUnitsByAsin = {};
       let wmtAdUnitsByAsinPrev = {};
       let wmtAdUnitsPrevTotal = 0; // all Walmart ad units last month (for Organic Units' comparison side)
+      let wmtAdUnitsByAsinLy = {};
       try {
         const wmtAdOrdersCsv2 = await ovFetchText(WALMART_AD_ORDERS_SHEET_ID, WALMART_AD_ORDERS_GID);
         if (isCsv(wmtAdOrdersCsv2)) {
@@ -27478,6 +27564,12 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
               const asin = walmartItemIdToAsinMap[(r.item_id || '').trim()];
               if (!asin) return; // no Walmart Item ID -> ASIN mapping for this row — skipped, not guessed
               wmtAdUnitsByAsin[asin] = (wmtAdUnitsByAsin[asin] || 0) + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0);
+            });
+          wmtAdRows2All.filter(r => parseInt(r.year, 10) === refYear - 1 && parseInt(r.month, 10) === refMonth)
+            .forEach(r => {
+              const asin = walmartItemIdToAsinMap[(r.item_id || '').trim()];
+              if (!asin) return;
+              wmtAdUnitsByAsinLy[asin] = (wmtAdUnitsByAsinLy[asin] || 0) + (parseInt(String(r.ad_units || '').replace(/^'/, ''), 10) || 0);
             });
           wmtAdRows2All.filter(r => parseInt(r.year, 10) === lastMonthYear && parseInt(r.month, 10) === lastMonthNum)
             .forEach(r => {
@@ -27628,6 +27720,7 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       // US), so they're labelled "(CA)"; Amazon US Business Report sessions
       // don't cover them.
       const caAsins = new Set(amzRows.filter(r => r._territory === 'CA').map(r => (r.asin || '').trim().toUpperCase()).filter(Boolean));
+      const lyAdFrac = cfg.isPartial ? Math.min(1, daysElapsed / new Date(refYear - 1, refMonth, 0).getDate()) : 1;
       const productRows = Array.from(allAsins).map(asin => {
         const a = amzUnitsByAsin[asin] || 0, m = wmtUnitsByAsin[asin] || 0;
         const aPrev = amzPrevUnitsByAsin[asin] || 0, mPrev = wmtPrevUnitsByAsin[asin] || 0;
@@ -27635,6 +27728,16 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
         const aLy = amzLyUnitsByAsin[asin] || 0, mLy = wmtLyUnitsByAsin[asin] || 0;
         const sc = brCur.by[asin], sp = brPrev.by[asin], sl = brLy.by[asin];
         const conv = o => (o && o.s > 0) ? o.u / o.s * 100 : null;
+        // Ads vs Organic (2026-12-29 per Jaclyn). Ad units = Amazon SP/SD +
+        // Walmart ad units for this ASIN, each capped at that channel's own
+        // units; organic = units − ad units. The ad sheets are monthly, so
+        // under MTD the comparison months are scaled to the same day-fraction
+        // (estimate), same method as the MTD Organic Units card.
+        const _wA = (typeof wmtAdUnitsByAsin !== 'undefined') ? wmtAdUnitsByAsin : {}, _wP = (typeof wmtAdUnitsByAsinPrev !== 'undefined') ? wmtAdUnitsByAsinPrev : {}, _wL = (typeof wmtAdUnitsByAsinLy !== 'undefined') ? wmtAdUnitsByAsinLy : {};
+        const adCur = Math.min(adUnitsByAsin[asin] || 0, a) + Math.min(_wA[asin] || 0, m);
+        const adPrev = Math.min((adUnitsByAsinPrev[asin] || 0) * prevAdFrac, aPrev) + Math.min((_wP[asin] || 0) * prevAdFrac, mPrev);
+        const adCurG = Math.min(adUnitsByAsin[asin] || 0, aGross) + Math.min(_wA[asin] || 0, mGross);
+        const adLy = adLyHasAsin ? Math.min((adUnitsByAsinLy[asin] || 0) * lyAdFrac, aLy) + Math.min((_wL[asin] || 0) * lyAdFrac, mLy) : null;
         return {
           asin, name: (asinNameMap[asin] || asin) + (caAsins.has(asin) ? ' (CA)' : ''),
           amazon: a, walmart: m, total: a + m,
@@ -27648,6 +27751,10 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
           conv: conv(sc),
           convMom: prevComplete ? pctOf(conv(sc), conv(sp)) : null,
           convYoy: lyComplete ? pctOf(conv(sc), conv(sl)) : null,
+          ad: adCur, org: Math.max(0, a + m - adCur),
+          adMom: pctOf(adCur, adPrev), orgMom: pctOf(a + m - adCur, aPrev + mPrev - adPrev),
+          adYoy: adLy == null || !histHasLy ? null : pctOf(adCurG, adLy),
+          orgYoy: adLy == null || !histHasLy ? null : pctOf(aGross + mGross - adCurG, aLy + mLy - adLy),
         };
       }).sort((x, y) => y.total - x.total).slice(0, 15);
 
@@ -27661,9 +27768,18 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
       const tbody = document.getElementById('ov-products-tbody');
       if (tbody) {
         if (!productRows.length) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">No sales ${cfg.isPartial ? 'yet this month' : 'this period'}.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">No sales ${cfg.isPartial ? 'yet this month' : 'this period'}.</td></tr>`;
         } else {
           const chanSub = (amz, wmt) => `<div class="ovtp-sub"><b>AMZ</b> ${amz} &nbsp;<b>WMT</b> ${wmt}</div>`;
+          // Ads vs Organic cell (Option B, 2026-12-29 per Jaclyn): sand/slate
+          // split bar + ads and organic units (bold) with MOM · YOY (not bold).
+          const adOrgCell = r => {
+            if (!r.total) return '<span class="ovtp-flat">—</span>';
+            const sh = Math.round(r.ad / r.total * 100);
+            return `<div class="ovtp-split"><i class="ads" style="width:${sh}%"></i><i class="org" style="width:${100 - sh}%"></i></div>`
+              + `<div class="ovtp-splitlbl"><span>Ads ${sh}%</span><span>Organic ${100 - sh}%</span></div>`
+              + `<div class="ovtp-sub ovtp-nb"><b>ADS</b> <strong class="ovtp-n">${fmtN(r.ad)}</strong> ${chg(r.adMom)} · ${chg(r.adYoy)} &nbsp;&nbsp;<b>ORG</b> <strong class="ovtp-n">${fmtN(r.org)}</strong> ${chg(r.orgMom)} · ${chg(r.orgYoy)}</div>`;
+          };
           tbody.innerHTML = productRows.map((r, i) => {
             const pill = r.conv == null ? '<span class="ovtp-pill none">—</span>'
               : `<span class="ovtp-pill ${brandConv != null && r.conv >= brandConv ? 'good' : 'bad'}">${r.conv.toFixed(2)}%</span>`;
@@ -27673,6 +27789,7 @@ html,body{height:auto!important;margin:0!important;padding:0!important;backgroun
               <td><div class="ovtp-big">${fmtN(r.total)}</div>${chanSub(r.amazon ? fmtN(r.amazon) : '—', r.walmart ? fmtN(r.walmart) : '—')}</td>
               <td>${chg(r.momTotal)}${chanSub(chg(r.momAmz), chg(r.momWmt))}</td>
               <td>${chg(r.yoyTotal)}${chanSub(chg(r.yoyAmz), chg(r.yoyWmt))}</td>
+              <td class="ovtp-div">${adOrgCell(r)}</td>
               <td class="ovtp-div"><div class="ovtp-big">${r.sessions == null ? '—' : fmtN(r.sessions)}</div><div class="ovtp-sub"><b>MOM</b> ${chg(r.sessMom)} &nbsp;<b>YOY</b> ${chg(r.sessYoy)}</div></td>
               <td>${pill}<div class="ovtp-sub"><b>MOM</b> ${chg(r.convMom)} &nbsp;<b>YOY</b> ${chg(r.convYoy)}</div></td>
             </tr>`;
@@ -30062,5 +30179,442 @@ function asRender() {
 }
 </script>
 
+<style>
+/* Bundles page (internal) — 2026-12-29 per Jaclyn */
+.bdl-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.bdl-src{font-size:11px;color:var(--muted);margin-left:auto;}
+.bdl-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px;}
+.bdl-kpi{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;}
+.bdl-kl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;}
+.bdl-kv{font-size:24px;font-family:var(--font-bold);font-weight:700;margin-top:4px;color:var(--navy);}
+.bdl-kd{font-size:11.5px;margin-top:4px;color:var(--muted);}
+.bdl-grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:18px;}
+.bdl-grid2 .card{margin:0;}
+.bdl-note{font-size:12px;color:var(--muted);margin:2px 0 12px;}
+.bdl-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;}
+.bdl-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,31,96,0.08);}
+.bdl-ins{display:flex;flex-direction:column;gap:10px;}
+.bdl-insi{border-radius:10px;padding:12px 14px;border-left:4px solid;}
+.bdl-insi b{display:block;font-size:13.5px;margin-bottom:2px;}
+.bdl-insi span{font-size:12.5px;color:#4A5063;}
+.bdl-t-strong{background:#EEF6F1;border-color:#2E7D5B;}
+.bdl-t-opp{background:#FBF1E7;border-color:#C9772B;}
+.bdl-t-risk{background:#F8ECEA;border-color:#B5473A;}
+.bdl-t-info{background:#EEF0F6;border-color:var(--slate);}
+.bdl-sel{border:1px solid rgba(0,31,96,.15);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;color:var(--navy);background:#fff;font-family:inherit;}
+.bdl-table{min-width:1040px;}
+.bdl-table thead th{white-space:normal;line-height:1.3;}
+.bdl-table td:first-child{min-width:150px;}
+.bdl-table td,.bdl-table th{padding-left:9px;padding-right:9px;}
+.bdl-pname{font-weight:700;font-family:var(--font-bold);}
+.bdl-asin,.bdl-comp{font-size:11px;color:var(--muted);}
+.bdl-tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;background:#EEF0F6;color:var(--slate);font-weight:700;margin-left:6px;vertical-align:1px;}
+.bdl-flag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;}
+.bdl-f-ok{background:#EEF6F1;color:#2E7D5B;}
+.bdl-f-watch{background:#FBF1E7;color:#C9772B;}
+.bdl-f-tight{background:#F8ECEA;color:#B5473A;}
+.bdl-f-none{background:var(--bg2);color:var(--muted);}
+.bdl-doi{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.bdl-doibar{width:70px;height:6px;border-radius:3px;background:#EEE;position:relative;overflow:hidden;flex-shrink:0;}
+.bdl-doibar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;}
+.bdl-lim{font-size:11px;color:var(--muted);}
+.bdl-trend{font-size:10px;margin-top:2px;white-space:nowrap;}
+.bdl-feas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.bdl-fc{border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.bdl-fc .k{font-size:12px;color:var(--muted);}
+.bdl-fc .s{font-size:18px;font-weight:700;font-family:var(--font-bold);margin:2px 0;}
+.bdl-fc .w{font-size:12px;color:#4A5063;}
+#page-bundles .trf-seg{display:inline-flex;background:var(--bg);border:1px solid var(--border2);border-radius:999px;padding:3px;gap:2px;}
+#page-bundles .trf-seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit;}
+#page-bundles .trf-seg button.active{background:var(--navy);color:#fff;}
+#page-bundles .trf-card-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+#page-bundles .trf-card-ctrls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+#page-bundles .trf-note{font-size:12px;color:var(--muted);}
+#page-bundles .ovtp-scroll{overflow-x:auto;}
+#page-bundles .ovtp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;}
+#page-bundles .ovtp-table thead th{background:var(--navy);color:#fff;text-align:left;padding:11px 9px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+#page-bundles .ovtp-table thead th:first-child{border-top-left-radius:8px;}
+#page-bundles .ovtp-table thead th:last-child{border-top-right-radius:8px;}
+#page-bundles .ovtp-table tbody td{padding:12px 9px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--navy);}
+#page-bundles .ovtp-table tbody tr:nth-child(even) td{background:var(--bg);}
+#page-bundles .ovtp-table .ovtp-div{border-left:1px dashed rgba(0,31,96,0.18);}
+#page-bundles .ovtp-table thead th.ovtp-div{border-left:1px dashed rgba(255,255,255,0.35);}
+#page-bundles .ovtp-big{font-weight:700;font-family:var(--font-bold);font-size:13px;}
+#page-bundles .ovtp-sub{font-size:9.5px;color:var(--muted);margin-top:3px;white-space:nowrap;letter-spacing:.02em;}
+#page-bundles .ovtp-sub b{font-weight:700;color:var(--muted);text-transform:uppercase;font-size:9px;margin-right:2px;}
+#page-bundles .ovtp-up{color:#1db88a;font-weight:700;white-space:nowrap;}
+#page-bundles .ovtp-dn{color:#db372d;font-weight:700;white-space:nowrap;}
+#page-bundles .ovtp-flat{color:var(--muted);white-space:nowrap;}
+#page-bundles .ovtp-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-family:var(--font-bold);font-size:12px;}
+#page-bundles .ovtp-pill.good{background:rgba(36,233,163,0.16);color:#128a63;}
+#page-bundles .ovtp-pill.bad{background:rgba(219,55,45,0.12);color:#db372d;}
+#page-bundles .ovtp-pill.none{background:var(--bg2);color:var(--muted);}
+@media (max-width:1100px){.bdl-kpis{grid-template-columns:repeat(2,1fr);}.bdl-grid2{grid-template-columns:1fr;}.bdl-feas{grid-template-columns:1fr;}}
+</style>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// BUNDLES PAGE (internal, Opportunities) — added 2026-12-29 per Jaclyn.
+// Bundles = master SKU List rows for this brand with SKU Type BUNDLE on the
+// Amazon channel; components from the "Bundle SKUs" column (else the SKU
+// name). Multipack = every component is the same SKU.
+//   Units / sales  = "Newderm - Product Bundles Sales Reports" → bundle_sales
+//                    (uploaded weekly; Business Report units for bundle
+//                    ASINs are 0, so the bundle report is the source).
+//   Sessions       = monthly Business Report by ASIN (SHEET_BUSINESS_REPORT).
+//   Conversion     = bundle units ÷ sessions. Pill is green when it's at or
+//                    above the brand's overall rate (all ASINs, Business
+//                    Report units ÷ sessions) for the same months — same rule
+//                    as the Overview page's Top Selling Products table.
+//   Periods        = full months only (sessions are monthly), compared with
+//                    the same number of months just before. Months before
+//                    the bundle report starts are treated as no data.
+//   Days of inventory / Can build = the Inventory page's own numbers
+//                    (loadInventoryPage → _invAllRows): the tightest
+//                    component's days of cover, and min over components of
+//                    floor(component Total FBA ÷ qty per bundle).
+// ═══════════════════════════════════════════════════════════════════
+(function () {
+  const bdlNorm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const BDL_BRAND_LABEL = (typeof INV_BRAND_LABEL !== 'undefined' && INV_BRAND_LABEL) ? INV_BRAND_LABEL : '';
+  const BDL_BRAND = bdlNorm(BDL_BRAND_LABEL); // master SKU List "Brand" column
+  const BDL_SALES_SRC = ['1Ie4ABxViZqTnuVP2BitKrPcNuxPQwvWD-Gw5y_3cicc', '1006822834']; // bundle_sales tab
+  const BDL_MASTER_SRC = ['1NNRTRQxQl2r4XivAvH700CC39p49GD2xfZlyRNqahGA', '164358627'];
+  // Medaltus brand colors (Brand Style Guide 4.2.20): navy, slate, sand, silver,
+  // green; then 50% tints of navy and slate if there are more bundles. 2026-12-29 per Jaclyn.
+  const BDL_COLORS = ['#001F60', '#6B7BA2', '#F4DFD0', '#CCD3D5', '#24E9A3', '#808FB0', '#B5BDD1'];
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const S = { loaded: false, loading: null, period: 3, type: 'all', metric: 'sessions', chart: null };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(/[$,%\s]/g, '')); return isNaN(x) ? 0 : x; };
+  const up = v => String(v || '').replace(/^'/, '').trim().toUpperCase();
+  const money = v => '$' + Math.round(v).toLocaleString();
+  const ym = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
+  const ymAdd = (k, d) => { let [y, m] = k.split('-').map(Number); m += d; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return ym(y, m); };
+  const ymLabel = k => MON[+k.slice(5) - 1];
+  const ymLabelY = k => `${MON[+k.slice(5) - 1]} '${k.slice(2, 4)}`;
+  const normDate = v => {
+    const t = String(v || '').replace(/^'/, '').trim();
+    let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+    return '';
+  };
+  const csvUrl = (id, gid) => `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}&_cb=${Date.now()}`;
+  const getRows = (id, gid) => id ? fetch(csvUrl(id, gid)).then(r => r.ok ? r.text() : '').then(t => parseCsvToRows(t)).catch(() => []) : Promise.resolve([]);
+
+  // % change, same words as the dashboard's other pages.
+  function chg(a, p, launched) {
+    if (a == null || p == null || (p === 0 && a === 0)) return '<span class="ovtp-flat">—</span>';
+    if (p === 0) return launched ? '<span class="ovtp-up">New</span>' : '<span class="ovtp-flat">No sales prior period</span>';
+    const v = (a - p) / p * 100;
+    if (Math.abs(v) < 0.5) return '<span class="ovtp-flat">0%</span>';
+    return `<span class="${v > 0 ? 'ovtp-up' : 'ovtp-dn'}">${v > 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(0)}%</span>`;
+  }
+  function spark(arr, col) {
+    const w = 96, h = 26, mx = Math.max(...arr, 1);
+    if (arr.length < 2) return '';
+    const pts = arr.map((v, i) => `${(i * (w / (arr.length - 1))).toFixed(1)},${(h - 2 - (v / mx) * (h - 6)).toFixed(1)}`).join(' ');
+    return `<svg width="${w}" height="${h}" style="display:block"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2"/></svg>`;
+  }
+
+  async function load() {
+    const cfg = window.SHEET_CFG || {};
+    // This file's own Business Report constants win (some dashboards pin the brand's tab), else sheet-config.
+    const br = (typeof OV_BUSINESS_REPORT_SHEET_ID !== 'undefined' && OV_BUSINESS_REPORT_SHEET_ID)
+      ? { fileId: OV_BUSINESS_REPORT_SHEET_ID, gid: OV_BUSINESS_REPORT_GID } : (cfg.SHEET_BUSINESS_REPORT || {});
+    const [salesRows, masterRows, brRows] = await Promise.all([
+      getRows(BDL_SALES_SRC[0], BDL_SALES_SRC[1]),
+      getRows(BDL_MASTER_SRC[0], BDL_MASTER_SRC[1]),
+      getRows(br.fileId, br.gid),
+    ]);
+    // Inventory page numbers (it renders its own table too; harmless while hidden).
+    try { if ((typeof _invAllRows === 'undefined' || !_invAllRows.length) && typeof loadInventoryPage === 'function') await loadInventoryPage(); } catch (e) { console.warn('[Bundles] inventory load failed:', e.message); }
+    const invRows = (typeof _invAllRows !== 'undefined' && Array.isArray(_invAllRows)) ? _invAllRows : [];
+    const singles = invRows.filter(r => !r.isBundle);
+
+    // Master: this brand's Amazon bundles + short names for components.
+    const nameBySku = {}, bundles = [], seen = new Set();
+    const productKey = sku => up(sku).replace(/-(STICKERLESS|STICKER|LABEL|SF)$/, '');
+    masterRows.forEach(r => {
+      const sku = up(r.sku), name = String(r['product short name'] || '').trim();
+      if (sku && name && !nameBySku[productKey(sku)]) nameBySku[productKey(sku)] = name;
+    });
+    masterRows.forEach(r => {
+      if (bdlNorm(r.brand) !== BDL_BRAND) return;
+      if (!/bundle/i.test(r['sku type'] || '')) return;
+      if (!/amazon/i.test(r.channel || '') || /amazon\.(ca|uk|co\.uk)/i.test(r.channel || '')) return;
+      if (up(r.status) === 'DELETED' || /^DISCONTINUED/i.test(r['product short name'] || '')) return;
+      const asin = up(r.asin); if (!/^B0[A-Z0-9]{8}$/.test(asin) || seen.has(asin)) return; seen.add(asin);
+      const sku = up(r.sku);
+      const comps = (typeof invParseBundleColumn === 'function' && invParseBundleColumn(r['bundle skus'])) || (typeof invComponentsFromName === 'function' && invComponentsFromName(sku)) || [];
+      const multi = comps.length === 1 && comps[0].qty > 1;
+      bundles.push({ asin, sku, name: String(r['product short name'] || '').trim() || sku, comps, type: multi ? 'multi' : 'mixed' });
+    });
+    const byAsin = {}; bundles.forEach(b => { byAsin[b.asin] = b; b.mon = {}; });
+
+    // Bundle report → month → units / sales.
+    let firstDate = '', lastDate = '';
+    salesRows.forEach(r => {
+      const d = normDate(r.date); if (!d) return;
+      if (!firstDate || d < firstDate) firstDate = d;
+      if (d > lastDate) lastDate = d;
+      const b = byAsin[up(r.bundle_asin)]; if (!b) return;
+      const e = b.mon[d.slice(0, 7)] = b.mon[d.slice(0, 7)] || { u: 0, s: 0, ss: 0 };
+      e.u += num(r.bundles_sold); e.s += num(r.total_sales);
+    });
+    // Business Report → bundle sessions + brand totals.
+    const brand = {}; let firstBr = '';
+    brRows.forEach(r => {
+      const m = Math.round(num(r.month)), y = Math.round(num(r.year)); if (!m || !y) return;
+      const k = ym(y, m), asin = up(r.asin);
+      if (!firstBr || k < firstBr) firstBr = k;
+      const t = brand[k] = brand[k] || { u: 0, ss: 0, s: 0 };
+      t.u += num(r.units_ordered); t.ss += num(r.sessions); t.s += num(r.ordered_product_sales);
+      const b = byAsin[asin];
+      if (b) { const e = b.mon[k] = b.mon[k] || { u: 0, s: 0, ss: 0 }; e.ss += num(r.sessions); }
+    });
+    // A month counts as covered by the bundle report if the report started on or before its 1st.
+    // 2026-12-29: a month needs both the bundle report and the Business Report, so
+    // months before either source starts show "—" instead of a false "New".
+    let firstCovered = firstDate ? (firstDate.slice(8) === '01' ? firstDate.slice(0, 7) : ymAdd(firstDate.slice(0, 7), 1)) : '9999-99';
+    if (!firstBr) firstCovered = '9999-99'; else if (firstBr > firstCovered) firstCovered = firstBr;
+    const now = new Date(), curMonth = ym(now.getFullYear(), now.getMonth() + 1);
+    Object.assign(S, { bundles, brand, firstCovered, firstDate, lastDate, curMonth, lastFull: ymAdd(curMonth, -1), singles, nameBySku, productKey, loaded: true });
+    // Inventory per bundle.
+    bundles.forEach(b => {
+      const parts = b.comps.map(c => ({ c, s: singles.find(x => x.sku === productKey(c.sku)) || null }));
+      b.invOk = parts.length && parts.every(p => p.s);
+      if (!b.invOk) { b.doi = null; b.build = null; b.lim = parts.find(p => !p.s) ? parts.find(p => !p.s).c.sku : ''; return; }
+      b.build = Math.min(...parts.map(p => Math.floor((p.s.totalFba || 0) / p.c.qty)));
+      const scored = parts.filter(p => p.s.days !== '' && p.s.days != null);
+      const tight = scored.length ? scored.reduce((a, p) => (p.s.days < a.s.days ? p : a), scored[0]) : parts.reduce((a, p) => ((p.s.totalFba / p.c.qty) < (a.s.totalFba / a.c.qty) ? p : a), parts[0]);
+      b.doi = scored.length ? tight.s.days : null;
+      b.limRow = tight.s; b.lim = tight.s.sku; b.limQty = tight.c.qty;
+    });
+  }
+
+  function periodMonths(n) { const out = []; for (let i = n - 1; i >= 0; i--) out.push(ymAdd(S.lastFull, -i)); return out; }
+  function agg(b, months) {
+    const covered = months.every(k => k >= S.firstCovered);
+    let u = 0, s = 0, ss = 0;
+    months.forEach(k => { const e = b.mon[k]; if (e) { u += e.u; s += e.s; ss += e.ss; } });
+    return covered ? { u, s, ss, conv: ss ? u / ss * 100 : null } : { u: null, s: null, ss: null, conv: null };
+  }
+  function brandAgg(months) {
+    let u = 0, ss = 0, s = 0; months.forEach(k => { const t = S.brand[k]; if (t) { u += t.u; ss += t.ss; s += t.s; } });
+    return { u, ss, s, conv: ss ? u / ss * 100 : null };
+  }
+  const firstSaleMonth = b => { const k = Object.keys(b.mon).filter(m => b.mon[m].u > 0 || b.mon[m].ss > 0).sort()[0] || ''; return k && k > S.firstCovered ? k : ''; };
+  const fmtDays = d => d == null ? '—' : `${Math.round(d)}d`;
+
+  function render() {
+    if (!S.loaded) return;
+    const cur = periodMonths(S.period), pri = cur.map(k => ymAdd(k, -S.period));
+    const perLabel = cur.length === 1 ? ymLabelY(cur[0]) : `${ymLabel(cur[0])}–${ymLabel(cur[cur.length - 1])}`;
+    const priLabel = pri.length === 1 ? ymLabelY(pri[0]) : `${ymLabel(pri[0])}–${ymLabel(pri[pri.length - 1])}`;
+    const list = S.bundles.filter(b => S.type === 'all' || b.type === S.type).map((b, i) => {
+      const c = agg(b, cur), p = agg(b, pri), fm = firstSaleMonth(b);
+      return Object.assign(b, { c, p, launched: fm && fm > pri[0] ? fm : '' });
+    });
+    list.sort((a, b) => (b.c.s || 0) - (a.c.s || 0) || (b.c.ss || 0) - (a.c.ss || 0));
+    list.forEach((b, i) => { b.color = BDL_COLORS[i % BDL_COLORS.length]; });
+    const bc = brandAgg(cur), bp = brandAgg(pri);
+    const T = (arr, k) => arr.reduce((a, b) => a + (b[k] || 0), 0);
+    const tc = { u: T(list.map(b => b.c), 'u'), s: T(list.map(b => b.c), 's'), ss: T(list.map(b => b.c), 'ss') };
+    const priCovered = pri.every(k => k >= S.firstCovered);
+    const tp = priCovered ? { u: T(list.map(b => b.p), 'u'), s: T(list.map(b => b.p), 's'), ss: T(list.map(b => b.p), 'ss') } : null;
+    const convC = tc.ss ? tc.u / tc.ss * 100 : null, convP = tp && tp.ss ? tp.u / tp.ss * 100 : null;
+    const share = (bc.s + tc.s) ? tc.s / (bc.s + tc.s) * 100 : null;
+    const withTraffic = list.filter(b => b.c.ss > 0).length;
+    const kpi = (l, v, d) => `<div class="bdl-kpi"><div class="bdl-kl">${l}</div><div class="bdl-kv">${v}</div><div class="bdl-kd">${d}</div></div>`;
+    document.getElementById('bdl-kpis').innerHTML =
+      kpi('Bundle sales', money(tc.s), `${tp ? chg(tc.s, tp.s) : '<span class="ovtp-flat">—</span>'} vs ${priLabel}`) +
+      kpi('Bundles sold', tc.u.toLocaleString(), tc.u ? `${money(tc.s / tc.u)} avg per bundle` : '&nbsp;') +
+      kpi('Bundle sessions', tc.ss.toLocaleString(), `${withTraffic} bundle ASIN${withTraffic === 1 ? '' : 's'} with traffic`) +
+      kpi('Bundle conversion', convC == null ? '—' : convC.toFixed(1) + '%', `units ÷ sessions · ${BDL_BRAND_LABEL} overall ${bc.conv == null ? '—' : bc.conv.toFixed(1) + '%'}`) +
+      kpi('Share of Amazon sales', share == null ? '—' : share.toFixed(1) + '%', `of ${money(bc.s + tc.s)} · ${perLabel}`);
+    const hasSales = S.bundles.some(b => Object.values(b.mon).some(e => e.u > 0 || e.s > 0));
+    const noSalesNote = hasSales ? '' : `<b>The weekly bundle sales report doesn't include ${esc(BDL_BRAND_LABEL)}'s bundles yet</b>, so units, sales and conversion show "—" until it does. `;
+    document.getElementById('bdl-table-note').innerHTML = noSalesNote + `Days of inventory is the cover of the bundle's tightest component at its current overall sell-through, including single-unit sales. "Can build" means how many bundles today's stock allows. Conversion is green when it's at or above ${BDL_BRAND_LABEL}'s overall rate for the period (${bc.conv == null ? '—' : bc.conv.toFixed(1) + '%'}) and red when it's below. Changes compare ${perLabel} with ${priLabel}.`;
+
+    // Table
+    const trendMonths = []; for (let k = ymAdd(S.curMonth, -6); k <= S.curMonth; k = ymAdd(k, 1)) trendMonths.push(k);
+    const tr0 = ymLabel(trendMonths[0]), tr1 = ymLabel(trendMonths[trendMonths.length - 1]);
+    document.querySelector('.bdl-table thead th:nth-child(7)').textContent = `Sales trend (${tr0}–${tr1})`;
+    const sub = h => `<div class="ovtp-sub"><b>vs prior</b> ${h}</div>`;
+    document.getElementById('bdl-rows').innerHTML = list.length ? list.map(b => {
+      const c = b.c, p = b.p;
+      const pill = c.conv == null ? '<span class="ovtp-pill none">—</span>' : `<span class="ovtp-pill ${bc.conv != null && c.conv >= bc.conv ? 'good' : 'bad'}">${c.conv.toFixed(2)}%</span>`;
+      const col = b.doi == null ? '#ccd3d5' : b.doi < 30 ? '#B5473A' : b.doi < 45 ? '#C9772B' : '#2E7D5B';
+      const launchNote = b.launched ? ` <span style="color:var(--muted)">(launched ${ymLabel(b.launched)})</span>` : '';
+      let flag;
+      if (!b.invOk) flag = '<span class="bdl-flag bdl-f-none">No stock data</span>';
+      else if (b.build === 0) flag = '<span class="bdl-flag bdl-f-tight">Can\'t build</span>';
+      else if (b.doi != null && b.doi < 30) flag = '<span class="bdl-flag bdl-f-tight">Tight stock</span>';
+      else if (c.ss >= 50 && (c.conv || 0) < 2) flag = '<span class="bdl-flag bdl-f-watch">Low conversion</span>';
+      else if (b.doi != null && b.doi < 45) flag = '<span class="bdl-flag bdl-f-watch">Watch</span>';
+      else flag = '<span class="bdl-flag bdl-f-ok">Room to push</span>';
+      const comps = b.comps.map(x => `${esc(x.sku)}${x.qty > 1 ? ' ×' + x.qty : ''}`).join(' + ') || '—';
+      return `<tr>
+        <td><div class="bdl-pname">${esc(b.name)}<span class="bdl-tag">${b.type === 'multi' ? 'Multipack' : 'Mixed'}</span></div><div class="bdl-asin">${esc(b.asin)}</div></td>
+        <td class="bdl-comp">${comps}</td>
+        <td><div class="ovtp-big">${c.u == null ? '—' : c.u.toLocaleString()}</div>${sub(chg(c.u, p.u, !!b.launched))}</td>
+        <td><div class="ovtp-big">${c.s == null ? '—' : money(c.s)}</div>${sub(chg(c.s, p.s, !!b.launched))}</td>
+        <td class="ovtp-div"><div class="ovtp-big">${(c.ss || 0).toLocaleString()}</div>${sub(chg(c.ss, p.ss, !!b.launched))}</td>
+        <td>${pill}${sub(chg(c.conv, p.conv))}</td>
+        <td>${spark(trendMonths.map(k => (b.mon[k] && b.mon[k].s) || 0), '#6B7BA2')}<div class="bdl-trend">${chg(c.s, p.s, !!b.launched)} <span style="color:var(--muted)">vs ${priLabel}</span>${launchNote}</div></td>
+        <td class="ovtp-div"><div class="bdl-doi"><div class="bdl-doibar"><i style="width:${b.doi == null ? 0 : Math.min(b.doi / 90 * 100, 100)}%;background:${col}"></i></div><b>${fmtDays(b.doi)}</b><span class="bdl-lim">${esc(b.lim || '')}</span></div></td>
+        <td>${b.build == null ? '—' : b.build.toLocaleString()}</td>
+        <td>${flag}</td></tr>`;
+    }).join('') : `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted);">No bundles of this type on the master SKU list.</td></tr>`;
+
+    renderStack(list);
+    renderInsights(list, { tc, tp, bc, perLabel, priLabel });
+    renderFeas(list);
+    renderTrafficSelect(list);
+    renderTraffic();
+    const last = S.lastDate ? `${MON[+S.lastDate.slice(5, 7) - 1]} ${+S.lastDate.slice(8)}` : '—';
+    document.getElementById('bdl-stack-note').textContent = `Stacked by bundle. ${ymLabel(S.curMonth)} is partial (bundle report through ${last}).`;
+  }
+
+  function renderStack(list) {
+    const months = []; for (let k = ymAdd(S.curMonth, -4); k <= S.curMonth; k = ymAdd(k, 1)) months.push(k);
+    const svg = document.getElementById('bdl-stack'); if (!svg) return;
+    const W = 640, H = 230, L = 48, R = 10, T = 14, Bt = 28;
+    // 2026-12-29: top 5 bundles by sales in these months get their own color; the rest are grouped
+    // as "Other bundles" so brands with many bundles (Cloud Cafe) stay readable.
+    const sumM = b => months.reduce((t, k) => t + ((b.mon[k] && b.mon[k].s) || 0), 0);
+    const ranked = list.filter(b => sumM(b) > 0).sort((x, y) => sumM(y) - sumM(x));
+    let groups = ranked.slice(0, 5).map((b, i) => ({ name: b.name, color: BDL_COLORS[i], mon: b.mon }));
+    if (ranked.length > 5) {
+      const mon = {}; ranked.slice(5).forEach(b => months.forEach(k => { const e = b.mon[k]; if (e) { (mon[k] = mon[k] || { s: 0 }).s += e.s; } }));
+      groups.push({ name: `Other bundles (${ranked.length - 5})`, color: BDL_COLORS[6], mon });
+    }
+    list = groups;
+    const val = (b, k) => (b.mon[k] && b.mon[k].s) || 0;
+    const tot = months.map(k => list.reduce((a, b) => a + val(b, k), 0));
+    const raw = Math.max(...tot, 1) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 1.5, 2, 2.5, 5, 10].find(f => f * mag >= raw) * mag, mx = step * 4;
+    let g = '';
+    for (let i = 0; i <= 4; i++) { const y = T + (H - T - Bt) * (1 - i / 4); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(0,31,96,0.06)"/><text x="${L - 6}" y="${y + 4}" font-size="10" text-anchor="end" fill="#6B7BA2">${step * i >= 1000 ? '$' + (step * i / 1000).toFixed((step * i) % 1000 ? 1 : 0) + 'K' : '$' + Math.round(step * i)}</text>`; }
+    const bw = (W - L - R) / months.length;
+    months.forEach((k, j) => {
+      let y = H - Bt;
+      list.forEach(b => { const v = val(b, k), h = v / mx * (H - T - Bt); if (h > 0) { y -= h; g += `<rect x="${L + j * bw + bw * .22}" y="${y}" width="${bw * .56}" height="${h}" fill="${b.color}" stroke="#fff" stroke-width="1"><title>${esc(b.name)} · ${ymLabel(k)}: ${money(v)}</title></rect>`; } });
+      g += `<text x="${L + j * bw + bw / 2}" y="${H - Bt - (tot[j] / mx) * (H - T - Bt) - 5}" font-size="11" text-anchor="middle" fill="#001F60" font-weight="700">${money(tot[j])}</text>`;
+      g += `<text x="${L + j * bw + bw / 2}" y="${H - 10}" font-size="11" text-anchor="middle" fill="#6B7BA2">${ymLabel(k)}${k === S.curMonth ? '*' : ''}</text>`;
+    });
+    svg.innerHTML = g;
+    document.getElementById('bdl-stack-legend').innerHTML = list.map(b => `<span><i style="background:${b.color}"></i>${esc(b.name)}</span>`).join('');
+  }
+
+  function renderInsights(list, ctx) {
+    const out = [];
+    const total = ctx.tc.s;
+    // 1. What carries the page
+    if (total > 0) {
+      const top = list.filter(b => b.c.s > 0).slice(0, 2);
+      const shareTop = top.reduce((a, b) => a + b.c.s, 0) / total * 100;
+      if (top.length && shareTop >= 50) {
+        const convs = top.map(b => b.c.conv).filter(v => v != null);
+        const cTxt = convs.length ? ` ${top.length > 1 ? 'They convert' : 'It converts'} at ${convs.map(v => v.toFixed(1) + '%').join(' and ')}${ctx.bc.conv != null ? `, vs ${BDL_BRAND_LABEL}'s ${ctx.bc.conv.toFixed(1)}% overall` : ''}.` : '';
+        out.push(['strong', `${top.length > 1 ? 'Two bundles carry the page' : 'One bundle carries the page'}`, `${top.map(b => esc(b.name)).join(' and ')} ${top.length > 1 ? 'are' : 'is'} ${shareTop.toFixed(0)}% of bundle sales in ${ctx.perLabel}.${cTxt}`]);
+      }
+    }
+    // 2. Tight stock (grouped by limiting SKU)
+    const tightBy = {};
+    list.filter(b => b.invOk && b.doi != null && b.doi < 30).forEach(b => { (tightBy[b.lim] = tightBy[b.lim] || []).push(b); });
+    Object.entries(tightBy).sort((a, b) => a[1][0].doi - b[1][0].doi).slice(0, 1).forEach(([sku, bs]) => {
+      const nm = S.nameBySku[sku] ? ` (${esc(S.nameBySku[sku])})` : '';
+      out.push(['risk', `${esc(sku)}${nm} is tight`, `${Math.round(bs[0].doi)} days of cover, enough for about ${bs[0].build.toLocaleString()} more ${esc(bs[0].name)}. It limits ${bs.map(b => esc(b.name)).join(' and ')}.`]);
+    });
+    // 3. Visits but no sales
+    const dead = list.filter(b => b.c.u === 0 && b.c.ss >= 50).sort((a, b) => b.c.ss - a.c.ss)[0];
+    if (dead) out.push(['opp', 'Visits but no sales', `${esc(dead.name)} got ${dead.c.ss.toLocaleString()} sessions in ${ctx.perLabel} and sold 0 units. Check the price and listing.`]);
+    // 4. Fading
+    const fading = list.filter(b => b.p.ss >= 50 && b.c.ss <= b.p.ss * 0.6).sort((a, b) => (a.c.ss / a.p.ss) - (b.c.ss / b.p.ss))[0];
+    if (fading && out.length < 4) out.push(['info', `${esc(fading.name)} is fading`, `Sessions fell from ${fading.p.ss.toLocaleString()} in ${ctx.priLabel} to ${fading.c.ss.toLocaleString()} in ${ctx.perLabel}${fading.c.u != null && fading.p.u != null ? `, and units went from ${fading.p.u} to ${fading.c.u}` : ''}.`]);
+    // 5. Growing
+    const growing = list.filter(b => !b.launched && b.p.s > 0 && b.c.s >= b.p.s * 1.5).sort((a, b) => (b.c.s / b.p.s) - (a.c.s / a.p.s))[0];
+    if (growing && out.length < 4) out.push(['strong', `${esc(growing.name)} is growing`, `Sales went from ${money(growing.p.s)} in ${ctx.priLabel} to ${money(growing.c.s)} in ${ctx.perLabel}.`]);
+    document.getElementById('bdl-ins').innerHTML = out.length ? out.map(([t, b, s]) => `<div class="bdl-insi bdl-t-${t}"><b>${b}</b><span>${s}</span></div>`).join('') : '<div class="bdl-note">Nothing unusual this period.</div>';
+  }
+
+  function renderFeas(list) {
+    const by = {};
+    list.filter(b => b.invOk && b.limRow).forEach(b => { const e = by[b.lim] = by[b.lim] || { row: b.limRow, bs: [] }; e.bs.push(b); });
+    const items = Object.entries(by).sort((a, b) => (a[1].row.days === '' ? 1e9 : a[1].row.days) - (b[1].row.days === '' ? 1e9 : b[1].row.days)).slice(0, 3);
+    document.getElementById('bdl-feas').innerHTML = items.length ? items.map(([sku, e]) => {
+      const d = e.row.days === '' ? null : e.row.days;
+      const col = d == null ? 'var(--muted)' : d < 30 ? '#B5473A' : d < 45 ? '#C9772B' : '#2E7D5B';
+      const soon = e.row.sellSoon ? ` and ${e.row.sellSoon.toLocaleString()} arriving soon` : '';
+      const advice = d == null ? 'No recent sales to measure cover against.' : d < 30 ? 'A promotion would pull from single-unit stock. Check inbound first.' : d < 45 ? 'Fine at today\'s bundle pace. Watch it before a bigger push.' : 'Has the most room to push.';
+      return `<div class="bdl-fc"><div class="k">${esc(sku)}${S.nameBySku[sku] ? ' · ' + esc(S.nameBySku[sku]) : ''}</div><div class="s" style="color:${col}">${d == null ? '—' : Math.round(d) + ' days'}</div><div class="w">${(e.row.available || 0).toLocaleString()} available${soon}. Limits ${e.bs.map(b => esc(b.name)).join(', ')}. ${advice}</div></div>`;
+    }).join('') : '<div class="bdl-note">No stock data for these bundles yet.</div>';
+  }
+
+  function renderTrafficSelect(list) {
+    const sel = document.getElementById('bdl-trf-sel'); if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '<option value="all">All bundles</option>' + list.map(b => `<option value="${b.asin}">${esc(b.name)}</option>`).join('');
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    S.trfList = list;
+  }
+  function renderTraffic() {
+    const sel = document.getElementById('bdl-trf-sel'), canvas = document.getElementById('bdl-trf-chart');
+    if (!sel || !canvas || typeof Chart === 'undefined') return;
+    const list = sel.value === 'all' ? (S.trfList || []) : (S.trfList || []).filter(b => b.asin === sel.value);
+    const months = []; for (let k = ymAdd(S.curMonth, -6); k <= S.curMonth; k = ymAdd(k, 1)) months.push(k);
+    const cell = k => { let u = 0, ss = 0; list.forEach(b => { const e = b.mon[k]; if (e) { u += e.u; ss += e.ss; } }); return { u: k >= S.firstCovered ? u : null, ss }; };
+    const metric = S.metric;
+    const val = x => metric === 'sessions' ? x.ss : metric === 'units' ? x.u : (x.u != null && x.ss ? x.u / x.ss * 100 : null);
+    const f = metric === 'conv' ? (v => v == null ? '—' : v.toFixed(1) + '%') : (v => v == null ? '—' : Math.round(v).toLocaleString());
+    const data = months.map(k => val(cell(k)));
+    const labels = months.map(k => ymLabel(k) + (k === S.curMonth ? '*' : ''));
+    const ds = [{ label: sel.value === 'all' ? 'All bundles' : (list[0] ? list[0].name : ''), data, borderColor: '#24e9a3', backgroundColor: 'rgba(36,233,163,0.08)', fill: true, tension: .25, borderWidth: 2.5, pointRadius: 3, spanGaps: false,
+      segment: { borderDash: c => c.p1DataIndex === months.length - 1 ? [5, 4] : undefined } }];
+    if (metric === 'conv') ds.push({ label: `${BDL_BRAND_LABEL} overall`, data: months.map(k => { const t = S.brand[k]; return t && t.ss ? t.u / t.ss * 100 : null; }), borderColor: '#001f60', borderDash: [2, 3], pointRadius: 0, borderWidth: 1.5, fill: false, tension: .25 });
+    const tick = { font: { family: 'DM Sans, sans-serif', size: 10 }, color: '#6B7BA2' };
+    const opts = { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#fff', borderColor: 'rgba(0,31,96,0.1)', borderWidth: 1, titleColor: '#001F60', bodyColor: '#6B7BA2', padding: 12, boxWidth: 8, boxHeight: 8,
+        titleFont: { family: 'DM Sans, sans-serif', size: 11, weight: '600' }, bodyFont: { family: 'DM Sans, sans-serif', size: 11 }, callbacks: { label: c => ` ${c.dataset.label}: ${f(c.parsed.y)}` } } },
+      scales: { x: { border: { display: false }, grid: { display: false }, ticks: tick }, y: { beginAtZero: true, border: { display: false }, grid: { color: 'rgba(0,31,96,0.05)' }, ticks: Object.assign({ callback: f }, tick) } } };
+    if (S.chart) { S.chart.data.labels = labels; S.chart.data.datasets = ds; S.chart.options = opts; S.chart.update(); }
+    else S.chart = new Chart(canvas, { type: 'line', data: { labels, datasets: ds }, options: opts });
+    document.getElementById('bdl-trf-legend').innerHTML = ds.map(x => `<span><i style="background:${x.borderColor};height:3px;width:16px;"></i>${esc(x.label)}</span>`).join('');
+    const cur = periodMonths(S.period), pri = cur.map(k => ymAdd(k, -S.period));
+    const sumP = ms => ms.reduce((a, k) => { const c = cell(k); return { u: (a.u == null || c.u == null) ? null : a.u + c.u, ss: a.ss + c.ss }; }, { u: 0, ss: 0 });
+    const a = val(sumP(cur)), p = pri.every(k => k >= S.firstCovered) ? val(sumP(pri)) : null;
+    const perLabel = cur.length === 1 ? ymLabelY(cur[0]) : `${ymLabel(cur[0])}–${ymLabel(cur[cur.length - 1])}`;
+    const priLabel = pri.length === 1 ? ymLabelY(pri[0]) : `${ymLabel(pri[0])}–${ymLabel(pri[pri.length - 1])}`;
+    const last = S.lastDate ? `${MON[+S.lastDate.slice(5, 7) - 1]} ${+S.lastDate.slice(8)}` : '—';
+    document.getElementById('bdl-trf-note').innerHTML = `Monthly · ${perLabel}: <b>${f(a)}</b> &nbsp;·&nbsp; ${chg(a, p, true)} vs ${priLabel} &nbsp;·&nbsp; ${ymLabel(S.curMonth)}* is partial${metric === 'sessions' ? '' : ` (bundle report through ${last})`}`;
+  }
+
+  function wire() {
+    if (S.wired) return; S.wired = true;
+    const seg = (id, attr, fn) => document.querySelectorAll(`#${id} button`).forEach(bt => bt.addEventListener('click', () => {
+      document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('active', x === bt)); fn(bt.dataset[attr]);
+    }));
+    seg('bdl-period', 'p', v => { S.period = +v; render(); });
+    seg('bdl-type', 't', v => { S.type = v; render(); });
+    seg('bdl-trf-metric', 'm', v => { S.metric = v; renderTraffic(); });
+    const sel = document.getElementById('bdl-trf-sel'); if (sel) sel.addEventListener('change', renderTraffic);
+  }
+
+  // Open via showPage too (e.g. when another page or an embedding frame calls showPage('bundles')).
+  if (typeof window.showPage === 'function' && !window.showPage._bdl) {
+    const _sp = window.showPage;
+    window.showPage = function (id) { const r = _sp.apply(this, arguments); if (id === 'bundles' && window.initBundlesPage) window.initBundlesPage(); return r; };
+    window.showPage._bdl = true;
+  }
+  window.initBundlesPage = async function () {
+    wire();
+    if (S.loaded) { render(); return; }
+    if (!S.loading) S.loading = load().catch(e => { console.warn('[Bundles] load failed:', e.message); S.loading = null; throw e; });
+    try { await S.loading; render(); }
+    catch (e) { const tb = document.getElementById('bdl-rows'); if (tb) tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted);">Couldn't load bundle data. Refresh to try again.</td></tr>`; }
+  };
+})();
+</script>
 </body>
 </html>
