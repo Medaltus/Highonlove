@@ -6971,6 +6971,7 @@ window.SVGCanvas=exports;})();
     <!-- Top-level tabs -->
     <div class="channel-tabs">
       <button class="ch-tab active" onclick="showChannel('ppc','ppc-insights',this)">Ads Insights</button>
+      <button class="ch-tab" onclick="showChannel('ppc','ppc-changes',this)">Changes &amp; Results</button>
       <button class="ch-tab" onclick="showChannel('ppc','ppc-creatives',this)">Creatives</button>
       <button class="ch-tab" onclick="showChannel('ppc','ppc-team',this)">Ads ↔ Brand Team</button>
       <button class="ch-tab" onclick="showChannel('ppc','ppc-context',this)">Blended Context</button>
@@ -6985,6 +6986,11 @@ window.SVGCanvas=exports;})();
          out on page load from the nightly sheets (Ads Detail Cache,
          Ad Search Terms, Advertising Cache, Daily Business Report).
          Rendered by window.initAdsInsights(). -->
+    <!-- ── CHANGES & RESULTS (added 2026-12-30 per Jaclyn) — campaign changes on a spend / sales timeline, targets, report cards. Rendered by window.initAdsChanges(). -->
+    <div class="channel-page" id="ppc-changes">
+      <div id="ach-root"><div class="ppc-card" style="color:var(--muted);">Loading ad changes…</div></div>
+    </div>
+
     <div class="channel-page active" id="ppc-insights">
       <div id="ai-root"><div class="ppc-card" style="color:var(--muted);">Loading ads data…</div></div>
     </div>
@@ -30613,6 +30619,594 @@ function asRender() {
     if (!S.loading) S.loading = load().catch(e => { console.warn('[Bundles] load failed:', e.message); S.loading = null; throw e; });
     try { await S.loading; render(); }
     catch (e) { const tb = document.getElementById('bdl-rows'); if (tb) tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted);">Couldn't load bundle data. Refresh to try again.</td></tr>`; }
+  };
+})();
+</script>
+<script>
+// PPC → Changes & Results settings for this dashboard (2026-12-30 per Jaclyn)
+window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on love"], "termsGid": "1160542454", "snapshotGid": "1796188035", "bidRecsTab": "ads_bid_recs_hol"};
+</script>
+<style>
+/* PPC → Changes & Results — 2026-12-29 per Jaclyn (from mockup v2) */
+#ppc-changes{--ach-sand:#F4DFD0;--ach-slate:#6B7BA2;--ach-silver:#CCD3D5;}
+#ppc-changes .ppc-card{background:var(--white,#fff);border:1px solid var(--border);border-radius:var(--radius,12px);padding:20px;}
+#ppc-changes .ach-note{background:#FFF8E6;border:1px dashed #E2C77A;color:#7A5B12;border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:14px;line-height:1.5;}
+#ppc-changes .ach-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+#ppc-changes .ach-muted{font-size:12px;color:var(--muted);}
+#ppc-changes .ach-seg{display:inline-flex;background:var(--bg);border:1px solid var(--border2);border-radius:999px;padding:3px;gap:2px;}
+#ppc-changes .ach-seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit;}
+#ppc-changes .ach-seg button.on{background:var(--navy);color:#fff;}
+#ppc-changes .ach-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:14px;}
+#ppc-changes .ach-cb{flex:0 0 200px;text-align:left;background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;cursor:pointer;font-family:inherit;color:var(--navy);display:flex;flex-direction:column;gap:5px;}
+#ppc-changes .ach-cb:hover{border-color:var(--slate);}
+#ppc-changes .ach-cb.on{border-color:var(--navy);box-shadow:0 0 0 2px rgba(0,31,96,.12);}
+#ppc-changes .ach-cb .n{font-weight:700;font-size:12px;line-height:1.3;min-height:31px;}
+#ppc-changes .ach-cb .r{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+#ppc-changes .ach-cb .r b{color:var(--navy);}
+#ppc-changes .ach-cb.all{flex-basis:150px;}
+#ppc-changes .ach-cb.all.on{background:var(--navy);color:#fff;}
+#ppc-changes .ach-cb.all.on .r,#ppc-changes .ach-cb.all.on .r b{color:#fff;}
+#ppc-changes .ach-tt-badge{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;text-transform:uppercase;}
+#ppc-changes .ach-tt-badge.auto{background:#F4DFD0;color:#7a4f33;}
+#ppc-changes .ach-tt-badge.manual{background:#E5E9F2;color:var(--navy);}
+#ppc-changes .ach-tt-badge.display{background:#ECEEF4;color:var(--muted);}
+#ppc-changes .ach-cb .badges{display:flex;gap:4px;align-items:center;}
+#ppc-changes .ach-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;}
+#ppc-changes .ach-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+#ppc-changes .ach-kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;}
+#ppc-changes .ach-kl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;}
+#ppc-changes .ach-kv{font-size:22px;font-weight:700;font-family:var(--font-bold);margin-top:4px;color:var(--navy);}
+#ppc-changes .ach-kd{font-size:11.5px;color:var(--muted);margin-top:3px;}
+#ppc-changes .ach-term{border-bottom:1px dotted var(--slate);cursor:help;}
+#ppc-changes .ach-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;}
+#ppc-changes .ach-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
+#ppc-changes .ach-sel{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+#ppc-changes .ach-sel h2{margin:0;font-size:18px;font-family:var(--font-bold);}
+#ppc-changes .ach-f{font-size:11px;color:var(--muted);margin-top:2px;}
+#ppc-changes .ach-light{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;white-space:nowrap;}
+#ppc-changes .ach-light i{width:10px;height:10px;border-radius:50%;display:inline-block;}
+#ppc-changes .ach-back{font-size:12px;color:var(--slate);cursor:pointer;font-weight:700;border:0;background:none;font-family:inherit;padding:0;}
+#ppc-changes .ach-defense{font-size:12px;background:#EEF0F6;border-radius:8px;padding:8px 10px;margin-top:10px;}
+#ppc-changes .ach-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+#ppc-changes .ach-filters button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit;}
+#ppc-changes .ach-filters button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+#ppc-changes .ach-list{display:flex;flex-direction:column;gap:10px;}
+#ppc-changes .ach-m{display:grid;grid-template-columns:92px 1fr 230px 130px;gap:14px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+#ppc-changes .ach-m .d{font-weight:700;}
+#ppc-changes .ach-m .d small{display:block;color:var(--muted);font-weight:400;font-size:11px;}
+#ppc-changes .ach-m .what b{display:block;font-size:13px;}
+#ppc-changes .ach-m .what span{font-size:12px;color:var(--muted);}
+#ppc-changes .ach-ba{font-size:12px;line-height:1.6;}
+#ppc-changes .ach-ba .lbl{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;}
+#ppc-changes .ach-up{color:#128a63;font-weight:700;}
+#ppc-changes .ach-dn{color:#db372d;font-weight:700;}
+#ppc-changes .ach-v{display:inline-block;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;text-align:center;}
+#ppc-changes .ach-v.helped{background:rgba(36,233,163,.16);color:#128a63;}
+#ppc-changes .ach-v.hurt{background:rgba(219,55,45,.10);color:#db372d;}
+#ppc-changes .ach-v.mixed{background:#ECEEF4;color:var(--navy);}
+#ppc-changes .ach-v.paused{background:#E5E9F2;color:var(--navy);}
+#ppc-changes .ach-v.early,#ppc-changes .ach-v.nodata{background:var(--bg);color:var(--muted);}
+#ppc-changes .ach-chip{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px;}
+#ppc-changes .k-budget{background:var(--ach-sand);color:#7a4f33;}
+#ppc-changes .k-bid{background:#E5E9F2;color:var(--navy);}
+#ppc-changes .k-status{background:var(--navy);color:#fff;}
+#ppc-changes .k-placement{background:var(--ach-silver);color:var(--navy);}
+#ppc-changes .k-keywords{background:#DDE8F0;color:#24496b;}
+#ppc-changes .k-negatives{background:#F2E3E3;color:#7a3434;}
+#ppc-changes .ach-gloss{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+#ppc-changes .ach-gloss div{background:var(--bg);border-radius:10px;padding:12px;font-size:12px;line-height:1.5;}
+#ppc-changes .ach-gloss b{display:block;font-size:13px;margin-bottom:2px;}
+#ppc-changes .ach-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+#ppc-changes .ach-cc{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;}
+#ppc-changes .ach-cc .t{font-weight:700;font-size:14px;line-height:1.3;}
+#ppc-changes .ach-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);border-radius:8px;padding:8px;}
+#ppc-changes .ach-stats div{font-size:11px;color:var(--muted);}
+#ppc-changes .ach-stats b{display:block;color:var(--navy);font-size:14px;}
+#ppc-changes .ach-cl{font-size:12px;border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center;}
+#ppc-changes .ach-open{margin-top:auto;border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:12px;color:var(--navy);cursor:pointer;font-family:inherit;}
+#ppc-changes .ach-open:hover{background:var(--navy);color:#fff;}
+#ppc-changes .ach-tg-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+#ppc-changes .ach-search{border:1px solid var(--border2);border-radius:999px;padding:7px 14px;font-size:12.5px;font-family:inherit;color:var(--navy);min-width:220px;}
+#ppc-changes .ach-tt{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;table-layout:fixed;min-width:1050px;}
+#ppc-changes .ach-tt td{overflow-wrap:anywhere;}
+#ppc-changes .ach-tt th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;}
+#ppc-changes .ach-tt th:first-child{border-top-left-radius:8px;}#ppc-changes .ach-tt th:last-child{border-top-right-radius:8px;}
+#ppc-changes .ach-tt td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--navy);}
+#ppc-changes .ach-tt tr:nth-child(even) td{background:var(--bg);}
+#ppc-changes .ach-tt .off td{color:var(--muted);}
+#ppc-changes .ach-type{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#E5E9F2;color:var(--navy);white-space:nowrap;}
+#ppc-changes .ach-type.neg{background:#F2E3E3;color:#7a3434;}
+#ppc-changes .ach-tscroll{max-height:460px;overflow:auto;border-radius:8px;}
+#ppc-changes .ach-explain{font-size:12px;color:#4A5063;background:var(--bg);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;}
+@media(max-width:1000px){#ppc-changes .ach-m{grid-template-columns:1fr;}#ppc-changes .ach-kpis,#ppc-changes .ach-gloss,#ppc-changes .ach-grid3{grid-template-columns:1fr 1fr;}}
+</style>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// PPC → CHANGES & RESULTS — added 2026-12-29 per Jaclyn (mockup v2).
+// For the team running ads without a specialist: every campaign change in
+// plain words, pinned on a spend / sales chart, with the campaign's results
+// the 7 days before vs the 7 days after.
+//   Changes  = Advertising sheet → "ads_change_log" (Helium 10 history
+//              backfill + daily Amazon Ads snapshot cron), filtered to
+//              campaigns whose name contains this brand's name.
+//   Results  = Ads Detail Cache: "<brand> placement" (Sponsored Products by
+//              campaign × day), "<brand> sb" (Sponsored Brands, from
+//              Nov 16 2026), "<brand> asin" Sponsored Display rows.
+// Labels: Looks good = ad sales up ≥15% without ACoS rising >8 pts, or ACoS
+// down >8 pts without sales falling >10%; Worth a look = sales down ≥25%
+// without ACoS improving, or ACoS up >12 pts; Turned off = campaign paused;
+// Too early = under 7 days of results since; else Mixed. They describe what
+// happened after a change, not proof the change caused it.
+// Health light (ACoS over the selected range): ≤30% Healthy, ≤45% Watch it,
+// otherwise Costly.
+// ═══════════════════════════════════════════════════════════════════
+(function () {
+  // Per-dashboard settings (set just above this module): brand tab in the Ads
+  // Detail / Search Terms caches, words that appear in this brand's campaign
+  // names, and which ad account's snapshot / suggested-bid tabs to read.
+  const CFG = window.ACH_CFG || {};
+  const BRAND = CFG.brand || ((typeof INV_BRAND_LABEL !== 'undefined' && INV_BRAND_LABEL) ? INV_BRAND_LABEL : 'Skinuva');
+  const BRAND_KEY = String(BRAND).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const DETAIL_SHEET = '1IqWkD-bmRktYLmOTBZyW3MWF0Ujo9754eRbHMLpb23c';
+  const DETAIL_TAB = CFG.tab || BRAND_KEY;
+  const NAME_KEYS = (CFG.nameKeys && CFG.nameKeys.length ? CFG.nameKeys : [BRAND_KEY]).map(k => String(k).toLowerCase().replace(/'/g, ''));
+  const TERMS_SHEET = '1N1OwnBLJ_KUZrz1kq5itQO9qKG0KaXhMmY6FFfdBo3o';
+  const ADV_SHEET = '13cN301QZxkEGy6-8LfdzB8zmsHhUKwZqz6lsXKUJcnI', CHANGE_GID = '664530737';
+  // Daily Amazon Ads snapshot tab: "ads_snapshot" (NewDerm account) / "ads_snapshot_hol" (High On Love).
+  const SNAPSHOT_GID = CFG.snapshotGid || '116479820';
+  // Amazon suggested bids tab: "ads_bid_recs" (NewDerm) / "ads_bid_recs_hol" (High On Love), from api/cron/ads-bid-recs.js.
+  const BIDRECS_TAB = CFG.bidRecsTab || 'ads_bid_recs';
+  const S = { loaded: false, loading: null, sel: null, kind: 'all', day: null, range: 30, chart: null, cardCharts: [], showAll: false, view: 'timeline' };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(/[$,%\s]/g, '')); return isNaN(x) ? 0 : x; };
+  const money = v => '$' + Math.round(v).toLocaleString();
+  const acos = x => x[1] ? x[0] / x[1] * 100 : null;
+  const fmtD = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const wk = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
+  const addDays = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
+  const pct = (a, b) => { if (!b) return a ? '<span class="ach-up">new</span>' : '—'; const v = Math.round((a - b) / b * 100); return `<span class="${v >= 0 ? 'ach-up' : 'ach-dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}%</span>`; };
+  const ACOS = '<span class="ach-term" title="Ad spend ÷ ad sales. $30 spent for $100 of sales = 30%. Lower = each sale costs less in ads.">ACoS</span>';
+  const VLAB = { paused: 'Turned off', helped: 'Looks good', hurt: 'Worth a look', mixed: 'Mixed', early: 'Too early to tell', nodata: 'No results data' };
+  const VTIP = { paused: 'Campaign was switched off, so its spend and sales stop. Check that other campaigns picked up the sales.', helped: 'Sales rose or each sale got cheaper in the week after.', hurt: 'Sales fell or each sale got more expensive in the week after. Check whether to undo it.', mixed: 'Some numbers up, some down.', early: 'Less than 7 days of results so far.', nodata: 'No results report for this ad type on these dates.' };
+  const verdictHtml = v => `<span class="ach-v ${v}" title="${VTIP[v]}">${VLAB[v]}</span>`;
+  const csv = (id, opts) => {
+    const u = opts.gid && !opts.sheet
+      ? `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&gid=${opts.gid}&tq=${encodeURIComponent(opts.tq || '')}&_cb=${Date.now()}`
+      : `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(opts.sheet)}${opts.tq ? '&tq=' + encodeURIComponent(opts.tq) : ''}&_cb=${Date.now()}`;
+    return fetch(u).then(r => r.ok ? r.text() : '').then(t => parseCsvToRows(t)).catch(() => []);
+  };
+
+  function plain(n) {
+    const s = String(n || '').toLowerCase(), bk = BRAND_KEY;
+    const prod = s.includes('scar+') ? 'Scar+' : s.includes('scar') ? 'Scar' : (s.includes('bruise') || /\barc\b/.test(s)) ? 'Bruise' : s.includes('brite') ? 'Brite' : s.includes('stretch') ? 'Stretch' : '';
+    const t = /(^|[\s-])sb([\s-]|$)/.test(s) ? 'Brand banner ad' : /(^|[\s-])sd([\s-]|$)/.test(s) ? 'Display ad' : 'Product ad';
+    const tg = s.includes('branded main') ? `people searching "${BRAND}"` : s.includes('branded/nb') ? `${BRAND} + general searches` : /\bbrand(ed)?\b/.test(s) && !/non-?brand|\bnb\b/.test(s) ? `people searching "${BRAND}"`
+      : s.includes('competitor') ? 'shown on competitor listings' : (s.includes('non-branded') || /\bnb\b/.test(s)) ? 'general searches' + (s.includes('exact') ? ' (exact words)' : s.includes('phrase') ? ' (phrases)' : '')
+      : (/\bauto\b|\b- a\b|- a -/.test(s) || s.replace(/[^a-z0-9]/g, '') === bk) ? 'Amazon picks the searches' : s.includes('product') ? 'shown on product pages' : s.includes('store') ? 'sends shoppers to the brand store' : s.includes('video') ? 'video ad' : 'chosen keywords';
+    let p2 = prod;
+    if (!p2) {
+      // Other brands: first campaign-name segment that isn't the brand, ad type, match type, version or date.
+      const skip = /^(sp|sb|sd|m|a|auto|manual|kw|kws|phrase|exact|broad|nb|branded|non-branded|product|products targeted|product targeting|competitor|video|store|v\d+|\d+[./]\d+)$/i;
+      const segs = String(n || '').split(/\s+-\s+/).map(x => x.replace(/\b(v\d+|\d{1,2}[./]\d{2})\b/gi, '').replace(/\s{2,}/g, ' ').trim()).filter(Boolean);
+      const brandish = x => x.toLowerCase().replace(/[^a-z0-9]/g, '').includes(BRAND_KEY) || NAME_KEYS.some(k => x.toLowerCase().includes(k));
+      p2 = segs.filter(x => !skip.test(x) && !brandish(x) && x.length <= 40).map(x => x.replace(/_/g, ' ')).slice(0, 2).join(' · ') || 'All products';
+    }
+    return [p2, t, tg].join(' · ');
+  }
+  // Join key between the snapshot (targets) and the search-term report (keyword column).
+  function kwText(t) {
+    const s = String(t || '').toLowerCase().trim();
+    const asin = s.match(/b0[a-z0-9]{8}/); if (asin && /asin|product|^b0/.test(s)) return 'asin:' + asin[0];
+    if (/close-match|queryhighrelmatches|query_high_rel/.test(s)) return 'auto:close';
+    if (/loose-match|querybroadrelmatches|query_broad_rel/.test(s)) return 'auto:loose';
+    if (/substitutes|asinsubstituterelated|asin_substitute/.test(s)) return 'auto:subs';
+    if (/complements|asinaccessoryrelated|asin_accessory/.test(s)) return 'auto:comp';
+    return s.replace(/\s+/g, ' ');
+  }
+  function kwKey(campaign, keyword, match) {
+    const c = String(campaign || '').toLowerCase().trim(); const k = kwText(keyword); if (!c || !k) return '';
+    const m = String(match || '').toUpperCase().replace('NEGATIVE_', '');
+    const mm = /^(EXACT|PHRASE|BROAD)$/.test(m) && !/^(asin|auto):/.test(k) ? m : '';
+    return `${c}|${k}|${mm}`;
+  }
+  // Auto vs manual: SP campaigns from Amazon's targeting type (snapshot); fallback on the name.
+  function campType(cid, name) {
+    const n = String(name || '').toLowerCase();
+    if (/(^|[\s-])sd([\s-]|$)/.test(n)) return 'display';
+    const t = S.targetingType && S.targetingType[String(cid)];
+    if (t === 'AUTO') return 'auto'; if (t === 'MANUAL') return 'manual';
+    return /\bauto\b|- a -|- a$/.test(n) ? 'auto' : 'manual';
+  }
+  const typeBadge = (cid, name) => { const t = campType(cid, name); return `<span class="ach-tt-badge ${t}" title="${t === 'auto' ? 'Auto campaign: Amazon picks the searches and products the ad shows for. Watch its search terms closely.' : t === 'manual' ? 'Manual campaign: we pick the keywords and products.' : 'Display campaign: shown to audiences / on product pages.'}">${t}</span>`; };
+  // plain() from the name, but trust Amazon's auto / manual setting over name guesses.
+  function plainFor(cid, name) {
+    const base = plain(name), t = campType(cid, name), parts = base.split(' · ');
+    if (t === 'auto') parts[parts.length - 1] = 'Amazon picks the searches';
+    else if (t === 'manual' && /Amazon picks the searches/.test(parts[parts.length - 1])) parts[parts.length - 1] = 'chosen keywords';
+    else if (t === 'display') parts[parts.length - 1] = 'follows shoppers to product pages & other sites';
+    return parts.join(' · ');
+  }
+  const isDefense = n => /branded main/i.test(n) || (/\bbrand(ed)?\b/i.test(n) && !/non-?brand|\bnb\b|branded\/nb/i.test(n));
+
+  // change_type → filter group
+  const KIND = t => /^budget$/.test(t) ? 'budget' : /^status$/.test(t) || /campaign_(created|archived)/.test(t) ? 'status' : /^placement$/.test(t) ? 'placement' : /^bid$/.test(t) ? 'bid' : /negative/.test(t) ? 'negatives' : 'keywords';
+  const KIND_ORDER = ['status', 'budget', 'placement', 'bid', 'keywords', 'negatives'];
+
+  function summarize(rows) {
+    const parts = [], by = {};
+    rows.forEach(r => { (by[r.kind] = by[r.kind] || []).push(r); });
+    KIND_ORDER.forEach(k => {
+      const rs = by[k]; if (!rs) return;
+      if (k === 'budget') { const r = rs[rs.length - 1]; parts.push(`Daily budget $${Math.round(num(r.old_value))} → $${Math.round(num(r.new_value))}`); }
+      else if (k === 'status') {
+        const r = rs[rs.length - 1];
+        if (/campaign_created/.test(r.change_type)) parts.push('New campaign');
+        else if (/archived/.test(r.change_type)) parts.push('Campaign archived');
+        else parts.push(/paus/i.test(r.new_value) ? 'Turned off' : /enab/i.test(r.new_value) ? 'Turned on' : `Status ${r.old_value} → ${r.new_value}`);
+      }
+      else if (k === 'placement') { const r = rs[rs.length - 1]; const lab = /product/i.test(r.field) ? 'Product-page boost' : /rest/i.test(r.field) ? 'Rest-of-search boost' : 'Top-of-search boost'; parts.push(`${lab} ${Math.round(num(r.old_value))}% → ${Math.round(num(r.new_value))}%`); }
+      else if (k === 'bid') {
+        const ups = rs.filter(r => num(r.new_value) > num(r.old_value)).length, n = rs.length;
+        const dir = ups === n ? 'raised' : ups === 0 ? 'lowered' : 'adjusted';
+        parts.push(n === 1 ? `Bid on "${(rs[0].target || 'a target').slice(0, 40)}" ${dir} $${num(rs[0].old_value).toFixed(2)} → $${num(rs[0].new_value).toFixed(2)}` : `${n} keyword bids ${dir}`);
+      }
+      else if (k === 'keywords') {
+        const add = rs.filter(r => /_added/.test(r.change_type)).length, rem = rs.filter(r => /_removed/.test(r.change_type)).length, st = rs.length - add - rem;
+        if (add) parts.push(`${add} keyword${add > 1 ? 's' : ''} / target${add > 1 ? 's' : ''} added`);
+        if (rem) parts.push(`${rem} keyword${rem > 1 ? 's' : ''} / target${rem > 1 ? 's' : ''} removed`);
+        if (st) parts.push(`${st} keyword${st > 1 ? 's' : ''} turned on/off`);
+      }
+      else if (k === 'negatives') {
+        const add = rs.filter(r => /_added/.test(r.change_type)).length, rem = rs.length - add;
+        if (add) parts.push(`${add} negative keyword${add > 1 ? 's' : ''} added (searches we stop showing for)`);
+        if (rem) parts.push(`${rem} negative keyword${rem > 1 ? 's' : ''} removed`);
+      }
+    });
+    return parts.join(' · ');
+  }
+
+  async function load() {
+    const brandTq = `select B,C,F,G,H,I,J,N,P,Q,R,S,V where ${NAME_KEYS.map(k => `lower(I) contains '${k}'`).join(' or ')}`;
+    const st = CFG.termsGid ? { fileId: TERMS_SHEET, gid: CFG.termsGid } : ((window.SHEET_CFG && window.SHEET_CFG.SHEET_AD_SEARCH_TERMS) || {});
+    const [chg, sp, sb, sd, snap, recs, terms] = await Promise.all([
+      csv(ADV_SHEET, { gid: CHANGE_GID, tq: brandTq }),
+      csv(DETAIL_SHEET, { sheet: `${DETAIL_TAB} placement`, tq: 'select A,B,C,H,I,J' }),
+      csv(DETAIL_SHEET, { sheet: `${DETAIL_TAB} sb`, tq: 'select A,C,D,G,H,I' }),
+      csv(DETAIL_SHEET, { sheet: `${DETAIL_TAB} asin`, tq: "select A,C,D,J,K,L where B='sd'" }),
+      csv(ADV_SHEET, { gid: SNAPSHOT_GID, tq: 'select *' }),
+      csv(ADV_SHEET, { sheet: BIDRECS_TAB, tq: 'select A,F,G,H,I' }),
+      // Per-keyword results: Ad Search Terms Cache (Sponsored Products + Brands, by search term × keyword × day).
+      st.fileId ? csv(st.fileId, { gid: st.gid, tq: 'select B,C,D,E,G,M,P,Q' }) : Promise.resolve([]),
+    ]);
+    const perf = {}, names = {}; let lastDate = '', firstDate = '';
+    const add = (r) => {
+      const d = String(r.date || '').slice(0, 10), cid = String(r.campaign_id || '').trim(); if (!d || !cid) return;
+      names[cid] = names[cid] || r.campaign_name;
+      const e = (perf[cid] = perf[cid] || {})[d] = (perf[cid][d] || [0, 0, 0]);
+      e[0] += num(r.spend); e[1] += num(r.sales); e[2] += num(r.orders);
+      if (d > lastDate) lastDate = d; if (!firstDate || d < firstDate) firstDate = d;
+    };
+    sp.forEach(add); sb.forEach(add); sd.forEach(add);
+    const rows = chg.filter(r => r.change_date).map(r => ({ ...r, campaign_id: String(r.campaign_id || '').trim(), kind: KIND(r.change_type) }));
+    rows.forEach(r => { if (!names[r.campaign_id]) names[r.campaign_id] = r.campaign_name; });
+    // group into "moments": one campaign, one day
+    const g = {};
+    rows.forEach(r => { const k = r.campaign_id + '|' + r.change_date; (g[k] = g[k] || []).push(r); });
+    const moments = Object.values(g).map(rs => {
+      const r0 = rs[0], d = r0.change_date, cid = r0.campaign_id;
+      const types = {}; rs.forEach(r => { types[r.kind] = (types[r.kind] || 0) + 1; });
+      const win = (a, b) => { const o = [0, 0, 0]; for (let i = a; i < b; i++) { const e = (perf[cid] || {})[addDays(d, i)]; if (e) { o[0] += e[0]; o[1] += e[1]; o[2] += e[2]; } } return o; };
+      const before = win(-7, 0), after = win(0, 7);
+      const daysAfter = lastDate ? Math.round((new Date(lastDate + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5) + 1 : 0;
+      let v;
+      const turnedOff = rs.some(r => r.kind === 'status' && /paus|archiv/i.test(r.new_value + r.change_type));
+      if (turnedOff) v = 'paused';
+      else if (before[0] + after[0] === 0) v = 'nodata';
+      else if (daysAfter < 7) v = 'early';
+      else {
+        const sc = before[1] ? (after[1] - before[1]) / before[1] * 100 : (after[1] ? 100 : 0), ab = acos(before), aa = acos(after);
+        if (sc >= 15 && (aa == null || ab == null || aa <= ab + 8)) v = 'helped';
+        else if (ab != null && aa != null && aa < ab - 8 && sc > -10) v = 'helped';
+        else if (sc <= -25 && (aa == null || ab == null || aa >= ab - 3)) v = 'hurt';
+        else if (ab != null && aa != null && aa > ab + 12) v = 'hurt';
+        else v = 'mixed';
+      }
+      return { d, cid, camp: names[cid] || r0.campaign_name, n: rs.length, types, rows: rs, summary: summarize(rs), before, after, verdict: v };
+    });
+    // Current keywords / targets / negatives per campaign (daily Amazon Ads snapshot).
+    const targets = {}, agNames = {};
+    snap.forEach(r => { if (r.kind === 'sp_adgroup') agNames[String(r.adgroup_id)] = r.target; });
+    snap.forEach(r => {
+      if (/_campaign$|_adgroup$/.test(r.kind || '')) return;
+      const cid = String(r.campaign_id || '').trim(); if (!cid) return;
+      (targets[cid] = targets[cid] || []).push({ ...r, neg: /negative/.test(r.kind), agName: agNames[String(r.adgroup_id)] || '' });
+    });
+    const snapCampaigns = new Set(snap.filter(r => /_campaign$/.test(r.kind || '')).map(r => String(r.campaign_id)));
+    const snapState = {}; snap.filter(r => /_campaign$/.test(r.kind || '')).forEach(r => { snapState[String(r.campaign_id)] = r.state; });
+    // Latest bid change per keyword / target (entity id), and Amazon's suggested bid.
+    const lastBid = {};
+    rows.filter(r => r.kind === 'bid' && r.entity_id).forEach(r => { const k = String(r.entity_id).trim(); if (!lastBid[k] || r.changed_at > lastBid[k].changed_at) lastBid[k] = r; });
+    const bidRecs = {}; recs.forEach(r => { if (r.entity_id && r.bid_suggested !== '' && r.bid_suggested != null) bidRecs[String(r.entity_id).trim()] = r; });
+    // keyword results: key campaign|keyword|match → { date → [spend, sales] }
+    const kwPerf = {}; let kwFirst = '';
+    terms.forEach(r => {
+      const d = String(r.date || '').slice(0, 10); if (!d) return;
+      const k = kwKey(r.campaign_name, r.keyword, r.match_type); if (!k) return;
+      const e = (kwPerf[k] = kwPerf[k] || {})[d] = (kwPerf[k][d] || [0, 0]);
+      e[0] += num(r.cost); e[1] += num(r.sales);
+      if (!kwFirst || d < kwFirst) kwFirst = d;
+    });
+    const targetingType = {}; snap.filter(r => r.kind === 'sp_campaign').forEach(r => { targetingType[String(r.campaign_id)] = String(r.match_type || '').toUpperCase(); });
+    Object.assign(S, { perf, names, moments, lastDate, firstDate, targets, snapCampaigns, snapState, snapLoaded: snap.length > 0, lastBid, bidRecs, kwPerf, kwFirst, targetingType, loaded: true });
+  }
+
+  function days() {
+    if (!S.lastDate) return [];
+    const start = S.range === 'all' ? S.firstDate : (addDays(S.lastDate, -S.range + 1) < S.firstDate ? S.firstDate : addDays(S.lastDate, -S.range + 1));
+    const out = []; for (let d = start; d <= S.lastDate; d = addDays(d, 1)) out.push(d); return out;
+  }
+  function prevDays(ds) { const n = ds.length; const out = []; for (let i = n; i > 0; i--) out.push(addDays(ds[0], -i)); return out; }
+  const tot = (cid, ds) => { const o = [0, 0, 0]; ds.forEach(d => { const e = cid ? (S.perf[cid] || {})[d] : null; if (cid) { if (e) { o[0] += e[0]; o[1] += e[1]; o[2] += e[2]; } } else Object.values(S.perf).forEach(p => { const x = p[d]; if (x) { o[0] += x[0]; o[1] += x[1]; o[2] += x[2]; } }); }); return o; };
+  const light = t => t[0] === 0 ? ['#CCD3D5', 'Not spending'] : t[1] === 0 ? ['#db372d', 'No sales yet'] : acos(t) <= 30 ? ['#24E9A3', 'Healthy'] : acos(t) <= 45 ? ['#E3B68C', 'Watch it'] : ['#db372d', 'Costly'];
+  const rangeLabel = () => S.range === 'all' ? 'all dates' : `last ${S.range} days`;
+
+  function campaigns() {
+    const ds = days(), first = ds[0];
+    const ids = new Set([...Object.keys(S.perf).filter(c => tot(c, ds)[0] > 0), ...S.moments.filter(m => m.d >= first).map(m => m.cid)]);
+    return [...ids].map(cid => ({ cid, name: S.names[cid] || cid, plain: plainFor(cid, S.names[cid] || ''), t: tot(cid, ds), tp: tot(cid, prevDays(ds)), changes: S.moments.filter(m => m.cid === cid && m.d >= first).reduce((a, m) => a + m.n, 0) }))
+      .sort((a, b) => b.t[1] - a.t[1] || b.t[0] - a.t[0] || b.changes - a.changes); // by ad sales (2026-12-29 per Jaclyn)
+  }
+
+  function render() {
+    const root = document.getElementById('ach-root'); if (!root) return;
+    if (!root.dataset.built) {
+      root.dataset.built = '1';
+      root.innerHTML = `
+        <div class="ach-note"><b>How to read "what happened after":</b> each change compares the campaign's 7 days after the change with the 7 days before. It shows what happened, not proof the change caused it — holidays, stock and price changes move results too. Banner ad (Sponsored Brands) results start Nov 16, 2026.</div>
+        <div class="ach-bar" style="margin-bottom:12px;"><div class="ach-seg" id="ach-view"><button class="on" data-v="timeline">Timeline</button><button data-v="cards">Campaign report cards</button></div>
+          <div class="ach-seg" id="ach-range"><button class="on" data-r="30">Last 30 days</button><button data-r="90">Last 90 days</button><button data-r="all">All dates</button></div></div>
+        <div id="ach-timeline">
+          <div class="ach-bar"><span class="ach-muted">Pick a campaign to see its own timeline, keywords and negatives · sorted by ad sales</span><span class="ach-muted" id="ach-count"></span></div>
+          <div class="ach-strip" id="ach-strip"></div>
+          <div id="ach-selhd"></div>
+          <div class="ach-kpis" id="ach-kpis"></div>
+          <div class="ppc-card" style="margin-bottom:16px;"><div class="card-title" id="ach-chart-title">Ad spend and ad sales, with every change marked</div><div class="ach-muted" style="margin:2px 0 12px;">Bars = what we spent on ads each day. Line = sales that came from ads. Dots along the bottom = days something was changed (bigger dot = more changes). Click a dot to see that day's changes.</div>
+            <div style="position:relative;height:320px;"><canvas id="ach-chart"></canvas></div>
+            <div class="ach-legend"><span><i style="background:#F4DFD0"></i>Ad spend</span><span><i style="background:#001F60;height:3px;width:16px"></i>Ad sales</span><span><i style="background:#6B7BA2;border-radius:50%"></i>Changes made that day</span></div></div>
+          <div class="ppc-card" style="margin-bottom:16px;" id="ach-targets"></div>
+          <div class="ppc-card" style="margin-bottom:16px;"><div class="card-title" id="ach-list-title">Every change, newest first</div><div class="ach-muted" style="margin:2px 0 12px;">In plain words, with the campaign's results the week before vs the week after.</div>
+            <div class="ach-filters" id="ach-filters"><button class="on" data-k="all">All changes</button><button data-k="budget">Budgets</button><button data-k="status">Turned on / off</button><button data-k="placement">Placement boosts</button><button data-k="bid">Bids</button><button data-k="keywords">Keywords &amp; targets</button><button data-k="negatives">Negative keywords</button></div>
+            <div class="ach-list" id="ach-list"></div></div>
+          <div class="ppc-card"><div class="card-title">Ad words in plain English</div><div class="ach-muted" style="margin:2px 0 12px;">Also shown as hover tips on the underlined terms.</div>
+            <div class="ach-gloss">
+              <div><b>Daily budget</b>The most a campaign is allowed to spend in a day. Raising it lets the ad show more often; lowering it caps spend.</div>
+              <div><b>Bid</b>The most we'll pay for one click on a keyword. Higher bids win better spots more often, but each click costs more.</div>
+              <div><b>Placement boost</b>An extra % added to bids for a spot, e.g. "Top of search +50%" means we'll pay up to 50% more to be first in results.</div>
+              <div><b>ACoS</b>Ad spend ÷ ad sales. $30 spent for $100 of sales = 30%. Lower means each sale costs less in ads.</div>
+              <div><b>Suggested bid</b>Amazon's recommended bid for a keyword, based on what's winning similar ads right now, with a low–high range. A guide, not a rule: brand defense keywords are often worth bidding above it.</div>
+              <div><b>Negative keyword</b>A search we tell Amazon NOT to show our ad for (e.g. a competitor's name that never converts). Saves money on clicks that don't buy.</div>
+              <div><b>Brand defense</b>Ads on people searching "${esc(BRAND)}" by name. Keeps competitors from taking those shoppers, so we keep it running even when other ads are cut.</div>
+            </div></div>
+        </div>
+        <div id="ach-cards" style="display:none;"><div class="ach-muted" style="margin-bottom:12px;">One card per campaign, sorted by ad sales. <b>Open timeline</b> jumps to that campaign on the Timeline view.</div><div class="ach-grid3" id="ach-cardgrid"></div>
+          <div style="text-align:center;margin-top:12px;"><button class="ach-open" id="ach-more">Show all campaigns</button></div></div>`;
+      const seg = (id, attr, fn) => root.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { root.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset[attr]); });
+      seg('ach-view', 'v', v => { S.view = v; show(); });
+      seg('ach-range', 'r', v => { S.range = v === 'all' ? 'all' : +v; S.day = null; draw(); });
+      seg('ach-filters', 'k', v => { S.kind = v; renderList(); });
+      document.getElementById('ach-more').onclick = () => { S.showAll = true; renderCards(); };
+    }
+    draw();
+  }
+  function show() {
+    document.getElementById('ach-timeline').style.display = S.view === 'timeline' ? '' : 'none';
+    document.getElementById('ach-cards').style.display = S.view === 'cards' ? '' : 'none';
+    root().querySelectorAll('#ach-view button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+    if (S.view === 'cards') renderCards();
+  }
+  const root = () => document.getElementById('ach-root');
+  function draw() { S.camps = campaigns(); renderStrip(); renderHeader(); renderKpis(); renderChart(); renderTargets(); renderList(); if (S.view === 'cards') renderCards(); }
+
+  // ── Targets & negatives for the selected campaign ──
+  function tgType(r) {
+    const t = String(r.target || ''), m = String(r.match_type || '').toUpperCase();
+    if (/keyword/.test(r.kind)) return 'Keyword';
+    if (/asin/i.test(t)) return 'Product';
+    if (/category/i.test(t)) return 'Category';
+    if (/close-match|loose-match|substitutes|complements|queryHighRel|queryBroadRel|asinSubstitute|asinAccessory/i.test(t + m)) return 'Auto';
+    if (/audience|views|purchases|similarProduct|exactProduct|relatedProduct/i.test(t)) return 'Audience';
+    return 'Target';
+  }
+  function tgText(r) {
+    let t = String(r.target || '');
+    t = t.replace(/asinSameAs=|ASIN_SAME_AS=|asin=/gi, 'Product ').replace(/asinExpandedFrom=|ASIN_EXPANDED_FROM=/gi, 'Product + similar: ')
+      .replace(/asinCategorySameAs=|ASIN_CATEGORY_SAME_AS=|category=/gi, 'Category ').replace(/asinBrandSameAs=|ASIN_BRAND_SAME_AS=/gi, 'Brand ')
+      .replace(/queryHighRelMatches|QUERY_HIGH_REL_MATCHES|close-match/gi, 'Close match (searches very like our product)')
+      .replace(/queryBroadRelMatches|QUERY_BROAD_REL_MATCHES|loose-match/gi, 'Loose match (broadly related searches)')
+      .replace(/asinSubstituteRelated|ASIN_SUBSTITUTE_RELATED|substitutes/gi, 'Substitutes (shown on similar products)')
+      .replace(/asinAccessoryRelated|ASIN_ACCESSORY_RELATED|complements/gi, 'Complements (shown on products bought together)');
+    return t;
+  }
+  const matchLabel = m => { const x = String(m || '').toUpperCase().replace('NEGATIVE_', ''); return x === 'EXACT' ? 'Exact' : x === 'PHRASE' ? 'Phrase' : x === 'BROAD' ? 'Broad' : x === 'THEME' ? 'Theme' : ''; };
+  const kwCovered = () => { const pd = prevDays(days()); return !!(pd.length && S.kwFirst && pd[0] >= S.kwFirst); };
+  function kwResults(r) {
+    const camp = S.names[String(r.campaign_id)] || '';
+    const p = S.kwPerf[kwKey(camp, r.target, r.match_type)];
+    if (!p) return null;
+    const ds = days(), pd = prevDays(ds);
+    const sum = arr => arr.reduce((o, d) => { const e = p[d]; if (e) { o[0] += e[0]; o[1] += e[1]; } return o; }, [0, 0]);
+    const cur = sum(ds), prev = sum(pd), covered = pd.length && pd[0] >= S.kwFirst;
+    return { cur, prev: covered ? prev : null };
+  }
+  const deltaPct = (a, b) => { if (b == null) return ''; if (!b) return a ? '<div class="ach-muted" style="font-size:10.5px;">new</div>' : ''; const v = Math.round((a - b) / b * 100); return `<div style="font-size:10.5px;" class="${v >= 0 ? 'ach-up' : 'ach-dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}%</div>`; };
+  // For spend, up isn't automatically good — keep it neutral grey; for ACoS, down is good.
+  const deltaSpend = (a, b) => { if (b == null) return ''; if (!b) return a ? '<div class="ach-muted" style="font-size:10.5px;">new</div>' : ''; const v = Math.round((a - b) / b * 100); return `<div style="font-size:10.5px;color:var(--slate);font-weight:700;">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}%</div>`; };
+  const deltaAcos = (a, b) => { if (a == null || b == null) return ''; const v = Math.round(a - b); if (!v) return '<div class="ach-muted" style="font-size:10.5px;">no change</div>'; return `<div style="font-size:10.5px;" class="${v < 0 ? 'ach-up' : 'ach-dn'}">${v < 0 ? '▼' : '▲'} ${Math.abs(v)} pts</div>`; };
+  function resultCells(r) {
+    const x = kwResults(r);
+    if (!x || (x.cur[0] === 0 && x.cur[1] === 0 && (!x.prev || (x.prev[0] === 0 && x.prev[1] === 0)))) return '<td><span class="ach-muted">$0</span></td><td><span class="ach-muted">$0</span></td><td><span class="ach-muted">—</span></td>';
+    const a = acos(x.cur), ap = x.prev ? acos(x.prev) : null;
+    return `<td><b>${money(x.cur[0])}</b>${x.prev ? deltaSpend(x.cur[0], x.prev[0]) : ''}</td><td><b>${money(x.cur[1])}</b>${x.prev ? deltaPct(x.cur[1], x.prev[1]) : ''}</td><td><b>${a == null ? (x.cur[0] ? 'no sales' : '—') : Math.round(a) + '%'}</b>${deltaAcos(a, ap)}</td>`;
+  }
+  function bidCell(r) {
+    if (r.bid === '' || r.bid == null) return '<span class="ach-muted">ad group default</span>';
+    const cur = '$' + num(r.bid).toFixed(2), lb = S.lastBid[String(r.entity_id)];
+    if (!lb) return `<b>${cur}</b>`;
+    // If today's bid matches the last logged change, show that change; otherwise the bid moved again
+    // after it (a change the log didn't capture), so compare with the last logged value instead.
+    const o = num(lb.old_value), n = num(lb.new_value), c = num(r.bid);
+    const matches = Math.abs(c - n) < 0.005, from = matches ? o : n;
+    if (Math.abs(c - from) < 0.005) return `<b>${cur}</b>`;
+    const up = c > from;
+    return `<b>${cur}</b> <span class="${up ? 'ach-up' : 'ach-dn'}" title="${matches ? `Changed $${o.toFixed(2)} → $${n.toFixed(2)} on ${fmtD(lb.change_date)}` : `Was $${n.toFixed(2)} after the ${fmtD(lb.change_date)} change; changed again since`}">${up ? '▲' : '▼'} from $${from.toFixed(2)}</span><div class="ach-muted" style="font-size:10.5px;">${matches ? fmtD(lb.change_date) : 'since ' + fmtD(lb.change_date)}</div>`;
+  }
+  function suggCell(r) {
+    const x = S.bidRecs[String(r.entity_id)]; if (!x) return '<span class="ach-muted">—</span>';
+    const lo = num(x.bid_low), mid = num(x.bid_suggested), hi = num(x.bid_high), b = num(r.bid);
+    const where = !(r.bid === '' || r.bid == null) ? (b < lo ? '<span class="ach-dn" title="Our bid is under Amazon\'s range, so the ad may rarely win a spot.">below range</span>' : b > hi ? '<span title="Our bid is over Amazon\'s range: we may be paying more per click than needed." style="color:#C9772B;font-weight:700;">above range</span>' : '<span class="ach-up">in range</span>') : '';
+    return `<b>$${mid.toFixed(2)}</b> ${where}<div class="ach-muted" style="font-size:10.5px;">range $${lo.toFixed(2)}–$${hi.toFixed(2)}</div>`;
+  }
+  function renderTargets() {
+    const el = document.getElementById('ach-targets'); if (!el) return;
+    if (!S.sel) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    const rows = S.targets[S.sel] || [];
+    const tabs = S.tgTab || 'pos';
+    const pos = rows.filter(r => !r.neg), neg = rows.filter(r => r.neg);
+    let body;
+    if (!S.snapLoaded) body = '<div class="ach-muted">Targets load from the daily Amazon Ads snapshot, which hasn\'t run yet.</div>';
+    else if (!S.snapCampaigns.has(String(S.sel))) body = '<div class="ach-muted">This campaign isn\'t in today\'s Amazon Ads snapshot (it may be archived).</div>';
+    else if (S.snapState[String(S.sel)] !== 'ENABLED' && !rows.length) body = '<div class="ach-muted">This campaign is turned off, so its targets aren\'t tracked. They show here again once it\'s turned back on.</div>';
+    else {
+      const q = (S.tgQuery || '').toLowerCase();
+      const list = (tabs === 'pos' ? pos : neg).filter(r => !q || (tgText(r) + ' ' + r.agName).toLowerCase().includes(q));
+      const sortKey = S.tgSort || (tabs === 'pos' ? 'spend' : 'target');
+      const res = r => kwResults(r) || { cur: [0, 0] };
+      const sugg = r => { const x = S.bidRecs[String(r.entity_id)]; return x ? num(x.bid_suggested) : -1; };
+      list.sort((a, b) => sortKey === 'spend' ? ((a.state === 'ENABLED' ? 0 : 1) - (b.state === 'ENABLED' ? 0 : 1) || res(b).cur[0] - res(a).cur[0] || num(b.bid) - num(a.bid))
+        : sortKey === 'sales' ? (res(b).cur[1] - res(a).cur[1]) : sortKey === 'acos' ? ((acos(res(b).cur) ?? -1) - (acos(res(a).cur) ?? -1)) : sortKey === 'sugg' ? (sugg(b) - sugg(a)) : sortKey === 'bid' ? ((a.state === 'ENABLED' ? 0 : 1) - (b.state === 'ENABLED' ? 0 : 1) || num(b.bid) - num(a.bid)) : sortKey === 'state' ? String(a.state).localeCompare(String(b.state)) : tgText(a).localeCompare(tgText(b)));
+      const explain = tabs === 'pos'
+        ? '<b>What the ad shows for.</b> Keywords are searches we bid on; product / category targets show the ad on those listings; auto targets let Amazon choose. <b>Bid</b> = the most we\'ll pay per click; ▲ / ▼ shows the last time it was raised or lowered. <b>Amazon suggests</b> = the bid Amazon recommends right now, with the range it sees winning (updated daily). Under the range, the ad rarely shows; over it, we may pay more per click than needed. <b>Spend / Sales / ACoS</b> = this keyword\'s results for the ' + rangeLabel() + (kwCovered() ? ', with the change vs the ' + days().length + ' days before' : '. <b>Changes vs the period before only show on Last 30 days for now</b> — keyword results start ' + (S.kwFirst ? fmtD(S.kwFirst) : '—') + ', so there isn\'t a full earlier period to compare a longer range with yet') + '.'
+        : '<b>Where the ad never shows.</b> Negative keywords / products block searches or listings that cost clicks but don\'t sell. <b>Whole campaign</b> negatives apply to every ad group.';
+      // 2026-12-29: both lists use the same columns and widths so switching tabs doesn't reshuffle the table.
+      const head = `<colgroup><col style="width:19%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:6%"><col style="width:18%"></colgroup>
+        <tr><th data-s="target">${tabs === 'pos' ? 'Keyword / target' : 'Never show for'}</th><th>Type · match</th><th data-s="bid">Our bid · last change</th><th data-s="sugg" title="Amazon's suggested bid for this keyword, with its low–high range">Amazon suggests</th><th data-s="spend" title="Ad spend on this keyword in the ${rangeLabel()}, vs the period before">Spend</th><th data-s="sales" title="Ad sales from this keyword in the ${rangeLabel()}, vs the period before">Sales</th><th data-s="acos" title="Spend ÷ sales for this keyword; change in percentage points vs the period before (down is better)">ACoS</th><th data-s="state">Status</th><th>Applies to</th></tr>`;
+      const tr = list.slice(0, 500).map(r => tabs === 'pos'
+        ? `<tr class="${r.state === 'ENABLED' ? '' : 'off'}"><td>${esc(tgText(r))}</td><td><span class="ach-type">${tgType(r)}</span>${matchLabel(r.match_type) ? `<div class="ach-muted" style="font-size:10.5px;margin-top:3px;">${matchLabel(r.match_type)}</div>` : ''}</td><td>${bidCell(r)}</td><td>${suggCell(r)}</td>${resultCells(r)}<td>${r.state === 'ENABLED' ? 'On' : r.state === 'PAUSED' ? 'Paused' : esc(r.state)}</td><td>${esc(r.agName ? 'Ad group: ' + r.agName : '—')}</td></tr>`
+        : `<tr><td>${esc(tgText(r))}</td><td><span class="ach-type neg">${/keyword/.test(r.kind) ? 'Keyword' : 'Product'}</span>${matchLabel(r.match_type) ? `<div class="ach-muted" style="font-size:10.5px;margin-top:3px;">${matchLabel(r.match_type)}</div>` : ''}</td><td><span class="ach-muted">— (no bid)</span></td><td><span class="ach-muted">—</span></td><td><span class="ach-muted">—</span></td><td><span class="ach-muted">—</span></td><td><span class="ach-muted">—</span></td><td>Blocking</td><td>${/campaign_negative/.test(r.kind) ? 'Whole campaign' : esc(r.agName ? 'Ad group: ' + r.agName : 'Ad group')}</td></tr>`).join('');
+      body = `<div class="ach-explain">${explain}</div><div class="ach-tscroll"><table class="ach-tt">${head.split('</colgroup>')[0]}</colgroup><thead>${head.split('</colgroup>')[1]}</thead><tbody>${tr || `<tr><td colspan="9" class="ach-muted" style="text-align:center;padding:18px;">${q ? 'Nothing matches that search.' : tabs === 'pos' ? 'No keywords or targets.' : 'No negatives set for this campaign.'}</td></tr>`}</tbody></table></div>${list.length > 500 ? `<div class="ach-muted" style="margin-top:6px;">Showing 500 of ${list.length} — use search to narrow it down.</div>` : ''}`;
+    }
+    el.innerHTML = `<div class="ach-tg-hd"><div><div class="card-title" style="margin-bottom:2px;">What this campaign targets</div><div class="ach-muted">Current settings from Amazon Ads (updated every morning).</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><div class="ach-seg" id="ach-tgtab"><button data-t="pos" class="${tabs === 'pos' ? 'on' : ''}">Shows for (${pos.length})</button><button data-t="neg" class="${tabs === 'neg' ? 'on' : ''}">Never shows for (${neg.length})</button></div>
+      <input class="ach-search" id="ach-tgq" placeholder="Search keywords, products…" value="${esc(S.tgQuery || '')}"></div></div>${body}`;
+    el.querySelectorAll('#ach-tgtab button').forEach(b => b.onclick = () => { S.tgTab = b.dataset.t; S.tgSort = null; renderTargets(); });
+    const q = el.querySelector('#ach-tgq'); if (q) q.oninput = () => { S.tgQuery = q.value; const pos0 = q.selectionStart; renderTargets(); const q2 = document.getElementById('ach-tgq'); q2.focus(); q2.setSelectionRange(pos0, pos0); };
+    el.querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { S.tgSort = th.dataset.s; renderTargets(); });
+  }
+  function select(cid) { S.sel = cid || null; S.day = null; S.tgQuery = ''; S.tgTab = 'pos'; S.tgSort = null; S.view = 'timeline'; show(); draw(); const b = root().querySelector(`.ach-cb[data-cid="${cid || ''}"]`); if (b) b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); }
+
+  function renderStrip() {
+    const ds = days(), t = tot(null, ds);
+    const allBtn = `<button class="ach-cb all ${!S.sel ? 'on' : ''}" data-cid=""><div class="n">All campaigns</div><div class="r"><span>Ad sales</span><b>${money(t[1])}</b></div><div class="r"><span>Ad spend</span><b>${money(t[0])}</b></div><div class="r"><span>${ACOS}</span><b>${acos(t) == null ? '—' : Math.round(acos(t)) + '%'}</b></div></button>`;
+    document.getElementById('ach-strip').innerHTML = allBtn + S.camps.map(c => { const l = light(c.t), a = acos(c.t); return `<button class="ach-cb ${S.sel === c.cid ? 'on' : ''}" data-cid="${esc(c.cid)}"><div class="badges">${typeBadge(c.cid, c.name)}<span class="ach-dot" style="background:${l[0]};margin:0 0 0 auto;" title="${l[1]}"></span></div><div class="n">${esc(c.plain)}</div><div class="r"><span>Ad sales</span><b>${money(c.t[1])}</b></div><div class="r"><span>Ad spend</span><b>${money(c.t[0])}</b></div><div class="r"><span>ACoS · changes</span><b>${a == null ? '—' : Math.round(a) + '%'} · ${c.changes}</b></div></button>`; }).join('');
+    document.getElementById('ach-count').textContent = `${S.camps.length} campaigns · ${rangeLabel()}`;
+    root().querySelectorAll('.ach-cb').forEach(b => b.onclick = () => select(b.dataset.cid));
+  }
+  function renderHeader() {
+    const el = document.getElementById('ach-selhd'), title = document.getElementById('ach-chart-title');
+    if (!S.sel) { el.innerHTML = ''; title.textContent = 'Ad spend and ad sales, with every change marked'; return; }
+    const c = S.camps.find(x => x.cid === S.sel) || { name: S.names[S.sel] || S.sel, plain: plainFor(S.sel, S.names[S.sel] || ''), t: tot(S.sel, days()) };
+    const l = light(c.t);
+    el.innerHTML = `<div class="ppc-card" style="margin-bottom:14px;"><div class="ach-sel"><div><div style="margin-bottom:4px;">${typeBadge(S.sel, c.name)}</div><h2>${esc(c.plain)}</h2><div class="ach-f">${esc(c.name)}</div></div><div style="text-align:right;"><span class="ach-light" title="ACoS over the ${rangeLabel()}: under 30% healthy, 30–45% watch it, over 45% costly"><i style="background:${l[0]}"></i>${l[1]}</span><br><button class="ach-back" id="ach-back">← All campaigns</button></div></div>${isDefense(c.name) ? `<div class="ach-defense">Brand defense: keeps shoppers searching "${esc(BRAND)}" from being taken by competitor ads, so it stays on even when other ads are cut.</div>` : ''}</div>`;
+    document.getElementById('ach-back').onclick = () => select(null);
+    title.textContent = 'This campaign: ad spend and ad sales, with its changes marked';
+  }
+  const momentsFor = () => { const first = days()[0]; return S.moments.filter(m => (!S.sel || m.cid === S.sel) && m.d >= first).sort((a, b) => b.d.localeCompare(a.d)); };
+  function renderKpis() {
+    const ds = days(), p = prevDays(ds), a = tot(S.sel, ds), b = tot(S.sel, p), ms = momentsFor();
+    const n = ms.reduce((t, m) => t + m.n, 0), look = ms.filter(m => m.verdict === 'hurt').length;
+    const k = (l, v, d) => `<div class="ach-kpi"><div class="ach-kl">${l}</div><div class="ach-kv">${v}</div><div class="ach-kd">${d}</div></div>`;
+    const lbl = rangeLabel();
+    // Only compare when the earlier period is fully inside the results data (it starts Sep 14, 2026).
+    const covered = p.length && p[0] >= S.firstDate;
+    const none = `<span>No earlier data to compare (results start ${fmtD(S.firstDate)})</span>`;
+    document.getElementById('ach-kpis').innerHTML =
+      k(`Ad sales · ${lbl}`, money(a[1]), covered ? `${pct(a[1], b[1])} vs the ${ds.length} days before` : none) +
+      k(`Ad spend · ${lbl}`, money(a[0]), covered ? `${pct(a[0], b[0])} vs the ${ds.length} days before` : none) +
+      k(`${ACOS} · ${lbl}`, acos(a) == null ? '—' : Math.round(acos(a)) + '%', covered ? `was ${acos(b) == null ? '—' : Math.round(acos(b)) + '%'} the ${ds.length} days before` : none) +
+      k(`Changes made · ${lbl}`, n.toLocaleString(), `${look} worth a second look`);
+  }
+  function renderChart() {
+    const canvas = document.getElementById('ach-chart'); if (!canvas || typeof Chart === 'undefined') return;
+    const ds = days(), ms = momentsFor(), perDay = {};
+    ms.forEach(m => { (perDay[m.d] = perDay[m.d] || []).push(m); });
+    const series = ds.map(d => { if (S.sel) return (S.perf[S.sel] || {})[d] || [0, 0, 0]; const o = [0, 0, 0]; Object.values(S.perf).forEach(p => { const x = p[d]; if (x) { o[0] += x[0]; o[1] += x[1]; } }); return o; });
+    const radius = ds.map(d => perDay[d] ? Math.min(4 + perDay[d].reduce((t, m) => t + m.n, 0) / (S.sel ? 3 : 8), 14) : 0);
+    const data = { labels: ds.map(fmtD), datasets: [
+      { type: 'bar', label: 'Ad spend', data: series.map(x => x[0]), backgroundColor: '#F4DFD0', order: 3 },
+      { type: 'line', label: 'Ad sales', data: series.map(x => x[1]), borderColor: '#001F60', borderWidth: 2, pointRadius: 0, tension: .3, order: 1 },
+      { type: 'line', showLine: false, label: 'Changes', data: ds.map(d => perDay[d] ? 0 : null), pointRadius: radius, pointHoverRadius: radius.map(r => r + 2), backgroundColor: 'rgba(107,123,162,.85)', borderColor: '#fff', borderWidth: 1.5, order: 0 }] };
+    const opts = { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#fff', borderColor: 'rgba(0,31,96,.1)', borderWidth: 1, titleColor: '#001F60', bodyColor: '#6B7BA2', padding: 12,
+        callbacks: { label: c => { if (c.dataset.label === 'Changes') { const p = perDay[ds[c.dataIndex]]; return p ? (S.sel ? ' ' + p.map(m => m.summary).join(' · ').slice(0, 140) : ` ${p.reduce((t, m) => t + m.n, 0)} changes on ${p.length} campaign${p.length > 1 ? 's' : ''} — click to see`) : null; } return ` ${c.dataset.label}: ${money(c.parsed.y)}`; } } } },
+      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 12, color: '#6B7BA2', font: { size: 10 } } }, y: { beginAtZero: true, grid: { color: 'rgba(0,31,96,.05)' }, ticks: { callback: v => '$' + (v >= 1000 ? (v / 1000) + 'K' : v), color: '#6B7BA2', font: { size: 10 } } } },
+      onClick: (e, els) => { const el = els.find(x => perDay[ds[x.index]]); if (el) { S.day = ds[el.index]; renderList(); document.getElementById('ach-list-title').scrollIntoView({ behavior: 'smooth', block: 'start' }); } } };
+    if (S.chart) { S.chart.data = data; S.chart.options = opts; S.chart.update(); } else S.chart = new Chart(canvas, { type: 'bar', data, options: opts });
+  }
+  function baHtml(m) {
+    if (m.verdict === 'nodata') return '<span class="ach-muted">No results data for these dates</span>';
+    return `<div class="ach-ba"><div class="lbl">Week before → week after</div>Ad sales ${money(m.before[1])} → ${money(m.after[1])} ${pct(m.after[1], m.before[1])}<br>Ad spend ${money(m.before[0])} → ${money(m.after[0])} ${pct(m.after[0], m.before[0])}<br>${ACOS} ${acos(m.before) == null ? '—' : Math.round(acos(m.before)) + '%'} → ${acos(m.after) == null ? '—' : Math.round(acos(m.after)) + '%'}</div>`;
+  }
+  const chips = m => KIND_ORDER.filter(k => m.types[k]).map(k => `<span class="ach-chip k-${k}">${k === 'bid' ? m.types[k] + ' bid' + (m.types[k] > 1 ? 's' : '') : k === 'status' ? 'on/off' : k === 'keywords' ? 'keywords' : k === 'negatives' ? 'negatives' : k}</span>`).join('');
+  function renderList() {
+    let list = momentsFor().filter(m => S.kind === 'all' || m.types[S.kind]);
+    if (S.day) list = list.filter(m => m.d === S.day);
+    const title = document.getElementById('ach-list-title');
+    title.innerHTML = S.day ? `Changes on ${fmtD(S.day)} <a href="#" id="ach-clear" style="font-size:12px;font-weight:400;color:var(--slate);">show all</a>` : (S.sel ? 'This campaign\'s changes, newest first' : 'Every change, newest first');
+    if (S.day) document.getElementById('ach-clear').onclick = e => { e.preventDefault(); S.day = null; renderList(); };
+    const limit = S.day || S.sel ? 200 : (S.listLimit || 25);
+    document.getElementById('ach-list').innerHTML = list.length ? list.slice(0, limit).map(m => `<div class="ach-m"><div class="d">${fmtD(m.d)}<small>${wk(m.d)}</small></div>
+      <div class="what">${S.sel ? '' : `<b><a href="#" class="ach-camplink" data-cid="${esc(m.cid)}" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--slate);">${esc(plainFor(m.cid, m.camp))}</a></b>`}<span>${chips(m)} ${esc(m.summary)}</span>${S.sel ? '' : `<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">${esc(m.camp)}</div>`}</div>${baHtml(m)}<div>${verdictHtml(m.verdict)}</div></div>`).join('')
+      + (list.length > limit ? `<div style="text-align:center;"><button class="ach-open" id="ach-loadmore">Show more (${list.length - limit} left)</button></div>` : '')
+      : `<div class="ach-muted">No changes ${S.sel ? 'to this campaign ' : ''}in the ${rangeLabel()}.</div>`;
+    root().querySelectorAll('.ach-camplink').forEach(a => a.onclick = e => { e.preventDefault(); select(a.dataset.cid); });
+    const more = document.getElementById('ach-loadmore'); if (more) more.onclick = () => { S.listLimit = (S.listLimit || 25) + 50; renderList(); };
+  }
+  function renderCards() {
+    const list = S.showAll ? S.camps : S.camps.slice(0, 9), ds = days();
+    const pd = prevDays(ds), cov = pd.length && pd[0] >= S.firstDate;
+    S.cardCharts.forEach(c => c.destroy()); S.cardCharts = [];
+    document.getElementById('ach-cardgrid').innerHTML = list.map((c, i) => {
+      const a = acos(c.t), ap = acos(c.tp), l = light(c.t);
+      const ch = S.moments.filter(m => m.cid === c.cid && m.d >= ds[0]).sort((x, y) => y.d.localeCompare(x.d)).slice(0, 3);
+      return `<div class="ach-cc"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><div style="margin-bottom:4px;">${typeBadge(c.cid, c.name)}</div><div class="t">${esc(c.plain)}</div><div class="ach-f">${esc(c.name)}</div></div><span class="ach-light"><i style="background:${l[0]}"></i>${l[1]}</span></div>
+        ${isDefense(c.name) ? `<div class="ach-defense" style="margin-top:0;">Brand defense: keeps shoppers searching "${esc(BRAND)}" from being taken by competitor ads.</div>` : ''}
+        <div class="ach-stats"><div>Ad sales<b>${money(c.t[1])}</b>${cov ? pct(c.t[1], c.tp[1]) : ''}</div><div>Ad spend<b>${money(c.t[0])}</b>${cov ? pct(c.t[0], c.tp[0]) : ''}</div><div>${ACOS}<b>${a == null ? '—' : Math.round(a) + '%'}</b>${cov ? 'was ' + (ap == null ? '—' : Math.round(ap) + '%') : ''}</div></div>
+        <div style="position:relative;height:80px;"><canvas id="ach-cc${i}"></canvas></div>
+        ${ch.length ? ch.map(m => `<div class="ach-cl"><span><b>${fmtD(m.d)}</b> · ${esc(m.summary)}</span>${verdictHtml(m.verdict)}</div>`).join('') : `<div class="ach-cl" style="color:var(--muted);">No changes in the ${rangeLabel()}</div>`}
+        <button class="ach-open" data-cid="${esc(c.cid)}">Open timeline →</button></div>`;
+    }).join('') || `<div class="ach-muted">No campaigns with spend in the ${rangeLabel()}.</div>`;
+    list.forEach((c, i) => {
+      const cd = new Set(S.moments.filter(m => m.cid === c.cid).map(m => m.d));
+      const sr = ds.map(d => (S.perf[c.cid] || {})[d] || [0, 0, 0]);
+      S.cardCharts.push(new Chart(document.getElementById('ach-cc' + i), { type: 'bar', data: { labels: ds, datasets: [{ type: 'bar', data: sr.map(x => x[0]), backgroundColor: '#F4DFD0' }, { type: 'line', data: sr.map(x => x[1]), borderColor: '#001F60', borderWidth: 1.5, pointRadius: ds.map(d => cd.has(d) ? 4 : 0), pointBackgroundColor: '#6B7BA2', pointBorderColor: '#fff', tension: .3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false, beginAtZero: true } } } }));
+    });
+    root().querySelectorAll('#ach-cardgrid .ach-open[data-cid]').forEach(b => b.onclick = () => { select(b.dataset.cid); root().scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    document.getElementById('ach-more').style.display = S.showAll || S.camps.length <= 9 ? 'none' : '';
+  }
+
+  if (typeof window.showChannel === 'function' && !window.showChannel._ach) {
+    const _sc = window.showChannel;
+    window.showChannel = function (page, id) { const r = _sc.apply(this, arguments); if (id === 'ppc-changes' && window.initAdsChanges) window.initAdsChanges(); return r; };
+    window.showChannel._ach = true;
+  }
+  window.initAdsChanges = async function () {
+    const r = root(); if (!r) return;
+    if (S.loaded) { render(); return; }
+    if (!S.loading) S.loading = load().catch(e => { S.loading = null; throw e; });
+    try { await S.loading; render(); }
+    catch (e) { console.warn('[Changes & Results]', e); r.innerHTML = '<div class="ppc-card" style="color:var(--muted);">Couldn\'t load the ad change data. Refresh to try again.</div>'; }
   };
 })();
 </script>
