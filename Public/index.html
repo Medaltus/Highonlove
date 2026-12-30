@@ -30877,7 +30877,7 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
       csv(ADV_SHEET, { gid: SNAPSHOT_GID, tq: 'select *' }),
       csv(ADV_SHEET, { sheet: BIDRECS_TAB, tq: 'select A,F,G,H,I' }),
       // Per-keyword results: Ad Search Terms Cache (Sponsored Products + Brands, by search term × keyword × day).
-      st.fileId ? csv(st.fileId, { gid: st.gid, tq: 'select B,C,D,E,G,M,P,Q' }) : Promise.resolve([]),
+      st.fileId ? csv(st.fileId, { gid: st.gid, tq: 'select A,B,C,E,F,G,K,M,P,Q' }) : Promise.resolve([]),
     ]);
     const perf = {}, names = {}; let lastDate = '', firstDate = '';
     const add = (r) => {
@@ -30930,6 +30930,11 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
     const bidRecs = {}; recs.forEach(r => { if (r.entity_id && r.bid_suggested !== '' && r.bid_suggested != null) bidRecs[String(r.entity_id).trim()] = r; });
     // keyword results: key campaign|keyword|match → { date → [spend, sales] }
     const kwPerf = {}; let kwFirst = '';
+    const termsByCamp = {}; // campaign name (lower) → rows (search term detail)
+    terms.forEach(r => {
+      const cn = String(r.campaign_name || '').toLowerCase().trim();
+      if (cn && r.search_term) (termsByCamp[cn] = termsByCamp[cn] || []).push({ d: String(r.date || '').slice(0, 10), term: String(r.search_term), kw: String(r.keyword || ''), m: String(r.match_type || ''), ag: String(r.ad_group_name || ''), clicks: num(r.clicks), cost: num(r.cost), orders: num(r.purchases), sales: num(r.sales) });
+    });
     terms.forEach(r => {
       const d = String(r.date || '').slice(0, 10); if (!d) return;
       const k = kwKey(r.campaign_name, r.keyword, r.match_type); if (!k) return;
@@ -30938,7 +30943,7 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
       if (!kwFirst || d < kwFirst) kwFirst = d;
     });
     const targetingType = {}; snap.filter(r => r.kind === 'sp_campaign').forEach(r => { targetingType[String(r.campaign_id)] = String(r.match_type || '').toUpperCase(); });
-    Object.assign(S, { perf, names, moments, lastDate, firstDate, targets, snapCampaigns, snapState, snapLoaded: snap.length > 0, lastBid, bidRecs, kwPerf, kwFirst, targetingType, loaded: true });
+    Object.assign(S, { perf, names, moments, lastDate, firstDate, targets, snapCampaigns, snapState, snapLoaded: snap.length > 0, lastBid, bidRecs, kwPerf, kwFirst, termsByCamp, targetingType, loaded: true });
   }
 
   function days() {
@@ -31049,6 +31054,32 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
     const a = acos(x.cur), ap = x.prev ? acos(x.prev) : null;
     return `<td><b>${money(x.cur[0])}</b>${x.prev ? deltaSpend(x.cur[0], x.prev[0]) : ''}</td><td><b>${money(x.cur[1])}</b>${x.prev ? deltaPct(x.cur[1], x.prev[1]) : ''}</td><td><b>${a == null ? (x.cur[0] ? 'no sales' : '—') : Math.round(a) + '%'}</b>${deltaAcos(a, ap)}</td>`;
   }
+  // Search terms / products the campaign actually showed for (search-term report).
+  function autoGroupLabel(kw) {
+    const k = kwText(kw);
+    return k === 'auto:close' ? 'Close match' : k === 'auto:loose' ? 'Loose match' : k === 'auto:subs' ? 'Substitutes' : k === 'auto:comp' ? 'Complements' : k.startsWith('asin:') ? 'Product ' + k.slice(5).toUpperCase() : (kw || '—');
+  }
+  function termRows(cid) {
+    const camp = String(S.names[String(cid)] || '').toLowerCase().trim();
+    const rows = S.termsByCamp[camp] || [];
+    const ds = days(), pd = prevDays(ds), d0 = ds[0], d1 = ds[ds.length - 1], p0 = pd[0], p1 = pd[pd.length - 1], cov = kwCovered();
+    const g = {};
+    rows.forEach(r => {
+      const inCur = r.d >= d0 && r.d <= d1, inPrev = cov && r.d >= p0 && r.d <= p1; if (!inCur && !inPrev) return;
+      const k = r.term.toLowerCase() + '|' + r.kw.toLowerCase() + '|' + r.m;
+      const e = g[k] = g[k] || { term: r.term, kw: r.kw, m: r.m, cur: [0, 0, 0, 0], prev: [0, 0, 0, 0] };
+      const t = inCur ? e.cur : e.prev; t[0] += r.cost; t[1] += r.sales; t[2] += r.orders; t[3] += r.clicks;
+    });
+    return Object.values(g).filter(e => e.cur[0] > 0 || e.cur[1] > 0 || e.cur[3] > 0).map(e => ({ ...e, prev: cov ? e.prev : null }));
+  }
+  const isAsin = t => /^b0[a-z0-9]{8}$/i.test(String(t).trim());
+  function termSuggestion(e, auto) {
+    const a = acos(e.cur);
+    if (e.cur[0] >= 10 && e.cur[2] === 0) return '<span class="ach-v hurt" title="Spent $10+ in this period without a sale. Consider adding it as a negative so the ad stops showing for it.">Spending, no sales</span>';
+    if (auto && e.cur[2] >= 2 && a != null && a <= 30) return '<span class="ach-v helped" title="Selling well at a good ACoS. Consider adding it as a keyword / product target in a manual campaign so we control its bid.">Winner — add to manual</span>';
+    if (a != null && a > 60 && e.cur[0] >= 10) return '<span class="ach-v mixed" title="Selling, but each sale costs a lot in ads. Consider lowering its bid.">Costly</span>';
+    return '<span class="ach-muted">—</span>';
+  }
   function bidCell(r) {
     if (r.bid === '' || r.bid == null) return '<span class="ach-muted">ad group default</span>';
     const cur = '$' + num(r.bid).toFixed(2), lb = S.lastBid[String(r.entity_id)];
@@ -31072,9 +31103,28 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
     if (!S.sel) { el.style.display = 'none'; return; }
     el.style.display = '';
     const rows = S.targets[S.sel] || [];
-    const tabs = S.tgTab || 'pos';
+    const auto = campType(S.sel, S.names[S.sel]) === 'auto';
+    const terms = termRows(S.sel);
+    const tabs = S.tgTab || (auto ? 'terms' : 'pos');
     const pos = rows.filter(r => !r.neg), neg = rows.filter(r => r.neg);
     let body;
+    if (tabs === 'terms') {
+      const q = (S.tgQuery || '').toLowerCase();
+      const list = terms.filter(e => !q || (e.term + ' ' + e.kw).toLowerCase().includes(q));
+      const k = S.tgSort || 'spend';
+      list.sort((a, b) => k === 'sales' ? b.cur[1] - a.cur[1] : k === 'acos' ? ((acos(b.cur) ?? -1) - (acos(a.cur) ?? -1)) : k === 'orders' ? b.cur[2] - a.cur[2] : k === 'clicks' ? b.cur[3] - a.cur[3] : k === 'target' ? a.term.localeCompare(b.term) : b.cur[0] - a.cur[0]);
+      const explain = auto
+        ? '<b>What Amazon actually showed this auto campaign for</b> — the real searches shoppers typed and the competitor products the ad appeared on, with what each one cost and sold. <b>Found by</b> = which auto setting matched it. Use <b>Spending, no sales</b> to pick negatives, and <b>Winner</b> to pick terms worth moving into a manual campaign.'
+        : '<b>The real searches and products this campaign\'s keywords matched</b>, with what each cost and sold. <b>Found by</b> = the keyword or target that matched it (phrase and broad keywords can match many searches).';
+      const head = `<colgroup><col style="width:24%"><col style="width:16%"><col style="width:7%"><col style="width:10%"><col style="width:7%"><col style="width:10%"><col style="width:9%"><col style="width:17%"></colgroup>
+        <thead><tr><th data-s="target">Search term / product</th><th>Found by</th><th data-s="clicks">Clicks</th><th data-s="spend">Spend</th><th data-s="orders">Orders</th><th data-s="sales">Sales</th><th data-s="acos">ACoS</th><th>Suggestion</th></tr></thead>`;
+      const tr = list.slice(0, 500).map(e => {
+        const a = acos(e.cur), ap = e.prev ? acos(e.prev) : null;
+        const term = isAsin(e.term) ? `<a href="https://www.amazon.com/dp/${esc(e.term.toUpperCase())}" target="_blank" rel="noopener" style="color:inherit;">Product ${esc(e.term.toUpperCase())}</a> <span class="ach-muted" style="font-size:10.5px;">(competitor / related listing)</span>` : esc(e.term);
+        return `<tr><td>${term}</td><td>${esc(autoGroupLabel(e.kw))}${e.m && !/^-$|TARGETING/i.test(e.m) && !kwText(e.kw).includes(':') ? `<div class="ach-muted" style="font-size:10.5px;">${matchLabel(e.m)}</div>` : ''}</td><td>${e.cur[3].toLocaleString()}</td><td><b>${money(e.cur[0])}</b>${e.prev ? deltaSpend(e.cur[0], e.prev[0]) : ''}</td><td>${e.cur[2].toLocaleString()}</td><td><b>${money(e.cur[1])}</b>${e.prev ? deltaPct(e.cur[1], e.prev[1]) : ''}</td><td><b>${a == null ? (e.cur[0] ? 'no sales' : '—') : Math.round(a) + '%'}</b>${deltaAcos(a, ap)}</td><td>${termSuggestion(e, auto)}</td></tr>`;
+      }).join('');
+      body = `<div class="ach-explain">${explain}</div><div class="ach-tscroll"><table class="ach-tt">${head}<tbody>${tr || `<tr><td colspan="8" class="ach-muted" style="text-align:center;padding:18px;">${q ? 'Nothing matches that search.' : 'No search terms in the ' + rangeLabel() + '.'}</td></tr>`}</tbody></table></div>${list.length > 500 ? `<div class="ach-muted" style="margin-top:6px;">Showing 500 of ${list.length} — use search to narrow it down.</div>` : ''}`;
+    } else
     if (!S.snapLoaded) body = '<div class="ach-muted">Targets load from the daily Amazon Ads snapshot, which hasn\'t run yet.</div>';
     else if (!S.snapCampaigns.has(String(S.sel))) body = '<div class="ach-muted">This campaign isn\'t in today\'s Amazon Ads snapshot (it may be archived).</div>';
     else if (S.snapState[String(S.sel)] !== 'ENABLED' && !rows.length) body = '<div class="ach-muted">This campaign is turned off, so its targets aren\'t tracked. They show here again once it\'s turned back on.</div>';
@@ -31097,14 +31147,14 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
         : `<tr><td>${esc(tgText(r))}</td><td><span class="ach-type neg">${/keyword/.test(r.kind) ? 'Keyword' : 'Product'}</span>${matchLabel(r.match_type) ? `<div class="ach-muted" style="font-size:10.5px;margin-top:3px;">${matchLabel(r.match_type)}</div>` : ''}</td><td><span class="ach-muted">— (no bid)</span></td><td><span class="ach-muted">—</span></td><td><span class="ach-muted">—</span></td><td><span class="ach-muted">—</span></td><td><span class="ach-muted">—</span></td><td>Blocking</td><td>${/campaign_negative/.test(r.kind) ? 'Whole campaign' : esc(r.agName ? 'Ad group: ' + r.agName : 'Ad group')}</td></tr>`).join('');
       body = `<div class="ach-explain">${explain}</div><div class="ach-tscroll"><table class="ach-tt">${head.split('</colgroup>')[0]}</colgroup><thead>${head.split('</colgroup>')[1]}</thead><tbody>${tr || `<tr><td colspan="9" class="ach-muted" style="text-align:center;padding:18px;">${q ? 'Nothing matches that search.' : tabs === 'pos' ? 'No keywords or targets.' : 'No negatives set for this campaign.'}</td></tr>`}</tbody></table></div>${list.length > 500 ? `<div class="ach-muted" style="margin-top:6px;">Showing 500 of ${list.length} — use search to narrow it down.</div>` : ''}`;
     }
-    el.innerHTML = `<div class="ach-tg-hd"><div><div class="card-title" style="margin-bottom:2px;">What this campaign targets</div><div class="ach-muted">Current settings from Amazon Ads (updated every morning).</div></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><div class="ach-seg" id="ach-tgtab"><button data-t="pos" class="${tabs === 'pos' ? 'on' : ''}">Shows for (${pos.length})</button><button data-t="neg" class="${tabs === 'neg' ? 'on' : ''}">Never shows for (${neg.length})</button></div>
+    el.innerHTML = `<div class="ach-tg-hd"><div><div class="card-title" style="margin-bottom:2px;">What this campaign targets</div><div class="ach-muted">${auto ? 'Auto campaign: Amazon chooses the searches and products — see exactly which ones below.' : 'Current settings from Amazon Ads (updated every morning), and the real searches they matched.'}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><div class="ach-seg" id="ach-tgtab"><button data-t="terms" class="${tabs === 'terms' ? 'on' : ''}">${auto ? 'Searches & products Amazon picked' : 'Searches it matched'} (${terms.length})</button><button data-t="pos" class="${tabs === 'pos' ? 'on' : ''}">${auto ? 'Auto settings' : 'Keywords & targets'} (${pos.length})</button><button data-t="neg" class="${tabs === 'neg' ? 'on' : ''}">Never shows for (${neg.length})</button></div>
       <input class="ach-search" id="ach-tgq" placeholder="Search keywords, products…" value="${esc(S.tgQuery || '')}"></div></div>${body}`;
     el.querySelectorAll('#ach-tgtab button').forEach(b => b.onclick = () => { S.tgTab = b.dataset.t; S.tgSort = null; renderTargets(); });
     const q = el.querySelector('#ach-tgq'); if (q) q.oninput = () => { S.tgQuery = q.value; const pos0 = q.selectionStart; renderTargets(); const q2 = document.getElementById('ach-tgq'); q2.focus(); q2.setSelectionRange(pos0, pos0); };
     el.querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { S.tgSort = th.dataset.s; renderTargets(); });
   }
-  function select(cid) { S.sel = cid || null; S.day = null; S.tgQuery = ''; S.tgTab = 'pos'; S.tgSort = null; S.view = 'timeline'; show(); draw(); const b = root().querySelector(`.ach-cb[data-cid="${cid || ''}"]`); if (b) b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); }
+  function select(cid) { S.sel = cid || null; S.day = null; S.tgQuery = ''; S.tgTab = null; S.tgSort = null; S.view = 'timeline'; show(); draw(); const b = root().querySelector(`.ach-cb[data-cid="${cid || ''}"]`); if (b) b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); }
 
   function renderStrip() {
     const ds = days(), t = tot(null, ds);
