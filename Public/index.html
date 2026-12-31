@@ -30745,6 +30745,18 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
 #ppc-changes .ach-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);border-radius:8px;padding:8px;}
 #ppc-changes .ach-stats div{font-size:11px;color:var(--muted);}
 #ppc-changes .ach-stats b{display:block;color:var(--navy);font-size:14px;}
+#ppc-changes .ach-det{margin-top:6px;font-size:11.5px;}
+#ppc-changes .ach-det summary{cursor:pointer;color:var(--slate,#6B7BA2);font-weight:600;list-style:none;}
+#ppc-changes .ach-det summary::-webkit-details-marker{display:none;}
+#ppc-changes .ach-det summary::before{content:'▸ ';}
+#ppc-changes .ach-det[open] summary::before{content:'▾ ';}
+#ppc-changes .ach-det ul{margin:6px 0 0;padding:0;list-style:none;columns:2;column-gap:18px;}
+#ppc-changes .ach-det li{break-inside:avoid;padding:2px 0;color:var(--text,#001F60);}
+#ppc-changes .ach-dt{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;margin-right:6px;}
+#ppc-changes .ach-dt.add{background:#E6F7F0;color:#1c7a55;}#ppc-changes .ach-dt.neg{background:#F4DFD0;color:#7a4b2a;}
+#ppc-changes .ach-dt.rem{background:#EEF0F4;color:#6B7BA2;}#ppc-changes .ach-dt.up{color:#1c7a55;padding:0;}#ppc-changes .ach-dt.dn{color:#c2551a;padding:0;}
+#ppc-changes .ach-mt{font-size:10px;color:var(--muted,#888);border:1px solid var(--border,#ddd);border-radius:3px;padding:0 3px;}
+#ppc-changes .ach-dv{color:var(--muted,#888);font-size:10.5px;}
 #ppc-changes .ach-cl{font-size:12px;border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center;}
 #ppc-changes .ach-open{margin-top:auto;border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:12px;color:var(--navy);cursor:pointer;font-family:inherit;}
 #ppc-changes .ach-open:hover{background:var(--navy);color:#fff;}
@@ -30875,6 +30887,25 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
   // change_type → filter group
   const KIND = t => /^budget$/.test(t) ? 'budget' : /^status$/.test(t) || /campaign_(created|archived)/.test(t) ? 'status' : /^placement$/.test(t) ? 'placement' : /^bid$/.test(t) ? 'bid' : /negative/.test(t) ? 'negatives' : 'keywords';
   const KIND_ORDER = ['status', 'budget', 'placement', 'bid', 'keywords', 'negatives'];
+
+  // ADDED 2026-12-31 per Jaclyn: list the actual keywords / targets / negatives behind a change, not just a count
+  const MT = { exact: 'exact', phrase: 'phrase', broad: 'broad', auto: 'auto' };
+  function detailsHtml(m) {
+    const rs = m.rows.filter(r => r.kind === 'keywords' || r.kind === 'negatives' || (r.kind === 'bid' && m.rows.filter(x => x.kind === 'bid').length > 1));
+    if (!rs.length) return '';
+    const label = r => {
+      const t = esc(r.target || '(unnamed target)'), mt = MT[String(r.match_type || '').toLowerCase()];
+      const tag = mt ? ` <span class="ach-mt">${mt}</span>` : '';
+      if (r.kind === 'bid') { const up = num(r.new_value) > num(r.old_value); return `<li><span class="ach-dt ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'}</span>${t}${tag} <span class="ach-dv">$${num(r.old_value).toFixed(2)} → $${num(r.new_value).toFixed(2)}</span></li>`; }
+      const neg = r.kind === 'negatives';
+      if (/_added/.test(r.change_type)) return `<li><span class="ach-dt ${neg ? 'neg' : 'add'}">${neg ? 'Never show for' : 'Added'}</span>${t}${tag}</li>`;
+      if (/_removed/.test(r.change_type)) return `<li><span class="ach-dt rem">Removed${neg ? ' negative' : ''}</span>${t}${tag}</li>`;
+      const v = String(r.new_value || '').toLowerCase();
+      return `<li><span class="ach-dt ${/paus|archiv/.test(v) ? 'rem' : 'add'}">${/paus/.test(v) ? 'Turned off' : /enab/.test(v) ? 'Turned on' : esc(r.new_value)}</span>${t}${tag}</li>`;
+    };
+    const n = rs.length, what = rs.every(r => r.kind === 'bid') ? 'bids' : rs.every(r => r.kind === 'negatives') ? 'negative keywords' : 'keywords & targets';
+    return `<details class="ach-det"><summary>See the ${n} ${what}</summary><ul>${rs.slice(0, 150).map(label).join('')}</ul>${n > 150 ? `<div class="ach-dv">…and ${n - 150} more</div>` : ''}</details>`;
+  }
 
   function summarize(rows) {
     const parts = [], by = {};
@@ -31260,7 +31291,7 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
     if (S.day) document.getElementById('ach-clear').onclick = e => { e.preventDefault(); S.day = null; renderList(); };
     const limit = S.day || S.sel ? 200 : (S.listLimit || 25);
     document.getElementById('ach-list').innerHTML = list.length ? list.slice(0, limit).map(m => `<div class="ach-m"><div class="d">${fmtD(m.d)}<small>${wk(m.d)}</small></div>
-      <div class="what">${S.sel ? '' : `<b><a href="#" class="ach-camplink" data-cid="${esc(m.cid)}" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--slate);">${esc(plainFor(m.cid, m.camp))}</a></b>`}<span>${chips(m)} ${esc(m.summary)}</span>${S.sel ? '' : `<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">${esc(m.camp)}</div>`}</div>${baHtml(m)}<div>${verdictHtml(m.verdict)}</div></div>`).join('')
+      <div class="what">${S.sel ? '' : `<b><a href="#" class="ach-camplink" data-cid="${esc(m.cid)}" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--slate);">${esc(plainFor(m.cid, m.camp))}</a></b>`}<span>${chips(m)} ${esc(m.summary)}</span>${S.sel ? '' : `<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">${esc(m.camp)}</div>`}${detailsHtml(m)}</div>${baHtml(m)}<div>${verdictHtml(m.verdict)}</div></div>`).join('')
       + (list.length > limit ? `<div style="text-align:center;"><button class="ach-open" id="ach-loadmore">Show more (${list.length - limit} left)</button></div>` : '')
       : `<div class="ach-muted">No changes ${S.sel ? 'to this campaign ' : ''}in the ${rangeLabel()}.</div>`;
     root().querySelectorAll('.ach-camplink').forEach(a => a.onclick = e => { e.preventDefault(); select(a.dataset.cid); });
@@ -31277,7 +31308,7 @@ window.ACH_CFG = {"tab": "high-on-love", "nameKeys": ["highonlove", "high on lov
         ${isDefense(c.name) ? `<div class="ach-defense" style="margin-top:0;">Brand defense: keeps shoppers searching "${esc(BRAND)}" from being taken by competitor ads.</div>` : ''}
         <div class="ach-stats"><div>Ad sales<b>${money(c.t[1])}</b>${cov ? pct(c.t[1], c.tp[1]) : ''}</div><div>Ad spend<b>${money(c.t[0])}</b>${cov ? pct(c.t[0], c.tp[0]) : ''}</div><div>${ACOS}<b>${a == null ? '—' : Math.round(a) + '%'}</b>${cov ? 'was ' + (ap == null ? '—' : Math.round(ap) + '%') : ''}</div></div>
         <div style="position:relative;height:80px;"><canvas id="ach-cc${i}"></canvas></div>
-        ${ch.length ? ch.map(m => `<div class="ach-cl"><span><b>${fmtD(m.d)}</b> · ${esc(m.summary)}</span>${verdictHtml(m.verdict)}</div>`).join('') : `<div class="ach-cl" style="color:var(--muted);">No changes in the ${rangeLabel()}</div>`}
+        ${ch.length ? ch.map(m => `<div class="ach-cl"><span><b>${fmtD(m.d)}</b> · ${esc(m.summary)}${detailsHtml(m)}</span>${verdictHtml(m.verdict)}</div>`).join('') : `<div class="ach-cl" style="color:var(--muted);">No changes in the ${rangeLabel()}</div>`}
         <button class="ach-open" data-cid="${esc(c.cid)}">Open timeline →</button></div>`;
     }).join('') || `<div class="ach-muted">No campaigns with spend in the ${rangeLabel()}.</div>`;
     list.forEach((c, i) => {
