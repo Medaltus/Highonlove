@@ -1228,6 +1228,15 @@ details.inci-toggle[open] summary::before{content:'▾ ';}
 .ai-callout.opp{background:#fff6ea;color:#5a3a00;}
 .ai-callout.info{background:var(--bg);color:var(--navy);}
 .ai-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;}
+/* Brand defense vs non-branded bars — 2026-12-31 per Jaclyn */
+.bsp-row{display:flex;gap:16px;align-items:flex-start;margin-top:14px;}
+.bsp-lbl{width:110px;flex-shrink:0;font-weight:700;font-size:13px;color:var(--navy);padding-top:6px;}
+.bsp-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--bg2);}
+.bsp-seg{display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;}
+.bsp-seg.def{background:#001F60;}.bsp-seg.non{background:#6B7BA2;}
+.bsp-sub{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px;}
+.bsp-sub i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
+.bsp-sub i.def{background:#001F60;}.bsp-sub i.non{background:#6B7BA2;}
 .ai-kpi{background:var(--white);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:var(--radius);padding:16px;}
 .ai-kpi .ai-small{margin-top:6px;}
 .ai-twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;}
@@ -29059,6 +29068,39 @@ if (window.DASH_EMBED) {
     </div>`;
   }
 
+  // ADDED 2026-12-31 per Jaclyn: where ad spend and ad sales go — brand defense
+  // (shoppers searching our brand / product names + our ads on our own listings)
+  // vs non-branded (generic searches + other brands' listings). Same search-term
+  // groups as "Who the ads are reaching"; same definition as the hero's brand
+  // defense line. Brand defense is a priority, not waste — copy stays neutral.
+  function brandSplitHtml(R) {
+    if (!R.stTot.cost && !R.stTot.sales) return '';
+    const by = {}; R.kinds.forEach(g => { by[g.key] = g; });
+    const part = k => by[k] || { cost: 0, sales: 0, purch: 0 };
+    const def = { cost: part('branded').cost + part('ownpages').cost, sales: part('branded').sales + part('ownpages').sales };
+    const non = { cost: part('nonbranded').cost + part('pages').cost, sales: part('nonbranded').sales + part('pages').sales };
+    const bar = (label, a, b, fmtSub) => {
+      const tot = a + b; if (!tot) return `<div class="bsp-row"><div class="bsp-lbl">${label}</div><div class="ai-small">No ${label.toLowerCase()} in this period.</div></div>`;
+      const pa = Math.round(a / tot * 100), pb = 100 - pa;
+      const seg = (cls, p, v, name) => p > 0 ? `<div class="bsp-seg ${cls}" style="width:${p}%" title="${name}: ${money0(v)} (${p}%)">${p >= 12 ? `<b>${p}%</b>${p >= 22 ? ` · ${money0(v)}` : ''}` : ''}</div>` : '';
+      return `<div class="bsp-row"><div class="bsp-lbl">${label}<div class="ai-small">${money0(tot)} total</div></div>
+        <div style="flex:1;min-width:0;"><div class="bsp-bar">${seg('def', pa, a, 'Brand defense')}${seg('non', pb, b, 'Non-branded')}</div>
+        <div class="bsp-sub"><span><i class="def"></i>Brand defense ${money0(a)} (${pa}%) · ${fmtSub('def')}</span><span><i class="non"></i>Non-branded ${money0(b)} (${pb}%) · ${fmtSub('non')}</span></div></div></div>`;
+    };
+    const subSpend = side => side === 'def' ? `searched our brand ${money0(part('branded').cost)}, our own pages ${money0(part('ownpages').cost)}` : `generic searches ${money0(part('nonbranded').cost)}, other brands’ pages ${money0(part('pages').cost)}`;
+    const subSales = side => side === 'def' ? `searched our brand ${money0(part('branded').sales)}, our own pages ${money0(part('ownpages').sales)}` : `generic searches ${money0(part('nonbranded').sales)}, other brands’ pages ${money0(part('pages').sales)}`;
+    const acosD = def.sales ? Math.round(def.cost / def.sales * 100) : null, acosN = non.sales ? Math.round(non.cost / non.sales * 100) : null;
+    const sp = R.stTot.cost ? Math.round(def.cost / R.stTot.cost * 100) : 0, sl = R.stTot.sales ? Math.round(def.sales / R.stTot.sales * 100) : 0;
+    const line = `Brand defense took <b>${sp}%</b> of ad spend and brought in <b>${sl}%</b> of ad sales${acosD != null ? ` (ACoS ${acosD}%)` : ''}. Non-branded took ${100 - sp}% of spend for ${100 - sl}% of sales${acosN != null ? ` (ACoS ${acosN}%)` : ''}${acosN != null && acosD != null ? ' — it costs more per sale because it’s reaching shoppers who don’t know ' + BRAND_LABEL + ' yet.' : '.'}`;
+    return `<div class="ppc-card"><h3 class="ai-h2">Brand defense vs non-branded</h3>
+      <div class="ai-intro"><b>Brand defense</b> = ads shown to shoppers searching ${BRAND_LABEL} or our product names, plus our ads on our own product pages. It keeps competitors from taking shoppers who already want us. <b>Non-branded</b> = generic searches and ads on other brands’ pages, where new customers come from.</div>
+      ${bar('Ad spend', def.cost, non.cost, subSpend)}
+      ${bar('Ad sales', def.sales, non.sales, subSales)}
+      <div class="ai-callout info" style="margin-top:12px;">${line}</div>
+      <div class="ppc-note">From search-term data for ${nice(R.W.start)} – ${nice(R.W.end)} (Sponsored Products and Brands; sales Amazon credits to an ad click within 7 days).${productNote() ? ' ' + productNote() : ''}</div>
+    </div>`;
+  }
+
   function sectionWrap(title, intro, body, note) {
     return `<div class="ppc-card"><h3 class="ai-h2">${title}</h3>${intro ? `<div class="ai-intro">${intro}</div>` : ''}${body}${note ? `<div class="ppc-note">${note}</div>` : ''}</div>`;
   }
@@ -29233,6 +29275,7 @@ if (window.DASH_EMBED) {
       ${heroHtml(R)}
       ${analysisHtml()}
       ${kpisHtml(R)}
+      ${brandSplitHtml(R)}
       ${kindsHtml(R)}
       ${placesHtml(R)}
       ${matrixHtml(R)}
